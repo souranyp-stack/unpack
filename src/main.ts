@@ -101,7 +101,7 @@ function words(w: Where) {
   const t = clamp((w.finale - endAt[0]) / (endAt[1] - endAt[0])); end.style.visibility = t > 0 ? 'visible' : 'hidden'; if (t > 0) { lines(endLines, t, 0); endRest.forEach((x, i) => { const k = ease3(clamp(t * 1.6 - 0.45 - i * 0.12)); x.style.opacity = String(k); x.style.transform = `translateY(${(1 - k) * 18}px)`; }); }
   const s = clamp((w.film - 0.05) / 0.04) * (1 - clamp((w.film - 0.86) / 0.04)); skip.style.opacity = String(s); skip.style.visibility = s > 0 ? 'visible' : 'hidden';
 }
-const navs = $$('[data-nav]'); let current = '';
+const craftSection = $('.craft'), navs = $$('[data-nav]'); let current = '';
 function mark(w: Where) { const n = w.toFinale > 0.6 ? '' : w.toConfig > 0.5 ? 'collection' : w.toCraft > 0.5 ? 'craft' : w.film > 0.03 ? 'experience' : ''; if (n === current) return; current = n; navs.forEach((a) => (a.dataset.nav === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); }
 
 /* ---------- anchors: far jumps dim the lights instead of racing through every scene ---------- */
@@ -128,7 +128,7 @@ async function boot() {
   if (query.has('shot')) { await engine.loadRest(() => {}); expose(); document.title = 'ready'; return; }
   let slow = 0, quick = 0, seen = 0;
   const tick = (_t: number, ms: number) => {
-    const w = where(scroll.y); words(w); mark(w); const drew = engine!.frame(w, ms / 1000); drawLeader(w); if (!drew || document.hidden || seen++ < 60 || ms > 200) return;
+    const w = where(scroll.y); words(w); mark(w); craftSection.style.setProperty('--near', (engine!.hand.part * clamp((w.craft - 0.30) / 0.1) * (1 - clamp((w.craft - 0.74) / 0.08))).toFixed(3)); const drew = engine!.frame(w, ms / 1000); drawLeader(w); if (!drew || document.hidden || seen++ < 60 || ms > 200) return;
     if (ms > 21) { slow++; quick = 0; } else if (ms < 17.5) { quick++; slow = Math.max(0, slow - 0.5); } if (slow > 22 && engine!.scale > 0.5) { engine!.setScale(engine!.scale * 0.86); slow = 0; tries++; } else if (quick > 420 && engine!.scale < 1 && tries < 4) { engine!.setScale(engine!.scale * 1.12); quick = 0; }
   };
   gsap.ticker.lagSmoothing(0); gsap.ticker.add(tick); gsap.to(engine.hand, { light: 1, duration: 2.6, ease: 'power2.inOut', data: 'scene' });

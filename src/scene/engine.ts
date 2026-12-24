@@ -27,7 +27,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0.0030, 0.0033, 0.0036); scene.environment = bakeEnv(r, studioScene());
   const camera = new THREE.PerspectiveCamera(24, 1.6, 0.3, 160), sheetCam = new THREE.PerspectiveCamera(30, 1.6, 0.05, 40), post = createPost(r);
   const sun = new THREE.DirectionalLight(new THREE.Color(1.0, 0.80, 0.56), 0.5); sun.castShadow = true; sun.shadow.mapSize.setScalar(opt.lite ? 2048 : 4096); sun.shadow.radius = 2.2; scene.add(sun, sun.target);
-  const floor = new Mirror(opt.lite ? 256 : 768), [cabin, slab] = await Promise.all([loadCabin(`${base}models/cabin.glb`), createSlab(base, { tex: floor.target.texture, matrix: floor.matrix })]);
+  const floor = new Mirror(opt.lite ? 256 : 768), cabin = await loadCabin(`${base}models/cabin.glb`), slab = await createSlab(base, { tex: floor.target.texture, matrix: floor.matrix }, cabin.foot);
   scene.add(cabin.stand, slab.mesh);
 
   /* what visitors change by hand. Tweens move these; the frame reads them */
@@ -70,13 +70,13 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   const placeSun = (s: Shot) => {
     const tight = s.grow.rock > 0.02, c = sun.shadow.camera, R = tight ? 2.95 : 8.2, cx = tight ? 0 : -2.6, cy = tight ? SEA : 2.5;
     sun.target.position.set(cx, cy, 0); sun.position.copy(sun.target.position).addScaledVector(SUN, 14); sun.target.updateMatrixWorld();
-    if (c.right !== R) { c.left = c.bottom = -R; c.right = c.top = R; c.near = 4; c.far = 26; c.updateProjectionMatrix(); sun.shadow.bias = tight ? -0.00025 : -0.0006; sun.shadow.normalBias = tight ? 0.0022 : 0.012; }
+    if (c.right !== R) { c.left = c.bottom = -R; c.right = c.top = R; c.near = 4; c.far = 26; c.updateProjectionMatrix(); sun.shadow.bias = tight ? -0.00025 : -0.0012; sun.shadow.normalBias = tight ? 0.0022 : 0.034; }
     sun.intensity = s.sun;
   };
 
   function draw3d(s: Shot, target: THREE.WebGLRenderTarget) {
     const inside = s.grow.inside > 0.5; cabin.stand.visible = slab.mesh.visible = !inside; scene.environmentIntensity = s.env * hand.light; scene.environmentRotation.y = s.turn - (1 - hand.light) * 1.5;
-    cabin.pose(s.pose); cabin.tilt.position.y += s.lift; cabin.shell.color.copy(finish.shell); cabin.trim.color.copy(finish.trim); placeSun(s); sun.intensity *= hand.light;
+    cabin.pose(s.pose); cabin.ground(s.pose, s.lift); cabin.tilt.position.y += s.lift; cabin.shell.color.copy(finish.shell); cabin.trim.color.copy(finish.trim); placeSun(s); sun.intensity *= hand.light;
     if (world) { const k = smooth(0, 1, worldIn); world.set({ rock: s.grow.rock * k, sea: s.grow.sea * k, town: s.grow.town * k, plants: s.grow.plants * k, inside: s.grow.inside }, time); }
     aim(camera, s); scene.updateMatrixWorld();
     const g = s.grow, now = [...Object.values(s.pose), s.lift, g.rock * worldIn, g.town, g.plants, g.inside > 0.5].map((v) => (typeof v === 'number' ? v.toFixed(4) : v)).join(); if (now !== sig) { sig = now; r.shadowMap.needsUpdate = true; }

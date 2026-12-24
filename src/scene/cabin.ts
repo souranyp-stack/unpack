@@ -86,6 +86,13 @@ export async function loadCabin(url: string) {
       s.b.scale.y = len; s.b.position.copy(a).addScaledVector(dir, len / 2);
     }
   }
+  /* what the stone needs to know to darken under the case: footprint and the four tyres */
+  const foot = { box: new THREE.Vector4(), on: new THREE.Vector2(), tyres: [0, 1, 2, 3].map(() => new THREE.Vector3()) };
+  function ground(p: Pose, lift: number) {
+    const e = p.explode * 0.6; foot.box.set(tilt.position.x + v.copy(mid).applyQuaternion(q).x * UNIT, 0, Math.cos(p.yaw * D2R), Math.sin(p.yaw * D2R));
+    foot.on.set(Math.max(0, 1 - p.lie * 2.2) * (1 - e) / (1 + lift * 2), Math.max(0, p.lie - 0.72) / 0.28);
+    foot.tyres.forEach((t, i) => { const k = touch[i], far = k.z > 0.1 ? 0.170 : -0.105; v.set(k.x, k.y - p.explode * 0.085, k.z + p.explode * far).applyQuaternion(q).multiplyScalar(UNIT).add(tilt.position); t.set(v.x, v.z, Math.max(0, v.y - 0.262 + lift)); });
+  }
   pose(REST);
-  return { stand, tilt, root, nodes: N, mats, shell: mats['Graphite anodized alloy'] as THREE.MeshPhysicalMaterial, trim: mats['Satin titanium edge'] as THREE.MeshPhysicalMaterial, pose };
+  return { foot, ground, stand, tilt, root, nodes: N, mats, shell: mats['Graphite anodized alloy'] as THREE.MeshPhysicalMaterial, trim: mats['Satin titanium edge'] as THREE.MeshPhysicalMaterial, pose };
 }

@@ -1,0 +1,4 @@
+{
+  "parts": ["craft:0.51:part('shell')", "craft:0.52:part('latches')", "craft:0.53:part('wheels')", "craft:0.54:part('handle')", "craft:0.55:part('lining')", "closer:0.5:macro('seal')", "finale:0.7", "finale:0.8", "finale:1", "config:0.4:h.open=1;h.yaw=18"],
+  "macros": ["closer:0.3:macro('shell')", "closer:0.4:macro('latch')", "closer:0.5:macro('lining')", "closer:0.6:macro('seal')"]
+}

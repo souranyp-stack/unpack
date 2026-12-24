@@ -79,7 +79,7 @@ export async function writeGLB(file: string, root: Branch, mats: Record<string, 
     return node;
   };
   doc.createScene('scene').addChild(walk(root)).setExtras(extras as Record<string, unknown>);
-  await doc.transform(weld(), dedup({ keepUniqueNames: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 15, quantizeNormal: 10, quantizeTexcoord: 14, quantizeColor: 8, quantizeGeneric: 12 }));
+  await doc.transform(weld(), dedup({ keepUniqueNames: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 15, quantizeNormal: 12, quantizeTexcoord: 14, quantizeColor: 8, quantizeGeneric: 12 }));
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
   const bin = await io.writeBinary(doc);
   const { writeFileSync } = await import('node:fs');

@@ -9,6 +9,7 @@ export const SOFTBOXES: Panel[] = [
   { at: [7.0, 1.6, 3.2], size: [1.7, 7.5], color: '#d6dfe9', power: 4.6, fall: 1 },       // cool fill for the latch side
   { at: [0.0, 8.0, 1.0], size: [8.0, 1.8], color: '#f3efe8', power: 5.0, fall: 1 },       // overhead bank
   { at: [6.0, 2.4, -5.4], size: [0.45, 6.5], color: '#ffd9ae', power: 12, fall: 0.5 },    // second rim, behind right
+  { at: [-1.2, -0.5, 7.4], size: [9.0, 3.2], color: '#dfe6ec', power: 0.85, fall: 1 },   // low card in front: a slow gradient on faces turned to the viewer
 ];
 export function studioScene() {
   const s = new THREE.Scene(); s.background = new THREE.Color(0.0065, 0.0070, 0.0078);

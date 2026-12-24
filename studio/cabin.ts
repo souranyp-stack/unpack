@@ -106,15 +106,16 @@ function shellProfile(): P2[] {
 const FACE_D = edgeD0 + E;
 const CROWN = 0.0022;
 const crownAt = (x: number, y: number) => {                 // height of the face panel at x, y (matches panel())
-  let t = 0;
-  for (const s of OUT) { const ex = s.c[0] + Math.cos(s.a) * (R - FACE_D), ey = s.c[1] + Math.sin(s.a) * (R - FACE_D); const l = Math.hypot(ex, ey), dot = (x * ex + y * ey) / l, off = Math.abs(x * ey - y * ex) / l; if (dot > 0 && off < 0.02) { const q = dot / l; if (q > t) t = q; } }
-  return CROWN * (1 - Math.min(1, t) ** 2) ** 2;
+  const w = W - FACE_D, l = L - FACE_D, r = R - FACE_D, ax = Math.abs(x), ay = Math.abs(y);
+  let lo = 0, hi = 1;                                       // the outline shrunk by t passes through the point: solve for t
+  for (let i = 0; i < 40; i++) { const t = (lo + hi) / 2, qx = ax - t * (w - r), qy = ay - t * (l - r), d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r * t; if (d > 0) lo = t; else hi = t; }
+  return CROWN * (1 - hi * hi) ** 2;
 };
 const OUT = outline(18);
 /** A shallow flute pressed out of the face: a soft swell with rounded ends that meets the sheet without a crease. */
 function flute(y: number, half: number, w = 0.0047, h = 0.0026): THREE.BufferGeometry {
-  const nx = 56, ny = 12, pos: number[] = [], uv: number[] = [], idx: number[] = [];
-  const base = D + crownAt(0, y);
+  const nx = 72, ny = 16, pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  
   for (let i = 0; i <= nx; i++) {
     const s = -1 + (2 * i) / nx, x = Math.sign(s) * (1 - (1 - Math.abs(s)) ** 1.6) * half;
     const end = Math.min(1, (half - Math.abs(x)) / 0.016), taper = Math.sin((end * Math.PI) / 2) ** 0.9;
@@ -124,34 +125,32 @@ function flute(y: number, half: number, w = 0.0047, h = 0.0026): THREE.BufferGeo
       pos.push(x, y + q * ww, -(zc + h * taper * Math.cos((q * Math.PI) / 2) ** 1.6 - 0.00012)); uv.push(x, y + q * ww);
     }
   }
-  void base;
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const a = i * (ny + 1) + j, b = a + ny + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
   return finish(pos, null, uv, idx);
 }
 
-/** A corner guard: the shell's own surface, lifted by its thickness, trimmed to a curved outline. */
-function cap(corner: number, o: { ext: number; face: number; wall: number; lift: number; end: number }): THREE.BufferGeometry {
+/** A corner guard: the shell's own surface, lifted by its thickness. On the face it is cut on the diagonal through the corner's centre. */
+function cap(corner: number, o: { ext: number; bow: number; wall: number; lift: number; end: number }): THREE.BufferGeometry {
   const cs: [number, number, number][] = [[W - R, L - R, 0], [-(W - R), L - R, 90], [-(W - R), -(L - R), 180], [W - R, -(L - R), 270]];
-  const [cx, cy, a0] = cs[corner], nu = 44, nv = 30;
+  const [cx, cy, a0] = cs[corner], nu = 72, nv = 44, turn = 0.56, dEnd = E * 0.60, RIM = 0.0021;
   const at = (s: number, t: number) => {
     // s: -1..1 around the corner. The middle part turns, the rest runs along the straight sides
-    const turn = 0.62, k = Math.min(1, Math.abs(s) / turn), over = Math.max(0, (Math.abs(s) - turn) / (1 - turn)) * o.ext;
+    const k = Math.min(1, Math.abs(s) / turn), u = Math.max(0, (Math.abs(s) - turn) / (1 - turn)), over = u * o.ext;
     const a = THREE.MathUtils.degToRad(a0 + 45 + Math.sign(s) * k * 45), run = a + (Math.sign(s) * Math.PI) / 2;
-    const m = Math.cos((Math.max(0, Math.abs(s) - 0.25) / 0.75) * (Math.PI / 2)) ** 0.8;   // how far the guard reaches at this point
-    const zTop = -(D - E) + o.wall * (o.end + (1 - o.end) * m), dIn = E * 0.75 + (o.face - E * 0.75) * m;
+    const dIn = R - 0.0001 - (R - dEnd) * u ** o.bow, m = Math.cos(Math.max(0, (Math.abs(s) - 0.15) / 0.85) * (Math.PI / 2)) ** 2;
+    const zTop = -(D - E) + o.wall * (o.end + (1 - o.end) * m);
     // walk the profile: up the wall, over the edge, onto the face
-    const l1 = zTop + (D - E), l2 = (E * Math.PI) / 2, l3 = Math.max(0, dIn - E), arcEnd = Math.min(1, dIn / E), l2b = l2 * (dIn < E ? Math.acos(1 - arcEnd) / (Math.PI / 2) : 1);
-    const q = t * (l1 + l2b + l3);
+    const face = Math.max(0, dIn - edgeD0 - E), th1 = face > 0 ? Math.PI / 2 : Math.acos(Math.max(-1, 1 - (dIn - edgeD0) / E)), l1 = zTop + (D - E), l2 = E * th1, len = l1 + l2 + face, q = t * len;
     let d: number, z: number, nx: number, nz: number;
     if (q < l1) { z = zTop - q; d = 0.0035 * (-z / D); nx = 1; nz = 0; }
-    else if (q < l1 + l2b) { const th = (q - l1) / E; d = edgeD0 + E * (1 - Math.cos(th)); z = -(D - E) - E * Math.sin(th); nx = Math.cos(th); nz = -Math.sin(th); }
-    else { d = edgeD0 + E + (q - l1 - l2b); z = -D; nx = 0; nz = -1; }
-    const rim = Math.min(1, Math.min(t, 1 - t) / 0.045, (1 - Math.abs(s)) / 0.035), lift = o.lift * Math.sin((rim * Math.PI) / 2) ** 0.7 - 0.0002;
+    else if (q < l1 + l2) { const th = (q - l1) / E; d = edgeD0 + E * (1 - Math.cos(th)); z = -(D - E) - E * Math.sin(th); nx = Math.cos(th); nz = -Math.sin(th); }
+    else { d = edgeD0 + E + (q - l1 - l2); z = -D - crownAt(Math.abs(cx) + Math.abs(Math.cos(a)) * (R - d) - Math.abs(Math.cos(run)) * over, Math.abs(cy) + Math.abs(Math.sin(a)) * (R - d) - Math.abs(Math.sin(run)) * over); nx = 0; nz = -1; }
+    const near = Math.min(t * len, (1 - t) * len * (face > 0 ? 0.8 : 1), ((1 - Math.abs(s)) * o.ext) / (1 - turn)), rim = Math.min(1, near / RIM), lift = o.lift * Math.sqrt(1 - (1 - rim) ** 2) - 0.0003;
     const rr = R - d + nx * lift;
     return new V(cx + Math.cos(a) * rr + Math.cos(run) * over, cy + Math.sin(a) * rr + Math.sin(run) * over, z + nz * lift);
   };
   const pos: number[] = [], uv: number[] = [], idx: number[] = [];
-  const warp = (t: number) => { const x = t * 2 - 1; return 0.5 + 0.5 * Math.sign(x) * (1 - (1 - Math.abs(x)) ** 1.7); };
+  const warp = (t: number) => { const x = t * 2 - 1; return 0.5 + 0.5 * Math.sign(x) * (1 - (1 - Math.abs(x)) ** 1.8); };
   for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const s = warp(i / nu) * 2 - 1, t = warp(j / nv), p = at(s, t); pos.push(p.x, p.y, p.z); uv.push(p.x + p.z, p.y - p.z); }
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, b = a + nv + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
   return finish(pos, null, uv, idx);
@@ -211,7 +210,7 @@ function half(isLid: boolean) {
   // guards: metal at the top corners, black polymer around the wheels
   for (const c of [0, 1, 2, 3]) {
     const foot = c > 1;
-    guards.push({ mat: foot ? BLACK : SHELL, geo: cap(c, foot ? { ext: 0.030, face: 0.043, wall: 0.052, lift: 0.0030, end: 0.42 } : { ext: 0.018, face: 0.046, wall: 0.038, lift: 0.0024, end: 0.30 }) });
+    guards.push({ mat: foot ? BLACK : SHELL, geo: cap(c, foot ? { ext: 0.046, bow: 1.0, wall: 0.052, lift: 0.0030, end: 0.42 } : { ext: 0.038, bow: 1.0, wall: 0.038, lift: 0.0024, end: 0.34 }) });
     const sx = c === 0 || c === 3 ? 1 : -1, sy = c < 2 ? 1 : -1, cx = sx * (W - R), cy = sy * (L - R);
     const l = foot ? 0.0028 : 0.0022;
     for (const a of [20, 70]) { const q = THREE.MathUtils.degToRad(a), rad = R - 0.0305; guards.push(...screw(new V(cx + sx * Math.cos(q) * rad, cy + sy * Math.sin(q) * rad, -D - l), new V(0, 0, -1))); }
