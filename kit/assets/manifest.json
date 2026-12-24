@@ -1,0 +1,87 @@
+[
+  {
+    "path": "assets/images/alpine-lake.png",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "bytes": 2293582,
+    "type": "original generated concept image",
+    "sha256": "131e2c1c65c3b03abd0621bef917cfca9b2bd9f6ac9046f4ed1d785d9d49e4e4"
+  },
+  {
+    "path": "assets/images/hero-graphite.png",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "bytes": 1694843,
+    "type": "original generated concept image",
+    "sha256": "ccc4aa7ff407262c081d1941a4f412456dcb11a0e94ba7f6ef03f31b1223cb64"
+  },
+  {
+    "path": "assets/images/kyoto-valley.png",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "bytes": 2964853,
+    "type": "original generated concept image",
+    "sha256": "ed6b3868b127c6946995a6a8ec7ca1abf43f7058d83718f1045e9b84ece6d08b"
+  },
+  {
+    "path": "assets/images/material-latch-macro.png",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "bytes": 2267991,
+    "type": "original generated concept image",
+    "sha256": "7cc1037bdfbc70ffc86302788f2312286828c7681986fd78ebf83482df773837"
+  },
+  {
+    "path": "assets/images/mediterranean-coast.png",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "bytes": 3576150,
+    "type": "original generated concept image",
+    "sha256": "0f1647013b596e626afe6cde4f19a98ba5e60d0c28402c015fc7b7b1df7662d6"
+  },
+  {
+    "path": "assets/images/suitcase-model-reference.png",
+    "dimensions": [
+      1199,
+      1312
+    ],
+    "bytes": 1787811,
+    "type": "original generated concept image",
+    "sha256": "49b07a060837c36c4d7bd5f8c902585c91d05a36423dc297bf3500955c2763fd"
+  },
+  {
+    "path": "assets/images/world-inside-suitcase.png",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "bytes": 2484865,
+    "type": "original generated concept image",
+    "sha256": "cd70016513f86572ae85ed833a84cb75b5785ce8ff3319a6e0dd4e292442942e"
+  },
+  {
+    "path": "assets/models/unpack-cabin.glb",
+    "bytes": 1662372,
+    "type": "procedural Blender starter model, unanimated",
+    "nodes": 80,
+    "meshes": 76,
+    "materials": 6,
+    "sha256": "b97521d6ef9eb05bbfe67a5733b2488baad20bf603cb2d5ca95234b596662ef8"
+  },
+  {
+    "path": "assets/models/unpack-cabin.blend",
+    "bytes": 1147684,
+    "type": "editable Blender source",
+    "sha256": "44b0e59cccef90fc7fea439fc01e4836749cfd80f3fced49a76a54e8d7e94e1e"
+  }
+]

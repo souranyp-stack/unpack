@@ -1,0 +1,33 @@
+{
+  "brand": "UNPACK",
+  "product": {
+    "id": "cabin-01",
+    "name": "The Cabin 01",
+    "currency": "USD",
+    "price": 395,
+    "finishes": [
+      { "id": "graphite", "label": "Graphite", "hex": "#5b5e62" },
+      { "id": "titanium", "label": "Titanium", "hex": "#A8AAA9" },
+      { "id": "dune", "label": "Dune", "hex": "#B9A58B" }
+    ],
+    "notice": "Concept product. Sample prices and features; no actual sales."
+  },
+  "destinations": [
+    { "id": "mediterranean", "title": "Mediterranean", "subtitle": "Salt air and sunlit stone", "pack": "Linen, good sandals, and a hat that can take the wind.", "image": "mediterranean-coast.webp", "alt": "A stone village with a bell tower on white cliffs above a teal sea at sunset" },
+    { "id": "alpine", "title": "Alpine", "subtitle": "The quiet above it all", "pack": "One warm layer more than you think, and boots already worn in.", "image": "alpine-lake.webp", "alt": "A still blue-green lake between forested slopes and snowy peaks at dawn" },
+    { "id": "kyoto", "title": "Kyoto countryside", "subtitle": "A slower kind of discovery", "pack": "Shoes that slip off easily, and a coat for the evening mist.", "image": "kyoto-valley.webp", "alt": "A stone path beside a dark timber house and red maples in a misty valley" }
+  ],
+  "parts": [
+    { "id": "shell", "title": "Sculpted shell", "text": "Two pressed halves with eleven shallow flutes. The flutes stiffen the sheet and catch the light." },
+    { "id": "latches", "title": "Twin latches", "text": "Two flaps turn on their own barrels and hold the frame shut. No zip around the shell." },
+    { "id": "wheels", "title": "Dual spinner pods", "text": "Four pods, two tyres on each, set into the corners so the case can turn on the spot." },
+    { "id": "handle", "title": "Telescopic handle", "text": "The rails run beneath the lining, so the floor inside stays flat." },
+    { "id": "lining", "title": "Textile interior", "text": "A charcoal woven lining on both sides, piped and stitched around the edge." }
+  ],
+  "materials": [
+    { "id": "shell", "title": "Brushed alloy", "text": "The grain runs across the case, so highlights stretch sideways as the light moves." },
+    { "id": "latch", "title": "Machined latch", "text": "A smoother finish than the shell. Each flap sits inside its own raised frame." },
+    { "id": "lining", "title": "Woven textile", "text": "A plain weave in charcoal, finished with piping and a line of pale stitches." },
+    { "id": "seal", "title": "Frame and seal", "text": "Two rails meet over a soft gasket. This is the edge that closes the case." }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "brand": "UNPACK",
+  "tagline": "The world is closer than you think.",
+  "headline": "Go further. Carry less.",
+  "intro": "A considered companion for wherever life takes you.",
+  "product": {
+    "name": "The Cabin 01",
+    "demo": true,
+    "currency": "USD",
+    "price": 395,
+    "description": "A cabin-sized concept case with a sculpted shell, twin latches and four dual spinner pods.",
+    "finishes": [
+      {"id":"graphite","label":"Graphite","hex":"#35373A"},
+      {"id":"titanium","label":"Titanium","hex":"#A8AAA9"},
+      {"id":"dune","label":"Dune","hex":"#B9A58B"}
+    ],
+    "notice":"Concept product. Sample prices and features; no actual sales."
+  },
+  "destinations": [
+    {"id":"mediterranean","title":"Mediterranean","subtitle":"Salt air and sunlit stone","image":"mediterranean-coast.png"},
+    {"id":"alpine","title":"Alpine","subtitle":"The quiet above it all","image":"alpine-lake.png"},
+    {"id":"kyoto","title":"Kyoto countryside","subtitle":"A slower kind of discovery","image":"kyoto-valley.png"}
+  ],
+  "features": [
+    {"id":"shell","title":"Sculpted shell","description":"A graphite-toned, fluted exterior."},
+    {"id":"latches","title":"Twin latches","description":"Two visible inset closure mechanisms."},
+    {"id":"wheels","title":"Dual spinner pods","description":"Four wheel assemblies designed into the concept."},
+    {"id":"lining","title":"Textile interior","description":"A charcoal-lined cavity."}
+  ]
+}

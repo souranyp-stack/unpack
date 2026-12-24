@@ -1,0 +1,143 @@
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import content from './content.json';
+import type { Engine, Where } from './scene/engine.ts';
+import { createBag, MAX, money } from './ui/bag.ts';
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
+const $ = <T extends Element = HTMLElement>(q: string, r: ParentNode = document) => r.querySelector<T>(q)!, $$ = <T extends Element = HTMLElement>(q: string, r: ParentNode = document) => [...r.querySelectorAll<T>(q)];
+const BASE = import.meta.env.BASE_URL, root = document.documentElement, query = new URLSearchParams(location.search), clamp = (x: number) => Math.min(1, Math.max(0, x));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || query.has('still'), webgl = (() => { if (query.has('nogl')) return false; try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+let still = reduced || !webgl; const coarse = matchMedia('(pointer: coarse)').matches, lite = query.has('lite') || (coarse && Math.min(screen.width, screen.height) < 900);
+const still_ = (n: string) => `${BASE}img/stills/${n}.webp`, photo = (n: string) => `${BASE}img/${n}`;
+let engine: Engine | null = null;
+const state = { place: 0, part: '', material: 'shell', finish: 'graphite', qty: 1, view: 0 };
+const bag = createBag(still, BASE);
+
+/* ---------- copy from content.json ---------- */
+const { product, destinations, parts, materials } = content;
+$$('[data-notice]').forEach((n) => (n.textContent = product.notice)); $('[data-product-name]').textContent = product.name; $('[data-price]').textContent = money(product.price);
+$('[data-places]').innerHTML = destinations.map((d, i) => `<button type="button" role="tab" id="place-${d.id}" aria-controls="place-panel" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${d.title}</button>`).join('');
+$('[data-parts]').innerHTML = parts.map((p) => `<div class="part"><button class="part-name" type="button" aria-expanded="false" aria-controls="part-${p.id}" data-part="${p.id}">${p.title}</button><div class="part-text" id="part-${p.id}"><p>${p.text}</p></div></div>`).join('');
+$('[data-materials]').innerHTML = materials.map((m, i) => `<button type="button" role="radio" aria-checked="${i === 0}" tabindex="${i ? -1 : 0}" data-material="${m.id}">${m.title}</button>`).join('');
+$('[data-finishes]').innerHTML = product.finishes.map((f, i) => `<label style="--c:${f.hex}"><input type="radio" name="finish" value="${f.id}" ${i ? '' : 'checked'}><i></i><span>${f.label}</span></label>`).join('');
+
+/* ---------- 01 destinations: the sheet folds away and comes back as somewhere else ---------- */
+const tabs = $$<HTMLButtonElement>('[data-places] button'), placeText = $('[data-place-text]'), placePoster = $<HTMLImageElement>('[data-poster-destination]'); let folding: gsap.core.Timeline | null = null, shown = 0;
+function choosePlace(i: number, focus = false) {
+  i = (i + tabs.length) % tabs.length; const d = destinations[i], same = i === state.place; state.place = i;
+  tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; }); if (focus) tabs[i].focus({ preventScroll: true }); tabs[i].parentElement!.scrollTo({ left: tabs[i].offsetLeft - 20, behavior: still ? 'auto' : 'smooth' });
+  $('#place-panel').setAttribute('aria-labelledby', tabs[i].id); placeText.innerHTML = `<strong>${d.subtitle}</strong><p>To pack: ${d.pack[0].toLowerCase()}${d.pack.slice(1)}</p>`; if (still) { placePoster.src = photo(d.image); placePoster.alt = d.alt; }
+  if (same || still) return; gsap.fromTo(placeText.children, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.075, ease: 'power3.out' });
+  if (!engine?.atlas) return; const h = engine.hand, at = engine.atlas; folding?.kill();
+  // drain the picture back to its map, pleat, turn over, open on the new ground, then let the picture flood in
+  const left = 1 - h.fold; folding = gsap.timeline({ defaults: { data: 'scene' } });
+  if (shown === i) { folding.to(h, { fold: 0, duration: 0.8 * h.fold + 0.05, ease: 'power2.inOut' }).to(h, { develop: 1, duration: 0.9, ease: 'power1.inOut' }, '-=0.25'); return; }
+  folding.to(h, { develop: 0, duration: 0.50 * h.develop, ease: 'power1.in' }).to(h, { fold: 1, duration: 0.10 + 0.72 * left, ease: 'power2.inOut' }, h.develop > 0.5 ? '-=0.22' : 0).add(() => { at.show(i); shown = i; }).to(h, { fold: 0, duration: 1.0, ease: 'power2.inOut' }).to(h, { develop: 1, duration: 1.05, ease: 'power1.inOut' }, '-=0.30');
+}
+tabs.forEach((t, i) => t.addEventListener('click', () => choosePlace(i))); $('[data-place-prev]').addEventListener('click', () => choosePlace(state.place - 1)); $('[data-place-next]').addEventListener('click', () => choosePlace(state.place + 1));
+const arrows = (e: KeyboardEvent) => ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 })[e.key];
+$('[data-places]').addEventListener('keydown', (e) => { const d = arrows(e); if (d) { e.preventDefault(); choosePlace(state.place + d, true); } });
+
+/* ---------- 02 parts ---------- */
+const partButtons = $$<HTMLButtonElement>('[data-part]'), leader = $<SVGElement>('[data-leader]');
+function choosePart(id: string) {
+  const off = state.part === id; state.part = off ? '' : id; partButtons.forEach((b) => { const on = b.dataset.part === state.part; b.setAttribute('aria-expanded', String(on)); $(`#part-${b.dataset.part}`).classList.toggle('open', on); if (on && innerWidth <= 860) b.parentElement!.parentElement!.scrollTo({ left: b.offsetLeft - 20, behavior: still ? 'auto' : 'smooth' }); });
+  if (!engine) return; const h = engine.hand; if (state.part) { const fresh = h.part < 0.02; h.prevPart = fresh ? id : h.partKey; h.partKey = id; h.partMix = fresh ? 1 : 0; gsap.to(h, { partMix: 1, duration: 1.05, ease: 'power2.inOut', data: 'scene', overwrite: 'auto' }); }
+  gsap.to(h, { part: state.part ? 1 : 0, duration: 1.05, ease: 'power2.inOut', data: 'scene', overwrite: 'auto' });
+  if (state.part) { const s = $('.craft'), top = s.offsetTop, span = s.offsetHeight - innerHeight, y = clamp((scrollY - top) / span); if (y < 0.40 || y > 0.74) scrollTo({ top: top + span * 0.55, behavior: 'smooth' }); }
+}
+partButtons.forEach((b) => b.addEventListener('click', () => choosePart(b.dataset.part!)));
+const POINT: Record<string, [Parameters<Engine['project']>[0], [number, number, number]]> = { shell: ['LID_SHELL', [0.04, 0.10, 0.114]], latches: ['LATCH_TOP', [0.004, 0, -0.02]], wheels: ['WHEEL_LID_L', [0.06, -0.318, 0.07]], handle: ['TELESCOPIC_HANDLE', [-0.05, 0.285, 0.014]], lining: ['BASE_LINING', [-0.12, 0.12, 0.06]] };
+function drawLeader(w: Where) {
+  const h = engine!.hand, a = innerWidth > 860 && state.part ? clamp((h.part * h.partMix - 0.82) / 0.18) * clamp((w.craft - 0.36) / 0.05) * clamp((0.76 - w.craft) / 0.04) * (w.toCloser > 0 ? 0 : 1) : 0; leader.style.opacity = String(a); if (a < 0.01) return;
+  const b = $(`[data-part="${state.part}"]`).getBoundingClientRect(), [n, o] = POINT[state.part], p = engine!.project(n, o), x0 = b.right + 14, y0 = b.top + 30, xm = x0 + 46; leader.querySelector('path')!.setAttribute('d', `M${x0} ${y0}H${xm}L${p.x} ${p.y}`); const c = leader.querySelector('circle')!; c.setAttribute('cx', String(p.x)); c.setAttribute('cy', String(p.y));
+}
+
+/* ---------- 03 materials and the moving light ---------- */
+const matButtons = $$<HTMLButtonElement>('[data-material]'), matText = $('[data-material-text]'), lamp = $<HTMLInputElement>('[data-light]'), matPoster = $<HTMLImageElement>('[data-poster-material]');
+function chooseMaterial(id: string, focus = false, first = false) {
+  const m = materials.find((x) => x.id === id)!, was = state.material; state.material = id; matButtons.forEach((b) => { const on = b.dataset.material === id; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; if (on) { if (focus) b.focus({ preventScroll: true }); if (!first) b.parentElement!.scrollTo({ left: b.offsetLeft - 20, behavior: still ? 'auto' : 'smooth' }); } });
+  matText.textContent = m.text; if (still) { matPoster.src = still_(`macro-${id}`); matPoster.alt = `${m.title}, close up`; return; } if (first || was === id) return; gsap.fromTo(matText, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' });
+  if (!engine) return; const h = engine.hand; h.macroPrev = h.macroMix > 0.5 ? was : h.macroPrev; h.macro = id; h.macroMix = 0; gsap.to(h, { macroMix: 1, duration: 1.35, ease: 'power2.inOut', data: 'scene', overwrite: 'auto' });
+  gsap.timeline({ defaults: { data: 'scene' } }).to(h, { lamp: -0.75, duration: 0.6, ease: 'power2.in' }).to(h, { lamp: 0, duration: 1.3, ease: 'power2.out', onUpdate: () => { lamp.value = String(Math.round(h.lamp * 100)); } });
+}
+matButtons.forEach((b) => b.addEventListener('click', () => chooseMaterial(b.dataset.material!)));
+$('[data-materials]').addEventListener('keydown', (e) => { const d = arrows(e); if (!d) return; e.preventDefault(); const i = materials.findIndex((m) => m.id === state.material); chooseMaterial(materials[(i + d + materials.length) % materials.length].id, true); });
+const light = (v: number, t = 0.45) => { lamp.value = String(Math.round(v * 100)); if (engine) gsap.to(engine.hand, { lamp: v, duration: t, ease: 'power2.out', data: 'scene', overwrite: 'auto' }); };
+lamp.addEventListener('input', () => light(Number(lamp.value) / 100));
+function dragX(el: HTMLElement, move: (dx: number) => void) { let x = 0, on = false; el.addEventListener('pointerdown', (e) => { if (e.button) return; on = true; x = e.clientX; el.setPointerCapture(e.pointerId); }); el.addEventListener('pointermove', (e) => { if (!on) return; move(e.clientX - x); x = e.clientX; }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) el.addEventListener(n, () => (on = false)); }
+dragX($('[data-light-drag]'), (dx) => light(Math.max(-1, Math.min(1, Number(lamp.value) / 100 + (dx / innerWidth) * 2.6)), 0.35));
+
+/* ---------- 04 make it yours ---------- */
+const HOME = -36, viewer = $('[data-viewer]'), finPoster = $<HTMLImageElement>('[data-poster-finish]'), inside = $<HTMLButtonElement>('[data-look-inside]'); let yaw = HOME;
+const finishPicture = () => { if (!still) return; const f = product.finishes.find((x) => x.id === state.finish)!; finPoster.src = still_(`config-${f.id}-${((state.view % 4) + 4) % 4}`); finPoster.alt = `${product.name} in ${f.label}`; };
+const totals = () => { $('[data-qty-value]').textContent = String(state.qty); $('[data-total]').textContent = money(state.qty * product.price); $<HTMLButtonElement>('[data-qty="-1"]').disabled = state.qty <= 1; $<HTMLButtonElement>('[data-qty="1"]').disabled = state.qty >= MAX; };
+async function chooseFinish(id: string) {
+  state.finish = id; $('[data-finish-name]').textContent = product.finishes.find((f) => f.id === id)!.label; finishPicture(); if (!engine) return; const { FINISH } = await import('./scene/engine.ts'), f = FINISH[id];
+  for (const k of ['shell', 'trim'] as const) gsap.to(engine.finish[k], { r: f[k].r, g: f[k].g, b: f[k].b, duration: 0.6, ease: 'power2.inOut', data: 'scene', overwrite: true });
+  if (!inside.matches('[aria-pressed=true]')) gsap.timeline({ defaults: { data: 'scene' } }).to(engine.hand, { yaw: yaw - 13, duration: 0.28, ease: 'power2.out' }).to(engine.hand, { yaw, duration: 0.55, ease: 'power2.inOut' });
+}
+const turn = (to: number, t = 0.6) => { yaw = to; state.view = Math.round((to - HOME) / 45); finishPicture(); if (engine) gsap.to(engine.hand, { yaw, duration: t, ease: 'power2.out', data: 'scene', overwrite: 'auto' }); };
+$$<HTMLInputElement>('[name=finish]').forEach((i) => i.addEventListener('change', () => chooseFinish(i.value)));
+$$('[data-turn]').forEach((b) => b.addEventListener('click', () => turn(yaw + (still ? Math.sign(Number(b.dataset.turn)) * 45 : Number(b.dataset.turn)), 0.8))); $('[data-turn-reset]').addEventListener('click', () => { turn(HOME, 0.8); look(false); });
+const look = (on: boolean) => { inside.setAttribute('aria-pressed', String(on)); inside.textContent = on ? 'Close it' : 'Look inside'; if (engine) { gsap.to(engine.hand, { open: on ? 1 : 0, duration: 1.15, ease: 'power2.inOut', data: 'scene', overwrite: 'auto' }); if (on) turn(18, 1.15); else turn(HOME, 1.15); } };
+inside.addEventListener('click', () => look(inside.getAttribute('aria-pressed') !== 'true')); viewer.addEventListener('keydown', (e) => { const d = { ArrowLeft: -15, ArrowRight: 15 }[e.key]; if (d) { e.preventDefault(); turn(yaw + d, 0.4); } else if (e.key === 'Home') { e.preventDefault(); turn(HOME); } }); dragX(viewer, (dx) => turn(yaw + dx * 0.42, 0.35));
+$$('[data-buy] [data-qty]').forEach((b) => b.addEventListener('click', () => { state.qty = Math.min(MAX, Math.max(1, state.qty + Number(b.dataset.qty))); totals(); }));
+$('[data-buy]').addEventListener('submit', (e) => { e.preventDefault(); bag.add(state.finish, state.qty); bag.open($('[data-buy] [type=submit]')); });
+choosePlace(0); chooseMaterial('shell', false, true); chooseFinish('graphite'); totals();
+
+/* ---------- where we are on the page ---------- */
+const NAMES = ['film', 'atlas', 'craft', 'closer', 'config', 'finale'] as const, stages = NAMES.map((n) => $(`[data-stage=${n}]`)), scroll = { y: 0 }; let spots: { top: number; span: number }[] = [], vh = 1, scrub: gsap.core.Tween | null = null;
+const measure = () => { vh = innerHeight; spots = stages.map((s) => ({ top: s.offsetTop, span: Math.max(1, s.offsetHeight - vh) })); $$('[data-at]').forEach((m) => { const s = m.closest('section')!; m.style.top = `${(s.offsetHeight - vh) * Number(m.dataset.at)}px`; }); };
+function where(y: number): Where { const h = spots.map((s) => clamp((y - s.top) / s.span)), g = spots.map((s) => clamp((y - s.top + vh) / vh)); return { film: h[0], toAtlas: g[1], atlas: h[1], toCraft: g[2], craft: h[2], toCloser: g[3], closer: h[3], toConfig: g[4], config: h[4], toFinale: g[5], finale: h[5] }; }
+const ease3 = (t: number) => 1 - (1 - t) ** 3;
+const ranges = $$('[data-range]').map((el) => ({ el, r: el.dataset.range!.split(',').map(Number), lines: $$('.line > span', el), rest: $$('.text-link', el) })), hero = $('[data-hero]'), end = $('[data-range-finale]'), endAt = end.dataset.rangeFinale!.split(',').map(Number), endLines = $$('.line > span', end), endRest = [...end.children].slice(1) as HTMLElement[], skip = $('[data-skip]');
+function lines(ls: HTMLElement[], t: number, away: number) { ls.forEach((l, i) => { const k = ease3(clamp(t * 1.35 - i * 0.18)); l.style.transform = `translateY(${(1 - k) * 112 - away * 112}%)`; }); }
+function words(w: Where) {
+  const gone = clamp((w.film - 0.018) / 0.05); hero.style.opacity = String(1 - gone); hero.style.translate = `0 ${-gone * 24}px`; hero.style.visibility = gone >= 1 ? 'hidden' : 'visible'; hero.inert = gone >= 1;
+  for (const { el, r: [a, b, c, d], lines: ls, rest } of ranges) { const t = clamp((w.film - a) / (b - a)), o = clamp((w.film - c) / (d - c || 1)) + clamp(w.toAtlas * 3.2), on = t > 0 && o < 1; el.style.visibility = on ? 'visible' : 'hidden'; if (!on) continue; lines(ls, t, ease3(clamp(o))); rest.forEach((x) => { x.style.opacity = String(clamp(t * 2 - 1) * (1 - clamp(o * 2))); }); }
+  const t = clamp((w.finale - endAt[0]) / (endAt[1] - endAt[0])); end.style.visibility = t > 0 ? 'visible' : 'hidden'; if (t > 0) { lines(endLines, t, 0); endRest.forEach((x, i) => { const k = ease3(clamp(t * 1.6 - 0.45 - i * 0.12)); x.style.opacity = String(k); x.style.transform = `translateY(${(1 - k) * 18}px)`; }); }
+  const s = clamp((w.film - 0.05) / 0.04) * (1 - clamp((w.film - 0.86) / 0.04)); skip.style.opacity = String(s); skip.style.visibility = s > 0 ? 'visible' : 'hidden';
+}
+const navs = $$('[data-nav]'); let current = '';
+function mark(w: Where) { const n = w.toFinale > 0.6 ? '' : w.toConfig > 0.5 ? 'collection' : w.toCraft > 0.5 ? 'craft' : w.film > 0.03 ? 'experience' : ''; if (n === current) return; current = n; navs.forEach((a) => (a.dataset.nav === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); }
+
+/* ---------- anchors: far jumps dim the lights instead of racing through every scene ---------- */
+function go(hash: string, push = true) {
+  const el = document.getElementById(hash.slice(1)); if (!el) return false; const top = Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY)), far = Math.abs(top - scrollY) > innerHeight * 1.2, head = el.querySelector<HTMLElement>('h2,h1');
+  if (push) history.pushState(null, '', hash); const land = () => head?.tabIndex === -1 && head.focus({ preventScroll: true });
+  if (still || !engine) { scrollTo({ top, behavior: 'auto' }); land(); return true; } if (!far) { scrollTo({ top, behavior: 'smooth' }); land(); return true; }
+  const h = engine.hand; gsap.timeline({ defaults: { data: 'scene' } }).to(h, { dip: 0, duration: 0.28, ease: 'power2.in' }).to('main', { opacity: 0, duration: 0.24, ease: 'power2.in' }, 0).add(() => { scrollTo({ top, behavior: 'instant' }); ScrollTrigger.update(); scrub?.progress(1); scroll.y = top; land(); }).to({}, { duration: 0.08 }).to(h, { dip: 1, duration: 0.6, ease: 'power2.out' }).to('main', { opacity: 1, duration: 0.5, ease: 'power2.out', clearProps: 'opacity' }, '<'); return true;
+}
+document.addEventListener('click', (e) => { const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]'); if (a && !e.metaKey && !e.ctrlKey && go(a.hash)) e.preventDefault(); }); addEventListener('popstate', () => go(location.hash || '#arrival', false));
+
+/* ---------- headings ---------- */
+function headings() { document.fonts.ready.then(() => $$('[data-lines]').forEach((h) => { const s = SplitText.create(h, { type: 'lines', mask: 'lines', linesClass: 'split' }), more = $$('[data-rise]', h.parentElement!); gsap.timeline({ scrollTrigger: { trigger: h.closest('section'), start: 'top 28%', once: true } }).from(s.lines, { yPercent: 112, duration: 0.95, stagger: 0.075, ease: 'power3.out' }).from(more, { y: 18, opacity: 0, duration: 0.8, ease: 'power3.out' }, 0.18); })); }
+
+async function boot() {
+  if (still) return pictures();
+  gsap.set('.hero h1 .line > span', { yPercent: 112 }); gsap.set('.film [data-rise]', { y: 18, opacity: 0 }); gsap.timeline({ delay: 0.05 }).to('.hero h1 .line > span', { yPercent: 0, duration: 1.05, stagger: 0.075, ease: 'power3.out' }).to('.film [data-rise]', { y: 0, opacity: 1, duration: 0.85, stagger: 0.075, ease: 'power3.out' }, 0.3);
+  measure(); headings(); let tries = 0;
+  scrub = gsap.to(scroll, { y: () => ScrollTrigger.maxScroll(window), ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: coarse ? 0.25 : 0.7, invalidateOnRefresh: true } });
+  ScrollTrigger.addEventListener('refresh', () => { measure(); engine?.resize(); });
+  words(where(scrollY));
+  try { const { createEngine } = await import('./scene/engine.ts'); engine = await createEngine($<HTMLCanvasElement>('#stage'), BASE, destinations.map((d) => photo(d.image)), { lite, still: query.has('shot') }); } catch (e) { console.warn('3D could not start, showing pictures instead.', e); return pictures(); }
+  $('#stage').addEventListener('webglcontextlost', (e) => { e.preventDefault(); gsap.ticker.remove(tick); pictures(); });
+  if (query.has('shot')) { await engine.loadRest(() => {}); expose(); document.title = 'ready'; return; }
+  let slow = 0, quick = 0, seen = 0;
+  const tick = (_t: number, ms: number) => {
+    const w = where(scroll.y); words(w); mark(w); const drew = engine!.frame(w, ms / 1000); drawLeader(w); if (!drew || document.hidden || seen++ < 60 || ms > 200) return;
+    if (ms > 21) { slow++; quick = 0; } else if (ms < 17.5) { quick++; slow = Math.max(0, slow - 0.5); } if (slow > 22 && engine!.scale > 0.5) { engine!.setScale(engine!.scale * 0.86); slow = 0; tries++; } else if (quick > 420 && engine!.scale < 1 && tries < 4) { engine!.setScale(engine!.scale * 1.12); quick = 0; }
+  };
+  gsap.ticker.lagSmoothing(0); gsap.ticker.add(tick); gsap.to(engine.hand, { light: 1, duration: 2.6, ease: 'power2.inOut', data: 'scene' });
+  await engine.loadRest(() => {}); expose(); if (location.hash && location.hash !== '#arrival') go(location.hash, false); document.title === 'UNPACK: The Cabin 01' && root.classList.add('ready');
+}
+/** The same page as pictures. Used for reduced motion, for browsers without WebGL, and if 3D fails. */
+function pictures() {
+  still = true; root.classList.add('still'); engine = null; ScrollTrigger.getAll().forEach((s) => s.kill()); gsap.set('.hero h1 .line > span, .film [data-rise]', { clearProps: 'all' }); hero.removeAttribute('style'); hero.inert = false; $$('.end, .end *').forEach((x) => x.removeAttribute('style'));
+  $$<HTMLImageElement>('[data-poster]').forEach((i, k) => { if (k) i.loading = 'lazy'; i.src = still_(i.dataset.poster!); }); [placePoster, matPoster, finPoster].forEach((i) => (i.loading = 'lazy')); choosePlace(state.place); chooseMaterial(state.material, false, true); finishPicture(); root.classList.add('ready');
+}
+function expose() { if (query.has('debug') || query.has('shot')) Object.assign(window, { __up: { engine, where, scroll, measure, words, go, state } }); }
+boot();
