@@ -37,7 +37,7 @@ export function film(p: number): Shot {
   return {
     pose: { yaw: lerp(-36, -90, smooth(0.0, 0.085, p)), lie: tip, lid: mech(0.235, 0.395, p), latch: mech(0.160, 0.212, p), explode: 0, handle: 0 }, lift: 0, grow: growth(p),
     eye: EYE(p), at: AT(p), fov: FOV(p), wide: WIDE(p), x: lerp(0.43, 0, smooth(0.03, 0.14, p)), y: lerp(0, 0.0, p),
-    env: lerp(1, 0.62, smooth(0.36, 0.56, p)), turn: lerp(KEY, 0.55, smooth(0.02, 0.14, p)) - 0.35 * smooth(0.22, 0.42, p), sun: lerp(0.5, 4.4, smooth(0.30, 0.56, p)),
+    env: lerp(1, 0.62, smooth(0.36, 0.56, p)), turn: lerp(KEY, 0.55, smooth(0.02, 0.14, p)) - 0.35 * smooth(0.22, 0.42, p), sun: lerp(0.5, 4.4, smooth(0.30, 0.56, p)) + 1.1 * smooth(0.77, 0.80, p),
     blur: BLUR(p), focus: FOCUS(p), exposure: lerp(1.35, 1.02, smooth(0.70, 0.80, p)), shade: 0.35 * (1 - smooth(0.05, 0.12, p)) + 0.42 * smooth(0.83, 0.92, p), fade: 1, bloom: lerp(0.10, 0.16, smooth(0.7, 0.8, p)),
   };
 }
@@ -66,10 +66,10 @@ export const PARTS: Record<string, { eye: [number, number, number]; at: [number,
 /* ---- a closer look: one macro per material, on the suitcase lying down ---- */
 const LYING: Pose = { yaw: -90, lie: 1, lid: 0, latch: 0, explode: 0, handle: 0 };
 export const MACROS: Record<string, Shot> = {
-  shell: studio({ pose: { ...LYING }, eye: [2.75, 3.30, 3.35], at: [0.95, 2.22, 0.75], fov: 25, wide: 20, turn: 0.35, env: 1.15, blur: 2.3, focus: 3.05 }),
+  shell: studio({ pose: { ...LYING }, eye: [2.55, 3.55, 3.10], at: [0.85, 2.24, 0.62], fov: 25, wide: 20, turn: -0.05, env: 2.6, blur: 1.0, focus: 3.25 }),
   latch: studio({ pose: { ...LYING, latch: 0.22 }, eye: [2.55, 1.80, 4.55], at: [1.42, 1.13, 1.95], fov: 20, wide: 17, turn: 0.55, env: 1.1, blur: 1.9, focus: 2.75 }),
-  lining: studio({ pose: { ...LYING, lid: 1, latch: 1 }, eye: [-0.15, 3.05, 1.15], at: [-1.75, 1.95, -2.05], fov: 26, wide: 21, turn: 0.5, env: 1.5, sun: 1.7, blur: 1.6, focus: 3.7 }),
-  seal: studio({ pose: { ...LYING, lid: 0.10, latch: 1 }, eye: [4.05, 2.05, 3.75], at: [2.30, 1.28, 1.45], fov: 17, wide: 14, turn: 0.15, env: 1.5, sun: 1.2, blur: 1.6, focus: 3.0 }),
+  lining: studio({ pose: { ...LYING, lid: 1, latch: 1 }, eye: [-0.75, 3.35, 0.15], at: [-1.75, 2.45, -2.25], fov: 25, wide: 20, turn: 0.5, env: 2.3, sun: 3.4, blur: 0.7, focus: 2.75 }),
+  seal: studio({ pose: { ...LYING, lid: 0.10, latch: 1 }, eye: [4.05, 2.05, 3.75], at: [2.26, 1.12, 1.45], fov: 17, wide: 14, turn: 0.15, env: 1.5, sun: 1.2, blur: 1.6, focus: 3.0 }),
 };
 
 /* ---- make it yours ---- */

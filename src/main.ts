@@ -105,17 +105,21 @@ const navs = $$('[data-nav]'); let current = '';
 function mark(w: Where) { const n = w.toFinale > 0.6 ? '' : w.toConfig > 0.5 ? 'collection' : w.toCraft > 0.5 ? 'craft' : w.film > 0.03 ? 'experience' : ''; if (n === current) return; current = n; navs.forEach((a) => (a.dataset.nav === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); }
 
 /* ---------- anchors: far jumps dim the lights instead of racing through every scene ---------- */
+/** Put the scene exactly where the page is, without the smoothing in between. */
+const settle = () => { ScrollTrigger.update(); scrub?.scrollTrigger?.getTween()?.progress(1); scroll.y = scrollY; };
 function go(hash: string, push = true) {
   const el = document.getElementById(hash.slice(1)); if (!el) return false; const top = Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY)), far = Math.abs(top - scrollY) > innerHeight * 1.2, head = el.querySelector<HTMLElement>('h2,h1');
   if (push) history.pushState(null, '', hash); const land = () => head?.tabIndex === -1 && head.focus({ preventScroll: true });
   if (still || !engine) { scrollTo({ top, behavior: 'auto' }); land(); return true; } if (!far) { scrollTo({ top, behavior: 'smooth' }); land(); return true; }
-  const h = engine.hand; gsap.timeline({ defaults: { data: 'scene' } }).to(h, { dip: 0, duration: 0.28, ease: 'power2.in' }).to('main', { opacity: 0, duration: 0.24, ease: 'power2.in' }, 0).add(() => { scrollTo({ top, behavior: 'instant' }); ScrollTrigger.update(); scrub?.progress(1); scroll.y = top; land(); }).to({}, { duration: 0.08 }).to(h, { dip: 1, duration: 0.6, ease: 'power2.out' }).to('main', { opacity: 1, duration: 0.5, ease: 'power2.out', clearProps: 'opacity' }, '<'); return true;
+  const h = engine.hand; gsap.timeline({ defaults: { data: 'scene' } }).to(h, { dip: 0, duration: 0.28, ease: 'power2.in' }).to('main', { opacity: 0, duration: 0.24, ease: 'power2.in' }, 0).add(() => { scrollTo({ top, behavior: 'instant' }); settle(); land(); }).to({}, { duration: 0.08 }).to(h, { dip: 1, duration: 0.6, ease: 'power2.out' }).to('main', { opacity: 1, duration: 0.5, ease: 'power2.out', clearProps: 'opacity' }, '<'); return true;
 }
-document.addEventListener('click', (e) => { const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]'); if (a && !e.metaKey && !e.ctrlKey && go(a.hash)) e.preventDefault(); }); addEventListener('popstate', () => go(location.hash || '#arrival', false));
+document.addEventListener('click', (e) => { const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]'); if (a && !e.metaKey && !e.ctrlKey && go(a.hash)) e.preventDefault(); }); // the browser puts the page back by itself on Back and Forward: follow it, and only travel when it did not
+addEventListener('popstate', () => requestAnimationFrame(() => { const el = document.getElementById(location.hash.slice(1) || 'arrival'); if (el && Math.abs(el.getBoundingClientRect().top) > 4 && location.hash) go(location.hash, false); else settle(); }));
 
 /* ---------- headings ---------- */
 function headings() { document.fonts.ready.then(() => $$('[data-lines]').forEach((h) => { const s = SplitText.create(h, { type: 'lines', mask: 'lines', linesClass: 'split' }), more = $$('[data-rise]', h.parentElement!); gsap.timeline({ scrollTrigger: { trigger: h.closest('section'), start: 'top 28%', once: true } }).from(s.lines, { yPercent: 112, duration: 0.95, stagger: 0.075, ease: 'power3.out' }).from(more.length ? more : s.lines, { ...(more.length ? { y: 18 } : {}), opacity: 0, duration: 0.8, ease: 'power3.out' }, 0.18); })); }
 
+let freeze = (_on: boolean) => {};                          // for taking pictures of the page
 async function boot() {
   if (still) return pictures();
   gsap.set('.hero h1 .line > span', { yPercent: 112 }); gsap.set('.film [data-rise]', { y: 18, opacity: 0 }); gsap.timeline({ delay: 0.05 }).to('.hero h1 .line > span', { yPercent: 0, duration: 1.05, stagger: 0.075, ease: 'power3.out' }).to('.film [data-rise]', { y: 0, opacity: 1, duration: 0.85, stagger: 0.075, ease: 'power3.out' }, 0.3);
@@ -131,7 +135,7 @@ async function boot() {
     const w = where(scroll.y); words(w); mark(w); craftSection.style.setProperty('--near', (engine!.hand.part * clamp((w.craft - 0.30) / 0.1) * (1 - clamp((w.craft - 0.74) / 0.08))).toFixed(3)); const drew = engine!.frame(w, ms / 1000); drawLeader(w); if (!drew || document.hidden || seen++ < 60 || ms > 200) return;
     if (ms > 21) { slow++; quick = 0; } else if (ms < 17.5) { quick++; slow = Math.max(0, slow - 0.5); } if (slow > 22 && engine!.scale > 0.63) { engine!.setScale(engine!.scale * 0.86); slow = 0; tries++; } else if (quick > 420 && engine!.scale < 1 && tries < 4) { engine!.setScale(engine!.scale * 1.12); quick = 0; }
   };
-  gsap.ticker.lagSmoothing(0); gsap.ticker.add(tick); gsap.to(engine.hand, { light: 1, duration: 2.6, ease: 'power2.inOut', data: 'scene' });
+  gsap.ticker.lagSmoothing(0); gsap.ticker.add(tick); freeze = (on) => (on ? gsap.ticker.remove(tick) : gsap.ticker.add(tick)); gsap.to(engine.hand, { light: 1, duration: 2.6, ease: 'power2.inOut', data: 'scene' });
   try { await engine.loadRest(() => {}); } catch (e) { console.warn('The coast could not load, showing pictures instead.', e); gsap.ticker.remove(tick); return pictures(); }
   expose(); if (location.hash && location.hash !== '#arrival') go(location.hash, false); document.title === 'UNPACK: The Cabin 01' && root.classList.add('ready');
 }
@@ -140,5 +144,5 @@ function pictures() {
   still = true; root.classList.add('still'); engine = null; ScrollTrigger.getAll().forEach((s) => s.kill()); gsap.set('.hero h1 .line > span, .film [data-rise]', { clearProps: 'all' }); hero.removeAttribute('style'); hero.inert = false; $$('.end, .end *').forEach((x) => x.removeAttribute('style'));
   $$<HTMLImageElement>('[data-poster]').forEach((i, k) => { if (k) i.loading = 'lazy'; i.src = still_(i.dataset.poster!); }); [placePoster, matPoster, finPoster].forEach((i) => (i.loading = 'lazy')); choosePlace(state.place); chooseMaterial(state.material, false, true); finishPicture(); root.classList.add('ready');
 }
-async function expose() { if (query.has('debug') || query.has('shot')) Object.assign(window, { __up: { FINISH: (await import('./scene/engine.ts')).FINISH, engine, where, scroll, measure, words, go, state } }); }
+async function expose() { if (query.has('debug') || query.has('shot')) Object.assign(window, { __up: { FINISH: (await import('./scene/engine.ts')).FINISH, freeze: (on: boolean) => freeze(on), engine, where, scroll, measure, words, go, state } }); }
 boot();

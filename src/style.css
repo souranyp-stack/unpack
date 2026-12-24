@@ -70,10 +70,11 @@ section[data-stage] { position: relative; }
 .panel.right { right: var(--gutter); } .panel.left { left: var(--gutter); }
 .panel h2 { margin-bottom: 26px; }
 /* a quiet veil behind the words when a close-up fills the frame */
-.craft .hold::before, .closer .hold::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.craft .hold::before, .closer .hold::before, .collection .hold::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .craft .hold::before { opacity: var(--near, 0); background: linear-gradient(90deg, rgb(7 8 9 / .94) 24%, rgb(7 8 9 / .72) 36%, rgb(7 8 9 / 0) 56%); }
 .closer .hold::before { background: linear-gradient(270deg, rgb(7 8 9 / .90) 22%, rgb(7 8 9 / .66) 36%, rgb(7 8 9 / 0) 60%); }
-.drag { z-index: 2; }
+.collection .hold::before { background: linear-gradient(270deg, rgb(7 8 9 / .78) 18%, rgb(7 8 9 / .5) 32%, rgb(7 8 9 / 0) 48%); }
+.drag, .viewer { z-index: 2; }
 .body { color: var(--muted); }
 
 /* ---- lists that choose something ---- */
@@ -140,7 +141,7 @@ footer p { color: var(--muted); } footer nav { display: flex; flex-wrap: wrap; g
   .film { height: 380vh; } .departure { height: 260vh; } .craft { height: 240vh; } .atlas { height: 180vh; }
   .caption { bottom: 104px; right: var(--gutter); font-size: 32px; } .caption .serif { font-size: clamp(42px, 12.4vw, 80px); } .skip-film { right: auto; left: var(--gutter); bottom: 34px; } .arrive { bottom: 88px; }
   .panel, .panel.left, .panel.right { top: auto; bottom: 0; left: 0; right: 0; width: auto; transform: none; padding: 40px var(--gutter) max(22px, env(safe-area-inset-bottom)); background: linear-gradient(rgb(10 11 12 / 0), rgb(10 11 12 / .86) 56px, #0A0B0C 130px); }
-  .craft .hold::before, .closer .hold::before { display: none; }
+  .craft .hold::before, .closer .hold::before, .collection .hold::before { display: none; }
   .panel h2 { margin-bottom: 14px; }
   .places, .materials, .parts { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(var(--gutter) * -1); padding: 4px var(--gutter); scrollbar-width: none; scroll-snap-type: x proximity; margin-top: 14px; } .places::-webkit-scrollbar, .materials::-webkit-scrollbar, .parts::-webkit-scrollbar { display: none; }
   .places button, .materials button, .parts .part-name { width: auto; flex: none; min-height: 46px; padding: 0 18px; border: 1px solid rgb(242 239 232 / .28); border-radius: 23px; font: 500 16px/1 var(--text); letter-spacing: 0; white-space: nowrap; scroll-snap-align: center; }
@@ -155,6 +156,16 @@ footer p { color: var(--muted); } footer nav { display: flex; flex-wrap: wrap; g
 }
 @media (max-width: 860px) and (orientation: landscape), (max-height: 480px) {
   .hero { top: 50%; bottom: auto; right: auto; width: 54vw; transform: translateY(-44%); } h1, .hero h2 { font-size: min(9vw, 15vh); } .lead { margin-top: 10px; font-size: 16px; } .actions { margin-top: 14px; } .actions .button { min-height: 44px; flex: none; }
+}
+
+/* ---- a phone on its side: picture and words share the width ---- */
+@media (max-height: 480px) and (orientation: landscape) {
+  :root { --head: 52px; } .top nav { display: none; }
+  html:not(.still) .panel, html:not(.still) .panel.right, html:not(.still) .panel.left { top: var(--head); bottom: 0; width: 46vw; max-width: 420px; transform: none; padding: 4px 0 10px; background: none; } html:not(.still) .panel.right { left: auto; right: var(--gutter); } html:not(.still) .panel.left { right: auto; left: var(--gutter); }
+  .panel h2 { font-size: 30px; margin-bottom: 8px; } .pager { top: 0; right: 0; } .atlas .panel h2 { padding-right: 104px; } .places, .materials, .parts { margin: 8px 0 0; padding: 4px 0; } .light { margin-top: 0; }
+  .caption { font-size: 26px; bottom: 74px; } .caption .serif { font-size: 48px; } .skip-film { bottom: 18px; }
+  .buy fieldset { margin-top: 4px; padding-top: 6px; } .buy legend { margin-bottom: 6px; } .swatches i { height: 28px; } .swatches label { font-size: 13px; gap: 3px; } .quantity { margin: 4px 0; } .buy .button { min-height: 44px; } .notice { margin-top: 6px; line-height: 1.35; }
+  .viewer { width: 50%; bottom: 0; } .viewer-tools { top: auto; bottom: 14px; right: auto; }
 }
 
 /* ---- without motion, or without 3D: the same page as pictures that sit still ---- */

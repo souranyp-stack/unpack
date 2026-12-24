@@ -167,7 +167,7 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
     const on = g.rock > 0.0005; group.visible = on; sea.visible = g.sea > 0.002; state.visible = on; sky.mesh.visible = g.inside > 0.001; parts.far.visible = g.inside > 0.02;
     U.uRise.value = -(1 - g.rock) * SUNK; U.uTown.value = g.town; U.uPlants.value = g.plants; U.uIn.value = g.inside; U.uTime.value = time; sky.u.uIn.value = g.inside; sky.u.uTime.value = time;
     const level = SEA - (1 - g.sea) * 0.60; sea.position.y = level; W.uSpread.value = g.inside > 0.02 ? 90 : 0;
-    for (const m of lit) m.envMapIntensity = 0.34 + 0.86 * g.inside;
+    for (const m of lit) m.envMapIntensity = 0.34 + 0.64 * g.inside;
     const t = time * 0.5; boat.visible = g.sea > 0.75; boat.scale.setScalar(smooth(0.8, 1, g.sea)); boat.position.set(boatHome.x + Math.sin(time * 0.06) * 0.05, level - SEA - 0.002 + Math.sin(t * 1.7) * 0.0012, boatHome.z + Math.cos(time * 0.05) * 0.03); boat.rotation.set(Math.sin(t * 1.3) * 0.018, 2.35 + Math.sin(time * 0.05) * 0.1, Math.sin(t * 1.1) * 0.035);
   }
   return { small, group, sea, sky, set, mirror, state, reflect: (scene: THREE.Scene, cam: THREE.PerspectiveCamera, hide: THREE.Object3D[]) => mirror.render(r, scene, cam, sea.position.y, [sea, ...hide]) };

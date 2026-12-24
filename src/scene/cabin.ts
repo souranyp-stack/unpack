@@ -28,6 +28,7 @@ export async function loadCabin(url: string) {
     'Charcoal textile': new THREE.MeshPhysicalMaterial({ color: '#4a4b4d', map: mm(cloth.color, 0.030), normalMap: mm(cloth.normal, 0.030), roughness: 0.95, sheen: 0.55, sheenRoughness: 0.55, sheenColor: new THREE.Color('#5b5d61') }),
     'Wheel rubber': new THREE.MeshStandardMaterial({ color: '#0c0c0d', roughness: 0.78 }),
   };
+  (mats['Satin titanium edge'] as THREE.MeshPhysicalMaterial).anisotropy = 0;          // it turns tight corners, where a brushed direction shows facets
   root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.material = mats[(m.material as THREE.Material).name] ?? m.material; m.castShadow = m.receiveShadow = true; });
 
   const node = (n: string) => root.getObjectByName(n)!;
