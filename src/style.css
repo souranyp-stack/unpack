@@ -163,6 +163,9 @@ footer p { color: var(--muted); } footer nav { display: flex; flex-wrap: wrap; g
   :root { --head: 52px; } .top nav { display: none; }
   html:not(.still) .panel, html:not(.still) .panel.right, html:not(.still) .panel.left { top: var(--head); bottom: 0; width: 46vw; max-width: 420px; transform: none; padding: 4px 0 10px; background: none; } html:not(.still) .panel.right { left: auto; right: var(--gutter); } html:not(.still) .panel.left { right: auto; left: var(--gutter); }
   .panel h2 { font-size: 30px; margin-bottom: 8px; } .pager { top: 0; right: 0; } .atlas .panel h2 { padding-right: 104px; } .places, .materials, .parts { margin: 8px 0 0; padding: 4px 0; } .light { margin-top: 0; }
+  .craft .hold::before, .closer .hold::before, .collection .hold::before { display: block; }
+  .closer .hold::before { background: linear-gradient(270deg, rgb(7 8 9 / .9) 34%, rgb(7 8 9 / .72) 46%, rgb(7 8 9 / 0) 64%); }
+  .craft .panel > .body, .part-text.open { top: 112px; bottom: auto; left: 0; right: 0; } .arrive { bottom: 34px; }
   .caption { font-size: 26px; bottom: 74px; } .caption .serif { font-size: 48px; } .skip-film { bottom: 18px; }
   .buy fieldset { margin-top: 4px; padding-top: 6px; } .buy legend { margin-bottom: 6px; } .swatches i { height: 28px; } .swatches label { font-size: 13px; gap: 3px; } .quantity { margin: 4px 0; } .buy .button { min-height: 44px; } .notice { margin-top: 6px; line-height: 1.35; }
   .viewer { width: 50%; bottom: 0; } .viewer-tools { top: auto; bottom: 14px; right: auto; }

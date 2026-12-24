@@ -1,4 +1,0 @@
-import { open } from './shoot.mjs'; import { writeFileSync } from 'node:fs'; import { execFileSync } from 'node:child_process';
-const { b, p } = await open('/?shot', { w: 720, h: 640, wait: "!!window.__up" }); const f = []; await p.addStyleTag({ content: 'main,header{opacity:0}' });
-for (let i = 0; i < 12; i++) { await p.evaluate((i) => { const { engine: e, where } = window.__up, d = Object.getOwnPropertyDescriptor(e.scene.environmentRotation.constructor.prototype, 'y'); const r = e.scene.environmentRotation; const v = (i * Math.PI) / 6; e.hand.light = 1; Object.defineProperty(r, 'y', { configurable: true, get: () => v, set() { r._y = v; } }); r._y = v; e.frame(where(0), 0.016, true); }, i); const n = `shots/f/e${i}.png`; writeFileSync(n, await p.screenshot()); f.push(n); }
-execFileSync('bash', ['studio/sheet.sh', 'shots/env.png', '6', '1800', ...f]); process.exit(0);

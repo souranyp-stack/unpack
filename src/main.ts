@@ -87,6 +87,7 @@ inside.addEventListener('click', () => look(inside.getAttribute('aria-pressed') 
 $$('[data-buy] [data-qty]').forEach((b) => b.addEventListener('click', () => { state.qty = Math.min(MAX, Math.max(1, state.qty + Number(b.dataset.qty))); totals(); }));
 $('[data-buy]').addEventListener('submit', (e) => { e.preventDefault(); bag.add(state.finish, state.qty); bag.open($('[data-buy] [type=submit]')); });
 choosePlace(0); chooseMaterial('shell', false, true); chooseFinish('graphite'); totals();
+const first = window as unknown as { early?: EventListener; held?: HTMLFormElement }; if (first.early) removeEventListener('submit', first.early); first.held?.requestSubmit();          // an order pressed while this script was still loading
 
 /* ---------- where we are on the page ---------- */
 const NAMES = ['film', 'atlas', 'craft', 'closer', 'config', 'finale'] as const, stages = NAMES.map((n) => $(`[data-stage=${n}]`)), scroll = { y: 0 }; let spots: { top: number; span: number }[] = [], vh = 1, scrub: gsap.core.Tween | null = null;

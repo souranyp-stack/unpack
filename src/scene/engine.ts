@@ -15,8 +15,8 @@ import { loadWorld, SEA, type World } from './world.ts';
 export type Where = { film: number; toAtlas: number; atlas: number; toCraft: number; craft: number; toCloser: number; closer: number; toConfig: number; config: number; toFinale: number; finale: number };
 export const START: Where = { film: 0, toAtlas: 0, atlas: 0, toCraft: 0, craft: 0, toCloser: 0, closer: 0, toConfig: 0, config: 0, toFinale: 0, finale: 0 };
 export const FINISH: Record<string, { shell: THREE.Color; trim: THREE.Color }> = {
-  graphite: { shell: new THREE.Color(0.185, 0.190, 0.196), trim: new THREE.Color(0.50, 0.49, 0.47) },
-  titanium: { shell: new THREE.Color(0.52, 0.525, 0.525), trim: new THREE.Color(0.60, 0.595, 0.58) },
+  graphite: { shell: new THREE.Color(0.112, 0.116, 0.122), trim: new THREE.Color(0.50, 0.49, 0.47) },
+  titanium: { shell: new THREE.Color(0.66, 0.655, 0.64), trim: new THREE.Color(0.60, 0.595, 0.58) },
   dune: { shell: new THREE.Color(0.58, 0.455, 0.315), trim: new THREE.Color(0.66, 0.56, 0.42) },
 };
 const PM = new THREE.Vector3(), mark = (n: string) => performance.mark(`up:${n}`);
@@ -48,7 +48,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   const portrait = () => W / H < 0.86;
   function aim(c: THREE.PerspectiveCamera, s: Shot) {
     const a = W / H, tall = portrait(); c.aspect = a;
-    c.fov = Math.max(s.fov, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(s.wide) / 2) / a)));
+    c.fov = Math.max(tall ? s.fov * (1 + 0.95 * Math.abs(s.x)) : s.fov, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(s.wide) / 2) / a)));
     c.position.fromArray(s.eye); c.up.set(0, 1, 0); c.lookAt(s.at[0], s.at[1], s.at[2]);
     const near = lerp(0.3, 0.012, clamp(s.grow.inside + smooth(6, 3, s.eye[2]) * (s.grow.rock > 0.9 ? 1 : 0))); c.near = near; c.far = 170; c.updateProjectionMatrix();
     // slide the whole picture so the subject sits beside the words, without turning the camera
@@ -88,7 +88,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   function drawAtlas(w: Where): boolean {
     if (!atlas) return false; const a = W / H, tall = portrait(), t = mech(0.06, 1, w.toAtlas), leave = smooth(0, 0.55, w.toCraft), S = atlas.aspect;
     sheetCam.aspect = a; sheetCam.fov = 30; sheetCam.updateProjectionMatrix(); const d = 0.5 / Math.tan(THREE.MathUtils.degToRad(15)); sheetCam.position.set(0, 0, d); sheetCam.updateMatrixWorld();
-    const cover = a > S ? a / S : 1, m = atlas.mesh, size = tall ? (a * 0.94) / S : Math.min(0.80, (a * 0.60) / S), ex = tall ? 0 : a * 0.5 - (S * size) / 2 - a * 0.045, ey = tall ? 0.135 : 0.005;
+    const cover = a > S ? a / S : 1, m = atlas.mesh, size = tall ? (a * 0.94) / S : Math.min(0.80, (a * (H <= 480 ? 0.44 : 0.60)) / S), ex = tall ? 0 : a * 0.5 - (S * size) / 2 - a * 0.045, ey = tall ? 0.135 : 0.005;
     const k = lerp(cover, size, t); m.scale.setScalar(k); const lean = Math.sin(t * Math.PI) * 0.10;
     m.position.set(lerp(0, -ex, t), lerp(0, ey, t) - leave * 0.10, leave * -0.5); m.rotation.set(lerp(0, tall ? -0.16 : -0.20, t) - lean + leave * 0.3, lerp(0, tall ? 0 : 0.17, t), lerp(0, tall ? 0 : -0.012, t));
     atlas.U.uScreen.value = a; const live = 1 - smooth(tall ? 0.02 : 0.22, tall ? 0.30 : 0.92, w.toAtlas); const crease = 0.055 * smooth(0.02, 0.35, w.toAtlas) + 0.10 * Math.sin(smooth(0, 1, w.toAtlas) * Math.PI);
@@ -104,7 +104,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     if (wake < 0) return false; last = key; hand.dirty = false; time += Math.min(dt, 0.05); r.info.reset();
     if (inAtlas) { const live = w.toAtlas < 0.95; if (live) draw3d(film(1), post.A); drawAtlas(w); return true; }
     const s = shotAt(w); draw3d(s, post.A);
-    const d = s.blur > 0 ? s.focus : 10; post.finish(post.A, camera, { focus: d, blur: s.blur, fade: s.fade * hand.dip, bloom: s.bloom, exposure: s.exposure, vignette: 0.34, time, shade: portrait() ? s.shade * 0.5 : s.shade }); return true;
+    const d = s.blur > 0 ? s.focus : 10; post.finish(post.A, camera, { focus: d, blur: s.blur * (portrait() ? 0.4 : 1), fade: s.fade * hand.dip, bloom: s.bloom, exposure: s.exposure, vignette: 0.34, time, shade: portrait() ? s.shade * 0.5 : s.shade }); return true;
   }
 
   async function loadRest(progress: () => void) {
