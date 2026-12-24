@@ -8,4 +8,4 @@ console.log(await p.evaluate(() => {
   ms.forEach((o) => { o.receiveShadow = false; }); out.push(run('no shadow')); ms.forEach((o) => { o.receiveShadow = true; });
   ms.forEach((o) => { o.userData.e = o.material.envMap; o.material.envMap = e.scene.environment; }); out.push(run('studio env')); ms.forEach((o) => { o.material.envMap = null; o.material.needsUpdate = true; }); out.push(run('null env'));
   out.push('names ' + ms.map((o) => o.name + '=' + o.material.customProgramCacheKey().slice(0, 9)).join(' ')); return out.join('\n'); }));
-await b.close(); process.exit(0);
+b.close().finally(() => process.exit(0)); setTimeout(() => process.exit(0), 2500);

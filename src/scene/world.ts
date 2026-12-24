@@ -33,7 +33,7 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
   const FHEAD = `uniform float uIn,uTime,uFloor;uniform vec3 sunDir;uniform sampler2D tNoise;varying vec3 vL,vNW,vTag,vW;${SKY}`;
   const HAZE = `{vec3 hv=vW-cameraPosition;float hd=length(hv);float hk=(1.-exp(-max(0.,hd-1.2)*.085))*uIn;outgoingLight=mix(outgoingLight,haze(hv/hd,sunDir),clamp(hk,0.,.96));}`;
   const CLIP = 'if(vW.y<uFloor&&uIn<.5)discard;';
-  const AO = '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vTag.x*vTag.x;reflectedLight.indirectSpecular*=vTag.x;reflectedLight.directDiffuse*=mix(.45,1.,smoothstep(.0,.55,vTag.x));';
+  const AO = '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=mix(vTag.x*vTag.x,.34+.66*vTag.x,uIn);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.105,.080,.052)*uIn*(.4+.6*vTag.x);reflectedLight.indirectSpecular*=vTag.x;reflectedLight.directDiffuse*=mix(.45,1.,smoothstep(.0,.55,vTag.x));';
   const wire = (m: THREE.Material, edit: (s: Shader) => void, key: string) => { m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); edit(s as unknown as Shader); }; m.customProgramCacheKey = () => key; return m; };
 
   const RISE_ROCK = `#include <begin_vertex>\nvL=transformed;vTag=color;transformed.y+=uRise;`;
@@ -87,7 +87,7 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
   const n1 = new THREE.Vector2(0.9, 0.9);
   const mats: Record<string, THREE.Material> = {
     Rock: rock(false), Far: rock(true),
-    Masonry: town({ map: wallC, normalMap: wallN, normalScale: n1 }, 'wall', 'float g=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(g)*vec3(1.16,1.04,.86),.55)*mix(vec3(1.62,1.46,1.24),vec3(1.95,1.80,1.58),vTag.y)*(.82+.32*nf.g);'),
+    Masonry: town({ map: wallC, normalMap: wallN, normalScale: n1 }, 'wall', 'float g=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(g)*vec3(1.16,1.04,.86),.55)*mix(vec3(2.05,1.84,1.54),vec3(2.45,2.26,1.96),vTag.y)*(.82+.32*nf.g);float pk=fract(vTag.y*7.31);if(pk>.34){vec3 pl=pk<.60?vec3(.80,.71,.56):pk<.76?vec3(.78,.57,.35):pk<.88?vec3(.76,.50,.39):vec3(.84,.80,.72);float wear=smoothstep(.60,.80,nf.b*.6+nf.r*.5);diffuseColor.rgb=mix(pl*(.74+.22*nf.g+.45*(g-.3)),diffuseColor.rgb,wear*.8);}'),
     Trim: town({ map: wallC, normalMap: wallN, normalScale: new THREE.Vector2(0.3, 0.3) }, 'trim', 'float g=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=vec3(.66,.595,.485)*(.72+.75*g);'),
     Roof: town({ map: roofC, normalMap: roofN, normalScale: n1, side: THREE.DoubleSide }, 'roof', 'float g=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(g)*vec3(1.75,.98,.62),.62)*mix(vec3(1.0,.92,.86),vec3(1.45,1.36,1.28),vTag.y)*(.70+.6*nf.g);'),
     Glass: town({ color: '#0d1012', roughness: 0.22 }, 'glass', ''),
@@ -115,6 +115,7 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
   const barkMat = wire(std({ color: '#4a3a2a' }), (s) => { plantHead(s); s.fragmentShader = `${FHEAD}\n${s.fragmentShader}`.replace('#include <map_fragment>', CLIP).replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`); }, 'bark');
   const depthPlant = (() => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); return wire(d, (s) => { plantHead(s); s.vertexShader = s.vertexShader.replace('vNW=mat3(instanceMatrix)*objectNormal;', ''); s.fragmentShader = `varying vec3 vW;uniform float uFloor,uIn;\n${s.fragmentShader}`.replace('void main() {', `void main() {${CLIP}`); }, 'depth-plant') as THREE.MeshDepthMaterial; })();
   const LEAF: Record<string, THREE.Material> = { CYPRESS: leafMat('c', 'vec3(.026,.050,.022)', 'vec3(.050,.076,.030)'), PINE: leafMat('p', 'vec3(.075,.105,.030)', 'vec3(.120,.140,.040)'), OLIVE: leafMat('o', 'vec3(.115,.130,.070)', 'vec3(.165,.170,.090)'), SHRUB: leafMat('s', 'vec3(.060,.082,.028)', 'vec3(.150,.150,.058)') };
+  const small: THREE.Object3D[] = [];                                       // too little to notice in the water
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3();
   for (const [kind, all] of Object.entries(data.grow)) {
     const list = lite && kind === 'SHRUB' ? all.filter((_, i) => i % 2 === 0) : all, tag = new Float32Array(list.length * 2); list.forEach((p, i) => { tag[i * 2] = p[6] * 0.98; tag[i * 2 + 1] = p[5]; });
@@ -122,7 +123,7 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
       const im = new THREE.InstancedMesh(g, (m.material as THREE.Material).name === 'Bark' ? barkMat : LEAF[kind], list.length);
       // the file stores positions quantised, with the scale on the node
       m.updateWorldMatrix(true, false); list.forEach((p, i) => im.setMatrixAt(i, M4.compose(P.set(p[0], p[1], p[2]), Q.setFromAxisAngle(Y, p[4]), S.setScalar(p[3]))));
-      g.applyMatrix4(m.matrixWorld); im.frustumCulled = false; im.castShadow = im.receiveShadow = true; im.customDepthMaterial = depthPlant; group.add(im); });
+      g.applyMatrix4(m.matrixWorld); im.frustumCulled = false; im.castShadow = im.receiveShadow = true; im.customDepthMaterial = depthPlant; group.add(im); if (kind === 'SHRUB') small.push(im); });
   }
 
   /* ----- the sea ----- */
@@ -166,9 +167,9 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
     const on = g.rock > 0.0005; group.visible = on; sea.visible = g.sea > 0.002; state.visible = on; sky.mesh.visible = g.inside > 0.001; parts.far.visible = g.inside > 0.02;
     U.uRise.value = -(1 - g.rock) * SUNK; U.uTown.value = g.town; U.uPlants.value = g.plants; U.uIn.value = g.inside; U.uTime.value = time; sky.u.uIn.value = g.inside; sky.u.uTime.value = time;
     const level = SEA - (1 - g.sea) * 0.60; sea.position.y = level; W.uSpread.value = g.inside > 0.02 ? 90 : 0;
-    for (const m of lit) m.envMapIntensity = 0.30 + 0.62 * g.inside;
+    for (const m of lit) m.envMapIntensity = 0.34 + 0.86 * g.inside;
     const t = time * 0.5; boat.visible = g.sea > 0.75; boat.scale.setScalar(smooth(0.8, 1, g.sea)); boat.position.set(boatHome.x + Math.sin(time * 0.06) * 0.05, level - SEA - 0.002 + Math.sin(t * 1.7) * 0.0012, boatHome.z + Math.cos(time * 0.05) * 0.03); boat.rotation.set(Math.sin(t * 1.3) * 0.018, 2.35 + Math.sin(time * 0.05) * 0.1, Math.sin(t * 1.1) * 0.035);
   }
-  return { group, sea, sky, set, mirror, state, reflect: (scene: THREE.Scene, cam: THREE.PerspectiveCamera, hide: THREE.Object3D[]) => mirror.render(r, scene, cam, sea.position.y, [sea, ...hide]) };
+  return { small, group, sea, sky, set, mirror, state, reflect: (scene: THREE.Scene, cam: THREE.PerspectiveCamera, hide: THREE.Object3D[]) => mirror.render(r, scene, cam, sea.position.y, [sea, ...hide]) };
 }
 export type World = Awaited<ReturnType<typeof loadWorld>>;

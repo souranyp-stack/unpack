@@ -19,16 +19,16 @@ export const FINISH: Record<string, { shell: THREE.Color; trim: THREE.Color }> =
   titanium: { shell: new THREE.Color(0.52, 0.525, 0.525), trim: new THREE.Color(0.60, 0.595, 0.58) },
   dune: { shell: new THREE.Color(0.58, 0.455, 0.315), trim: new THREE.Color(0.66, 0.56, 0.42) },
 };
-const PM = new THREE.Vector3();
+const PM = new THREE.Vector3(), mark = (n: string) => performance.mark(`up:${n}`);
 
 export async function createEngine(canvas: HTMLCanvasElement, base: string, photos: string[], opt: { lite: boolean; still: boolean }) {
-  const r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
+  mark('start'); const r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
   r.toneMapping = THREE.AgXToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.setClearColor(0x000000, 1); r.info.autoReset = false;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0.0030, 0.0033, 0.0036); scene.environment = bakeEnv(r, studioScene());
-  const camera = new THREE.PerspectiveCamera(24, 1.6, 0.3, 160), sheetCam = new THREE.PerspectiveCamera(30, 1.6, 0.05, 40), post = createPost(r);
+  mark('studio light'); const camera = new THREE.PerspectiveCamera(24, 1.6, 0.3, 160), sheetCam = new THREE.PerspectiveCamera(30, 1.6, 0.05, 40), post = createPost(r);
   const sun = new THREE.DirectionalLight(new THREE.Color(1.0, 0.80, 0.56), 0.5); sun.castShadow = true; sun.shadow.mapSize.setScalar(opt.lite ? 2048 : 4096); sun.shadow.radius = 2.2; scene.add(sun, sun.target);
-  const floor = new Mirror(opt.lite ? 256 : 768), cabin = await loadCabin(`${base}models/cabin.glb`), slab = await createSlab(base, { tex: floor.target.texture, matrix: floor.matrix }, cabin.foot);
-  scene.add(cabin.stand, slab.mesh);
+  const floor = new Mirror(opt.lite ? 256 : 768), cabin = await loadCabin(`${base}models/cabin.glb`), _a = mark('suitcase'), slab = await createSlab(base, { tex: floor.target.texture, matrix: floor.matrix }, cabin.foot);
+  void _a; mark('stone'); scene.add(cabin.stand, slab.mesh);
 
   /* what visitors change by hand. Tweens move these; the frame reads them */
   const hand = {
@@ -36,12 +36,12 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     fold: 0, develop: 1, dip: 1, dirty: true,
   };
   const finish = { shell: FINISH.graphite.shell.clone(), trim: FINISH.graphite.trim.clone() };
-  let world: World | null = null, atlas: Atlas | null = null, worldIn = 0, W = 1, H = 1, scale = 1, sig = '', last = '', time = 0, wake = 0;
+  let world: World | null = null, atlas: Atlas | null = null, worldIn = 0, ready = false, warming = false, W = 1, H = 1, scale = 1, sig = '', last = '', time = 0, wake = 0;
   const base_ = { w: 1, h: 1, dpr: 1 };
 
   function resize() {
     W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return;
-    const dpr = Math.min(devicePixelRatio || 1, 2), cap = Math.sqrt((opt.lite ? 1.5e6 : 4.2e6) / (W * H)); base_.dpr = Math.min(dpr, cap); apply();
+    const dpr = Math.min(devicePixelRatio || 1, 2), cap = Math.sqrt((opt.lite ? 1.4e6 : 3.6e6) / (W * H)); base_.dpr = Math.min(dpr, cap); apply();
   }
   function apply() { const d = base_.dpr * scale; r.setPixelRatio(d); r.setSize(W, H, false); const v = r.getDrawingBufferSize(new THREE.Vector2()); post.size(v.x, v.y, d >= 1.6 && !opt.lite ? 2 : 4); hand.dirty = true; }
 
@@ -77,18 +77,18 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   function draw3d(s: Shot, target: THREE.WebGLRenderTarget) {
     const inside = s.grow.inside > 0.5; cabin.stand.visible = slab.mesh.visible = !inside; scene.environmentIntensity = s.env * hand.light; scene.environmentRotation.y = s.turn - (1 - hand.light) * 1.5;
     cabin.pose(s.pose); cabin.ground(s.pose, s.lift); cabin.tilt.position.y += s.lift; cabin.shell.color.copy(finish.shell); cabin.trim.color.copy(finish.trim); placeSun(s); sun.intensity *= hand.light;
-    if (world) { const k = smooth(0, 1, worldIn); world.set({ rock: s.grow.rock * k, sea: s.grow.sea * k, town: s.grow.town * k, plants: s.grow.plants * k, inside: s.grow.inside }, time); }
+    if (world) { const k = ready ? smooth(0, 1, worldIn) : warming ? 1 : 0; world.set({ rock: s.grow.rock * k, sea: s.grow.sea * k, town: s.grow.town * k, plants: s.grow.plants * k, inside: s.grow.inside }, time); }
     aim(camera, s); scene.updateMatrixWorld();
     const g = s.grow, now = [...Object.values(s.pose), s.lift, g.rock * worldIn, g.town, g.plants, g.inside > 0.5].map((v) => (typeof v === 'number' ? v.toFixed(4) : v)).join(); if (now !== sig) { sig = now; r.shadowMap.needsUpdate = true; }
     if (!inside && s.fade > 0.01) { const hide: THREE.Object3D[] = [slab.mesh]; if (world) hide.push(world.group, world.sea); r.setRenderTarget(null); if (r.shadowMap.needsUpdate) { r.setRenderTarget(target); r.clear(); r.render(scene, camera); } floor.render(r, scene, camera, 0, hide); slab.u.uGlow.value = 1; }
-    if (world && world.sea.visible && s.fade > 0.01) world.reflect(scene, camera, inside ? [] : [slab.mesh]);
+    if (world && world.sea.visible && s.fade > 0.01) world.reflect(scene, camera, inside ? world.small : [slab.mesh, ...world.small]);
     r.setRenderTarget(target); r.clear(); r.render(scene, camera);
   }
 
   function drawAtlas(w: Where): boolean {
     if (!atlas) return false; const a = W / H, tall = portrait(), t = mech(0.06, 1, w.toAtlas), leave = smooth(0, 0.55, w.toCraft), S = atlas.aspect;
     sheetCam.aspect = a; sheetCam.fov = 30; sheetCam.updateProjectionMatrix(); const d = 0.5 / Math.tan(THREE.MathUtils.degToRad(15)); sheetCam.position.set(0, 0, d); sheetCam.updateMatrixWorld();
-    const cover = a > S ? a / S : 1, m = atlas.mesh, size = tall ? (a * 0.90) / S : Math.min(0.80, (a * 0.60) / S), ex = tall ? 0 : a * 0.5 - (S * size) / 2 - a * 0.045, ey = tall ? 0.20 : 0.005;
+    const cover = a > S ? a / S : 1, m = atlas.mesh, size = tall ? (a * 0.94) / S : Math.min(0.80, (a * 0.60) / S), ex = tall ? 0 : a * 0.5 - (S * size) / 2 - a * 0.045, ey = tall ? 0.135 : 0.005;
     const k = lerp(cover, size, t); m.scale.setScalar(k); const lean = Math.sin(t * Math.PI) * 0.10;
     m.position.set(lerp(0, -ex, t), lerp(0, ey, t) - leave * 0.10, leave * -0.5); m.rotation.set(lerp(0, tall ? -0.16 : -0.20, t) - lean + leave * 0.3, lerp(0, tall ? 0 : 0.17, t), lerp(0, tall ? 0 : -0.012, t));
     atlas.U.uScreen.value = a; const live = 1 - smooth(tall ? 0.02 : 0.22, tall ? 0.30 : 0.92, w.toAtlas); const crease = 0.055 * smooth(0.02, 0.35, w.toAtlas) + 0.10 * Math.sin(smooth(0, 1, w.toAtlas) * Math.PI);
@@ -98,7 +98,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   }
 
   function frame(w: Where, dt: number, force = false) {
-    if (world && worldIn < 1) worldIn = Math.min(1, worldIn + dt / 1.1);
+    if (world && ready && worldIn < 1) worldIn = Math.min(1, worldIn + dt / 1.1);
     const inAtlas = w.toAtlas > 0 && w.toCraft < 0.5 && !!atlas, moving = (w.film > 0.4 && w.toAtlas < 0.95) || (w.toFinale > 0.5 && w.finale < 0.45) || worldIn < 1 || gsap.globalTimeline.getChildren(true, true, false).some((t) => t.isActive() && t.data === 'scene');
     const key = Object.values(w).map((v) => v.toFixed(5)).join(); if (key !== last || moving || hand.dirty || force) wake = 3; else wake--;
     if (wake < 0) return false; last = key; hand.dirty = false; time += Math.min(dt, 0.05); r.info.reset();
@@ -108,16 +108,20 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   }
 
   async function loadRest(progress: () => void) {
-    world = await loadWorld(base, opt.lite, r); scene.add(world.group, world.sea, world.sky.mesh); worldIn = opt.still ? 1 : 0;
+    world = await loadWorld(base, opt.lite, r); mark('coast loaded'); scene.add(world.group, world.sea, world.sky.mesh); 
     // compile every shader while nobody is waiting for it, so the first scroll does not stutter
-    world.set({ rock: 1, sea: 1, town: 1, plants: 1, inside: 0.6 }, 0); await r.compileAsync(scene, camera); progress();
-    atlas = await createAtlas(photos, post.A.texture); atlas.mesh.updateMatrixWorld(); await r.compileAsync(atlas.scene, sheetCam);
-    const keep = hand.dip; world.set({ rock: 1, sea: 1, town: 1, plants: 1, inside: 1 }, 0); draw3d(film(0.95), post.B); draw3d(film(0.6), post.B); hand.dip = keep; hand.dirty = true; sig = ''; progress();
+    world.set({ rock: 1, sea: 1, town: 1, plants: 1, inside: 0.6 }, 0); await r.compileAsync(scene, camera); mark('coast shaders'); progress();
+    atlas = await createAtlas(photos, post.A.texture); mark('atlas'); atlas.mesh.updateMatrixWorld(); await r.compileAsync(atlas.scene, sheetCam);
+    // draw each piece once, a frame apart: the graphics driver does its slow first-time work in small bites instead of one long freeze
+    const breathe = () => new Promise<void>((ok) => (opt.still ? ok() : setTimeout(ok, 24))), kids = [...world.group.children]; warming = true;
+    for (const p of atlas.pictures) { r.initTexture(p.t); r.initTexture(p.h); await breathe(); }
+    for (const k of kids) { world.group.clear(); world.group.add(k); for (const at of [0.95, 0.6]) { warming = true; draw3d(film(at), post.A); warming = false; hand.dirty = true; await breathe(); } }
+    world.group.clear(); world.group.add(...kids); ready = true; worldIn = opt.still ? 1 : 0; hand.dirty = true; sig = ''; mark('warm frames'); progress();
   }
-  resize(); await r.compileAsync(scene, camera);
+  resize(); await r.compileAsync(scene, camera); mark('first shaders');
   return {
     r, hand, finish, frame, resize, loadRest, scene, camera, cabin, get world() { return world; }, get atlas() { return atlas; }, shotAt,
-    get scale() { return scale; }, setScale(v: number) { scale = clamp(v, 0.45, 1); apply(); },
+    get scale() { return scale; }, setScale(v: number) { scale = clamp(v, opt.lite ? 0.5 : 0.62, 1); apply(); },
     /** Where a named joint is on screen, in CSS pixels. */
     project(n: keyof Cabin['nodes'], o: [number, number, number] = [0, 0, 0]) { cabin.nodes[n].localToWorld(PM.fromArray(o)); PM.project(camera); return { x: (PM.x * 0.5 + 0.5) * W, y: (-PM.y * 0.5 + 0.5) * H }; },
     dispose() { r.dispose(); },

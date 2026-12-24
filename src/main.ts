@@ -41,10 +41,10 @@ const arrows = (e: KeyboardEvent) => ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1
 $('[data-places]').addEventListener('keydown', (e) => { const d = arrows(e); if (d) { e.preventDefault(); choosePlace(state.place + d, true); } });
 
 /* ---------- 02 parts ---------- */
-const partButtons = $$<HTMLButtonElement>('[data-part]'), leader = $<SVGElement>('[data-leader]');
+const craftSection = $('.craft'), partButtons = $$<HTMLButtonElement>('[data-part]'), leader = $<SVGElement>('[data-leader]');
 function choosePart(id: string) {
   const off = state.part === id; state.part = off ? '' : id; partButtons.forEach((b) => { const on = b.dataset.part === state.part; b.setAttribute('aria-expanded', String(on)); $(`#part-${b.dataset.part}`).classList.toggle('open', on); if (on && innerWidth <= 860) b.parentElement!.parentElement!.scrollTo({ left: b.offsetLeft - 20, behavior: still ? 'auto' : 'smooth' }); });
-  if (!engine) return; const h = engine.hand; if (state.part) { const fresh = h.part < 0.02; h.prevPart = fresh ? id : h.partKey; h.partKey = id; h.partMix = fresh ? 1 : 0; gsap.to(h, { partMix: 1, duration: 1.05, ease: 'power2.inOut', data: 'scene', overwrite: 'auto' }); }
+  craftSection.classList.toggle('chosen', !!state.part); if (!engine) return; const h = engine.hand; if (state.part) { const fresh = h.part < 0.02; h.prevPart = fresh ? id : h.partKey; h.partKey = id; h.partMix = fresh ? 1 : 0; gsap.to(h, { partMix: 1, duration: 1.05, ease: 'power2.inOut', data: 'scene', overwrite: 'auto' }); }
   gsap.to(h, { part: state.part ? 1 : 0, duration: 1.05, ease: 'power2.inOut', data: 'scene', overwrite: 'auto' });
   if (state.part) { const s = $('.craft'), top = s.offsetTop, span = s.offsetHeight - innerHeight, y = clamp((scrollY - top) / span); if (y < 0.40 || y > 0.74) scrollTo({ top: top + span * 0.55, behavior: 'smooth' }); }
 }
@@ -101,7 +101,7 @@ function words(w: Where) {
   const t = clamp((w.finale - endAt[0]) / (endAt[1] - endAt[0])); end.style.visibility = t > 0 ? 'visible' : 'hidden'; if (t > 0) { lines(endLines, t, 0); endRest.forEach((x, i) => { const k = ease3(clamp(t * 1.6 - 0.45 - i * 0.12)); x.style.opacity = String(k); x.style.transform = `translateY(${(1 - k) * 18}px)`; }); }
   const s = clamp((w.film - 0.05) / 0.04) * (1 - clamp((w.film - 0.86) / 0.04)); skip.style.opacity = String(s); skip.style.visibility = s > 0 ? 'visible' : 'hidden';
 }
-const craftSection = $('.craft'), navs = $$('[data-nav]'); let current = '';
+const navs = $$('[data-nav]'); let current = '';
 function mark(w: Where) { const n = w.toFinale > 0.6 ? '' : w.toConfig > 0.5 ? 'collection' : w.toCraft > 0.5 ? 'craft' : w.film > 0.03 ? 'experience' : ''; if (n === current) return; current = n; navs.forEach((a) => (a.dataset.nav === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); }
 
 /* ---------- anchors: far jumps dim the lights instead of racing through every scene ---------- */
@@ -125,11 +125,11 @@ async function boot() {
   words(where(scrollY));
   try { const { createEngine } = await import('./scene/engine.ts'); engine = await createEngine($<HTMLCanvasElement>('#stage'), BASE, destinations.map((d) => photo(d.image)), { lite, still: query.has('shot') }); } catch (e) { console.warn('3D could not start, showing pictures instead.', e); return pictures(); }
   $('#stage').addEventListener('webglcontextlost', (e) => { e.preventDefault(); gsap.ticker.remove(tick); pictures(); });
-  if (query.has('shot')) { await engine.loadRest(() => {}); expose(); document.title = 'ready'; return; }
+  if (query.has('shot')) { await engine.loadRest(() => {}); await expose(); document.title = 'ready'; return; }
   let slow = 0, quick = 0, seen = 0;
   const tick = (_t: number, ms: number) => {
     const w = where(scroll.y); words(w); mark(w); craftSection.style.setProperty('--near', (engine!.hand.part * clamp((w.craft - 0.30) / 0.1) * (1 - clamp((w.craft - 0.74) / 0.08))).toFixed(3)); const drew = engine!.frame(w, ms / 1000); drawLeader(w); if (!drew || document.hidden || seen++ < 60 || ms > 200) return;
-    if (ms > 21) { slow++; quick = 0; } else if (ms < 17.5) { quick++; slow = Math.max(0, slow - 0.5); } if (slow > 22 && engine!.scale > 0.5) { engine!.setScale(engine!.scale * 0.86); slow = 0; tries++; } else if (quick > 420 && engine!.scale < 1 && tries < 4) { engine!.setScale(engine!.scale * 1.12); quick = 0; }
+    if (ms > 21) { slow++; quick = 0; } else if (ms < 17.5) { quick++; slow = Math.max(0, slow - 0.5); } if (slow > 22 && engine!.scale > 0.63) { engine!.setScale(engine!.scale * 0.86); slow = 0; tries++; } else if (quick > 420 && engine!.scale < 1 && tries < 4) { engine!.setScale(engine!.scale * 1.12); quick = 0; }
   };
   gsap.ticker.lagSmoothing(0); gsap.ticker.add(tick); gsap.to(engine.hand, { light: 1, duration: 2.6, ease: 'power2.inOut', data: 'scene' });
   try { await engine.loadRest(() => {}); } catch (e) { console.warn('The coast could not load, showing pictures instead.', e); gsap.ticker.remove(tick); return pictures(); }
@@ -140,5 +140,5 @@ function pictures() {
   still = true; root.classList.add('still'); engine = null; ScrollTrigger.getAll().forEach((s) => s.kill()); gsap.set('.hero h1 .line > span, .film [data-rise]', { clearProps: 'all' }); hero.removeAttribute('style'); hero.inert = false; $$('.end, .end *').forEach((x) => x.removeAttribute('style'));
   $$<HTMLImageElement>('[data-poster]').forEach((i, k) => { if (k) i.loading = 'lazy'; i.src = still_(i.dataset.poster!); }); [placePoster, matPoster, finPoster].forEach((i) => (i.loading = 'lazy')); choosePlace(state.place); chooseMaterial(state.material, false, true); finishPicture(); root.classList.add('ready');
 }
-function expose() { if (query.has('debug') || query.has('shot')) Object.assign(window, { __up: { engine, where, scroll, measure, words, go, state } }); }
+async function expose() { if (query.has('debug') || query.has('shot')) Object.assign(window, { __up: { FINISH: (await import('./scene/engine.ts')).FINISH, engine, where, scroll, measure, words, go, state } }); }
 boot();

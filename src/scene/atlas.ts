@@ -56,7 +56,7 @@ export async function createAtlas(urls: string[], live: THREE.Texture) {
   const g = new THREE.PlaneGeometry(1, 1, 192, 108), mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0.0030, 0.0033, 0.0036); scene.add(mesh);
   return {
-    scene, mesh, aspect: ASPECT, U,
+    scene, mesh, aspect: ASPECT, U, pictures: pics,
     show(i: number) { U.tPic.value = pics[i].t; U.tH.value = pics[i].h; },
     set(s: SheetState) { U.uFold.value = s.fold; U.uDev.value = s.develop; U.uLive.value = s.live; U.uPaper.value = s.paper; U.uRel.value = s.relief; },
   };
