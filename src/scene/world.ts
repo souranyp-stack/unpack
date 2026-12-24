@@ -29,7 +29,7 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
   const group = new THREE.Group(); group.position.y = SEA; group.name = 'coast';
 
   /* ----- shared shader pieces ----- */
-  const VHEAD = 'uniform float uRise,uTown,uPlants,uTime;varying vec3 vL,vNW,vTag,vW;';
+  const VHEAD = 'uniform float uRise,uTown,uPlants,uTime,uIn;varying vec3 vL,vNW,vTag,vW;';
   const FHEAD = `uniform float uIn,uTime,uFloor;uniform vec3 sunDir;uniform sampler2D tNoise;varying vec3 vL,vNW,vTag,vW;${SKY}`;
   const HAZE = `{vec3 hv=vW-cameraPosition;float hd=length(hv);float hk=(1.-exp(-max(0.,hd-1.2)*.085))*uIn;outgoingLight=mix(outgoingLight,haze(hv/hd,sunDir),clamp(hk,0.,.96));}`;
   const CLIP = 'if(vW.y<uFloor&&uIn<.5)discard;';
@@ -39,14 +39,14 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
   const RISE_ROCK = `#include <begin_vertex>\nvL=transformed;vTag=color;transformed.y+=uRise;`;
   const RISE_TOWN = `#include <begin_vertex>\nvL=transformed;vTag=color;{float e=clamp((uTown*1.42-color.b)/.42,0.,1.);e=1.-pow(1.-e,3.);transformed.y+=uRise-(1.-e)*.42;}`;
   const varyW = '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;';
-  const head = (s: Shader, body: string, attr = 'attribute vec3 color;') => { s.vertexShader = `${attr}${VHEAD}${s.vertexShader}`.replace('#include <begin_vertex>', body).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvNW=objectNormal;').replace('#include <project_vertex>', varyW); };
-  const depthOf = (body: string, key: string, attr?: string) => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); return wire(d, (s) => { head(s, body, attr); s.vertexShader = s.vertexShader.replace('vNW=objectNormal;', ''); s.fragmentShader = `varying vec3 vW;uniform float uFloor,uIn;${s.fragmentShader}`.replace('void main() {', `void main() {${CLIP}`); }, `depth-${key}`) as THREE.MeshDepthMaterial; };
+  const head = (s: Shader, body: string, attr = 'attribute vec3 color;') => { s.vertexShader = `${attr}${VHEAD}\n${s.vertexShader}`.replace('#include <begin_vertex>', body).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvNW=objectNormal;').replace('#include <project_vertex>', varyW); };
+  const depthOf = (body: string, key: string, attr?: string) => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); return wire(d, (s) => { head(s, body, attr); s.vertexShader = s.vertexShader.replace('vNW=objectNormal;', ''); s.fragmentShader = `varying vec3 vW;uniform float uFloor,uIn;\n${s.fragmentShader}`.replace('void main() {', `void main() {${CLIP}`); }, `depth-${key}`) as THREE.MeshDepthMaterial; };
 
   /* ----- light from the sky, for everything that belongs to the coast ----- */
   const sky = createSky();
   const envScene = new THREE.Scene(), envSky = createSky(); envSky.u.uIn.value = 1; envScene.add(envSky.mesh);
   { const g = new THREE.Mesh(new THREE.CircleGeometry(60, 40).rotateX(-Math.PI / 2).translate(0, -3, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.10, 0.13, 0.14) })); envScene.add(g); }
-  const pm = new THREE.PMREMGenerator(r), env = pm.fromScene(envScene, 0, 0.1, 100).texture; pm.dispose();
+  const pm = new THREE.PMREMGenerator(r), env = pm.fromScene(envScene, 0.006, 0.1, 100).texture; pm.dispose();
   const std = (o: THREE.MeshStandardMaterialParameters) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, envMap: env, ...o }); lit.push(m); return m; };
   const lit: THREE.MeshStandardMaterial[] = [];
 
@@ -58,7 +58,7 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
       vec3 tri(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}
       vec3 triN(sampler2D t,vec3 p,vec3 w,vec3 n,float k){vec3 a=texture2D(t,p.zy).xyz*2.-1.,b=texture2D(t,p.xz).xyz*2.-1.,c=texture2D(t,p.xy).xyz*2.-1.;a.xy*=k;b.xy*=k;c.xy*=k;
         a=vec3(a.xy+n.zy,abs(a.z)*n.x);b=vec3(b.xy+n.xz,abs(b.z)*n.y);c=vec3(c.xy+n.xy,abs(c.z)*n.z);return normalize(a.zyx*w.x+b.xzy*w.y+c.xyz*w.z);}
-      vec3 gN;${s.fragmentShader}`
+      vec3 gN;\n${s.fragmentShader}`
       .replace('#include <map_fragment>', `${isFar ? 'if(uIn<.02)discard;' : CLIP}
         vec3 n0=normalize(vNW),w=pow(abs(n0),vec3(5.));w/=w.x+w.y+w.z;
         vec4 nz=texture2D(tNoise,vL.xz*.31),nf=texture2D(tNoise,vL.xz*1.7+vL.y*.6);
@@ -82,7 +82,7 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
   /* ----- the village ----- */
   const town = (o: THREE.MeshStandardMaterialParameters, key: string, tint: string) => wire(std(o), (s) => {
     head(s, RISE_TOWN);
-    s.fragmentShader = `${FHEAD}${s.fragmentShader}`.replace('#include <map_fragment>', `${CLIP}#include <map_fragment>\n{vec4 nf=texture2D(tNoise,vL.xy*1.3+vL.zy*.9);${tint}}`).replace('#include <aomap_fragment>', AO).replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`);
+    s.fragmentShader = `${FHEAD}\n${s.fragmentShader}`.replace('#include <map_fragment>', `${CLIP}\n#include <map_fragment>\n{vec4 nf=texture2D(tNoise,vL.xy*1.3+vL.zy*.9);${tint}}`).replace('#include <aomap_fragment>', AO).replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`);
   }, `town-${key}`);
   const n1 = new THREE.Vector2(0.9, 0.9);
   const mats: Record<string, THREE.Material> = {
@@ -95,13 +95,13 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
     Wood: town({ color: '#6b4d33', roughness: 0.8 }, 'wood', ''), Bell: town({ color: '#33291c', roughness: 0.5, metalness: 0.6 }, 'bell', ''),
     Hull: std({ color: '#d9d3c6', roughness: 0.4 }), Sail: std({ color: '#efe8da', roughness: 0.85, side: THREE.DoubleSide }),
   };
-  for (const k of ['Hull', 'Sail'] as const) wire(mats[k], (s) => { head(s, '#include <begin_vertex>\nvL=transformed;vTag=vec3(1.);'); s.fragmentShader = `${FHEAD}${s.fragmentShader}`.replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`); }, `boat-${k}`);
+  for (const k of ['Hull', 'Sail'] as const) wire(mats[k], (s) => { head(s, '#include <begin_vertex>\nvL=transformed;vTag=vec3(1.);'); s.fragmentShader = `${FHEAD}\n${s.fragmentShader}`.replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`); }, `boat-${k}`);
   const boatMats: Record<string, THREE.Material> = { ...mats };
   for (const k of ['Trim', 'Glass', 'Wood'] as const) boatMats[k] = std({ color: k === 'Wood' ? '#7a573a' : k === 'Glass' ? '#101416' : '#cfc8ba', roughness: k === 'Glass' ? 0.2 : 0.6 });
   const depthRock = depthOf(RISE_ROCK, 'rock'), depthTown = depthOf(RISE_TOWN, 'town');
   const node = (n: string) => gltf.scene.getObjectByName(n)!;
   const parts = { rock: node('ROCK'), town: node('VILLAGE'), far: node('BEYOND'), boat: node('BOAT') };
-  for (const [k, o] of Object.entries(parts)) { o.traverse((c) => { const m = c as THREE.Mesh; if (!m.isMesh) return; const n = (m.material as THREE.Material).name; m.material = (k === 'boat' ? boatMats : mats)[n]; m.castShadow = k !== 'far'; m.receiveShadow = true; if (k === 'rock') m.customDepthMaterial = depthRock; if (k === 'town') m.customDepthMaterial = depthTown; m.frustumCulled = false; }); group.add(o); }
+  for (const [k, o] of Object.entries(parts)) { o.traverse((c) => { const m = c as THREE.Mesh; if (!m.isMesh) return; const n = m.name.replace(/^(ROCK|VILLAGE|BEYOND|BOAT)_?/, ''); m.material = (k === 'boat' ? boatMats : mats)[n]; m.castShadow = k !== 'far'; m.receiveShadow = true; if (k === 'rock') m.customDepthMaterial = depthRock; if (k === 'town') m.customDepthMaterial = depthTown; m.frustumCulled = false; }); group.add(o); }
 
   /* ----- plants ----- */
   const PLANT = `#include <begin_vertex>\nvTag=vec3(color.r,iTag.y,1.);{float e=clamp((uPlants*1.4-iTag.x)/.4,0.,1.);e=1.-pow(1.-e,3.);transformed*=e;float s=uTime*1.3+instanceMatrix[3].x*9.+instanceMatrix[3].z*7.;transformed.x+=sin(s)*.014*transformed.y*uIn;vL=(instanceMatrix*vec4(transformed,1.)).xyz;}`;
@@ -109,11 +109,11 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
   const ATTR = 'attribute vec3 color;attribute vec2 iTag;';
   const plantHead = (s: Shader) => { head(s, PLANT, ATTR); s.vertexShader = s.vertexShader.replace(varyW, PROJ.replace('gl_Position', 'mvPosition=viewMatrix*vec4(vW,1.);gl_Position')).replace('vNW=objectNormal;', 'vNW=mat3(instanceMatrix)*objectNormal;').replace('#include <worldpos_vertex>', 'vec4 worldPosition=vec4(vW,1.);'); };
   const leafMat = (kind: string, a: string, b: string) => wire(std({ color: '#ffffff', roughness: 0.78, side: THREE.DoubleSide }), (s) => {
-    plantHead(s); s.fragmentShader = `${FHEAD}${s.fragmentShader}`.replace('#include <map_fragment>', `${CLIP}vec3 lf=mix(${a},${b},fract(vTag.y));if(vTag.y>1.5)lf=mix(vec3(.42,.030,.16),vec3(.60,.085,.26),fract(vTag.y));diffuseColor.rgb=lf*(.30+.95*vTag.x);`)
+    plantHead(s); s.fragmentShader = `${FHEAD}\n${s.fragmentShader}`.replace('#include <map_fragment>', `${CLIP}vec3 lf=mix(${a},${b},fract(vTag.y));if(vTag.y>1.5)lf=mix(vec3(.42,.030,.16),vec3(.60,.085,.26),fract(vTag.y));diffuseColor.rgb=lf*(.30+.95*vTag.x);`)
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);nonPerturbedNormal=normal;').replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=.35+.65*vTag.x;reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.9,.72,.30)*pow(max(dot(normalize(vW-cameraPosition),sunDir),0.),3.)*.8*uIn;').replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`);
   }, `leaf-${kind}`);
-  const barkMat = wire(std({ color: '#4a3a2a' }), (s) => { plantHead(s); s.fragmentShader = `${FHEAD}${s.fragmentShader}`.replace('#include <map_fragment>', CLIP).replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`); }, 'bark');
-  const depthPlant = (() => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); return wire(d, (s) => { plantHead(s); s.vertexShader = s.vertexShader.replace('vNW=mat3(instanceMatrix)*objectNormal;', ''); s.fragmentShader = `varying vec3 vW;uniform float uFloor,uIn;${s.fragmentShader}`.replace('void main() {', `void main() {${CLIP}`); }, 'depth-plant') as THREE.MeshDepthMaterial; })();
+  const barkMat = wire(std({ color: '#4a3a2a' }), (s) => { plantHead(s); s.fragmentShader = `${FHEAD}\n${s.fragmentShader}`.replace('#include <map_fragment>', CLIP).replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`); }, 'bark');
+  const depthPlant = (() => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); return wire(d, (s) => { plantHead(s); s.vertexShader = s.vertexShader.replace('vNW=mat3(instanceMatrix)*objectNormal;', ''); s.fragmentShader = `varying vec3 vW;uniform float uFloor,uIn;\n${s.fragmentShader}`.replace('void main() {', `void main() {${CLIP}`); }, 'depth-plant') as THREE.MeshDepthMaterial; })();
   const LEAF: Record<string, THREE.Material> = { CYPRESS: leafMat('c', 'vec3(.026,.050,.022)', 'vec3(.050,.076,.030)'), PINE: leafMat('p', 'vec3(.075,.105,.030)', 'vec3(.120,.140,.040)'), OLIVE: leafMat('o', 'vec3(.115,.130,.070)', 'vec3(.165,.170,.090)'), SHRUB: leafMat('s', 'vec3(.060,.082,.028)', 'vec3(.150,.150,.058)') };
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3();
   for (const [kind, all] of Object.entries(data.grow)) {
@@ -131,11 +131,11 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
   const W = { tDepth: { value: dt }, tRefl: { value: mirror.target.texture }, uRefl: { value: mirror.matrix }, uSpread: { value: 0 }, uLevel: { value: 0 } };
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 1, 1).rotateX(-Math.PI / 2), wire(new THREE.MeshStandardMaterial({ color: '#000', roughness: 0.16, metalness: 0, envMapIntensity: 0 }), (s) => {
     Object.assign(s.uniforms, W);
-    s.vertexShader = `varying vec3 vW;${s.vertexShader}`.replace('#include <project_vertex>', '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
+    s.vertexShader = `varying vec3 vW;\n${s.vertexShader}`.replace('#include <project_vertex>', '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader = `uniform float uIn,uTime,uSpread;uniform vec3 sunDir;uniform sampler2D tNoise,tDepth,tRefl;uniform mat4 uRefl;varying vec3 vW;${SKY}
       float cs(vec2 p){vec2 q=abs(p)-vec2(${CASE.x}-${CASE.r},${CASE.z}-${CASE.r});return length(max(q,0.))+min(max(q.x,q.y),0.)-${CASE.r};}
       vec2 wv(vec2 p,float t){vec2 a=texture2D(tNoise,p+vec2(t,t*.6)).ga,b=texture2D(tNoise,p.yx*1.13+vec2(-t*.8,t*.5)).ga;return a+b-1.;}
-      vec3 wN;float wD,wF,wFoam;${s.fragmentShader}`
+      vec3 wN;float wD,wF,wFoam;\n${s.fragmentShader}`
       .replace('#include <map_fragment>', `
         float edge=cs(vW.xz);if(edge>uSpread)discard;
         vec3 V=cameraPosition-vW;float D=length(V);V/=D;float fd=exp(-D*mix(.03,.16,uIn));

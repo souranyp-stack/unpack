@@ -5,7 +5,7 @@ type Panel = { at: [number, number, number]; size: [number, number]; color: stri
 /** Directions as seen from the suitcase: +z is the viewer, +x the right of the picture. */
 export const SOFTBOXES: Panel[] = [
   { at: [-5.6, 1.6, -4.8], size: [0.55, 8.0], color: '#ffb469', power: 34, fall: 0.5 },   // the warm strip: draws the rim
-  { at: [-7.4, 3.2, 3.0], size: [5.2, 4.6], color: '#eceae6', power: 2.6, fall: 1 },      // broad window the front face looks into
+  { at: [-7.4, 1.0, 1.4], size: [5.0, 6.0], color: '#eceae6', power: 2.6, fall: 1 },      // broad window the front face looks into
   { at: [7.0, 1.6, 3.2], size: [1.7, 7.5], color: '#d6dfe9', power: 4.6, fall: 1 },       // cool fill for the latch side
   { at: [0.0, 8.0, 1.0], size: [8.0, 1.8], color: '#f3efe8', power: 5.0, fall: 1 },       // overhead bank
   { at: [6.0, 2.4, -5.4], size: [0.45, 6.5], color: '#ffd9ae', power: 12, fall: 0.5 },    // second rim, behind right

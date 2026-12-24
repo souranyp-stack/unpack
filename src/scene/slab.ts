@@ -20,10 +20,10 @@ export async function createSlab(base: string, mirror: { tex: THREE.Texture; mat
   const u = { tBc: { value: bc }, tBn: { value: bn }, tSc: { value: sc }, tSn: { value: sn }, tRefl: { value: mirror.tex }, uRefl: { value: mirror.matrix }, uGlow: { value: 1 } };
   const m = new THREE.MeshStandardMaterial({ color: '#fff', roughness: 0.7, envMapIntensity: 0.55 });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u); s.vertexShader = `varying vec3 vW,vNW;${s.vertexShader}`.replace('#include <project_vertex>', '#include <project_vertex>\nvW=transformed;vNW=objectNormal;');
+    Object.assign(s.uniforms, u); s.vertexShader = `varying vec3 vW,vNW;\n${s.vertexShader}`.replace('#include <project_vertex>', '#include <project_vertex>\nvW=transformed;vNW=objectNormal;');
     s.fragmentShader = `uniform sampler2D tBc,tBn,tSc,tSn,tRefl;uniform mat4 uRefl;uniform float uGlow;varying vec3 vW,vNW;${NOISE}
       vec3 tN(sampler2D t,vec3 p,vec3 w,vec3 n,float k){vec3 a=texture2D(t,p.zy).xyz*2.-1.,b=texture2D(t,p.xz).xyz*2.-1.,c=texture2D(t,p.xy).xyz*2.-1.;a.xy*=k;b.xy*=k;c.xy*=k;a=vec3(a.xy+n.zy,abs(a.z)*n.x);b=vec3(b.xy+n.xz,abs(b.z)*n.y);c=vec3(c.xy+n.xy,abs(c.z)*n.z);return normalize(a.zyx*w.x+b.xzy*w.y+c.xyz*w.z);}
-      vec3 gN;float flat_,pol;${s.fragmentShader}`
+      vec3 gN;float flat_,pol;\n${s.fragmentShader}`
       .replace('#include <map_fragment>', `vec3 n0=normalize(vNW),w=pow(abs(n0),vec3(4.));w/=w.x+w.y+w.z;flat_=smoothstep(.80,.97,n0.y);vec3 p1=vW*.19,p2=vW*.62;
         vec3 side=texture2D(tBc,p1.zy).rgb*w.x+texture2D(tBc,p1.xz).rgb*w.y+texture2D(tBc,p1.xy).rgb*w.z,tp=texture2D(tSc,vW.xz*.34).rgb;float gr=fbm2(vW.xz*1.6);
         pol=smoothstep(.34,.62,fbm2(vW.xz*.9+4.)+(gr-.5)*.6);diffuseColor.rgb=mix(side*.42,tp*mix(.24,.40,gr),flat_);gN=mix(tN(tBn,p1,w,n0,1.15),normalize(tN(tSn,vW*.34,w,n0,.85)+(tN(tBn,p2,w,n0,.35)-n0)*.5),flat_);gN=normalize(gN);`)

@@ -114,7 +114,7 @@ function go(hash: string, push = true) {
 document.addEventListener('click', (e) => { const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]'); if (a && !e.metaKey && !e.ctrlKey && go(a.hash)) e.preventDefault(); }); addEventListener('popstate', () => go(location.hash || '#arrival', false));
 
 /* ---------- headings ---------- */
-function headings() { document.fonts.ready.then(() => $$('[data-lines]').forEach((h) => { const s = SplitText.create(h, { type: 'lines', mask: 'lines', linesClass: 'split' }), more = $$('[data-rise]', h.parentElement!); gsap.timeline({ scrollTrigger: { trigger: h.closest('section'), start: 'top 28%', once: true } }).from(s.lines, { yPercent: 112, duration: 0.95, stagger: 0.075, ease: 'power3.out' }).from(more, { y: 18, opacity: 0, duration: 0.8, ease: 'power3.out' }, 0.18); })); }
+function headings() { document.fonts.ready.then(() => $$('[data-lines]').forEach((h) => { const s = SplitText.create(h, { type: 'lines', mask: 'lines', linesClass: 'split' }), more = $$('[data-rise]', h.parentElement!); gsap.timeline({ scrollTrigger: { trigger: h.closest('section'), start: 'top 28%', once: true } }).from(s.lines, { yPercent: 112, duration: 0.95, stagger: 0.075, ease: 'power3.out' }).from(more.length ? more : s.lines, { ...(more.length ? { y: 18 } : {}), opacity: 0, duration: 0.8, ease: 'power3.out' }, 0.18); })); }
 
 async function boot() {
   if (still) return pictures();
@@ -132,7 +132,8 @@ async function boot() {
     if (ms > 21) { slow++; quick = 0; } else if (ms < 17.5) { quick++; slow = Math.max(0, slow - 0.5); } if (slow > 22 && engine!.scale > 0.5) { engine!.setScale(engine!.scale * 0.86); slow = 0; tries++; } else if (quick > 420 && engine!.scale < 1 && tries < 4) { engine!.setScale(engine!.scale * 1.12); quick = 0; }
   };
   gsap.ticker.lagSmoothing(0); gsap.ticker.add(tick); gsap.to(engine.hand, { light: 1, duration: 2.6, ease: 'power2.inOut', data: 'scene' });
-  await engine.loadRest(() => {}); expose(); if (location.hash && location.hash !== '#arrival') go(location.hash, false); document.title === 'UNPACK: The Cabin 01' && root.classList.add('ready');
+  try { await engine.loadRest(() => {}); } catch (e) { console.warn('The coast could not load, showing pictures instead.', e); gsap.ticker.remove(tick); return pictures(); }
+  expose(); if (location.hash && location.hash !== '#arrival') go(location.hash, false); document.title === 'UNPACK: The Cabin 01' && root.classList.add('ready');
 }
 /** The same page as pictures. Used for reduced motion, for browsers without WebGL, and if 3D fails. */
 function pictures() {
