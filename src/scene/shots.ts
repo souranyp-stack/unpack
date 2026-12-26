@@ -8,7 +8,7 @@ export type Shot = {
   pose: Pose; lift: number; grow: Growth; eye: [number, number, number]; at: [number, number, number];
   fov: number; wide: number;                         // wide: the least horizontal angle, so tall screens still see the subject
   x: number; y: number;                              // where the subject sits: -1..1 across, -1..1 up
-  env: number; turn: number; sun: number; blur: number; focus: number; exposure: number; shade: number; fade: number; bloom: number;
+  env: number; turn: number; sun: number; blur: number; focus: number; exposure: number; shade: number; fade: number; bloom: number; veil: [number, number, number];          // darker air: left, right, bottom
 };
 export const NONE: Growth = { rock: 0, sea: 0, town: 0, plants: 0, inside: 0 };
 export const KEY = -1.05;                            // the studio's light turned so the front shell sees the big window
@@ -38,15 +38,15 @@ export function film(p: number): Shot {
     pose: { yaw: lerp(-36, -90, smooth(0.0, 0.085, p)), lie: tip, lid: mech(0.235, 0.395, p), latch: mech(0.160, 0.212, p), explode: 0, handle: 0 }, lift: 0, grow: growth(p),
     eye: EYE(p), at: AT(p), fov: FOV(p), wide: WIDE(p), x: lerp(0.43, 0, smooth(0.03, 0.14, p)), y: lerp(0, 0.0, p),
     env: lerp(1, 0.62, smooth(0.36, 0.56, p)) + 0.9 * smooth(0.11, 0.16, p) * (1 - smooth(0.22, 0.30, p)), turn: lerp(KEY, 0.55, smooth(0.02, 0.14, p)) - 0.35 * smooth(0.22, 0.42, p), sun: lerp(0.5, 4.4, smooth(0.30, 0.56, p)) + 1.1 * smooth(0.77, 0.80, p),
-    blur: BLUR(p), focus: FOCUS(p), exposure: lerp(1.35, 1.02, smooth(0.70, 0.80, p)), shade: 0.35 * (1 - smooth(0.05, 0.12, p)) + 0.42 * smooth(0.83, 0.92, p), fade: 1, bloom: lerp(0.10, 0.16, smooth(0.7, 0.8, p)),
+    blur: BLUR(p), focus: FOCUS(p), exposure: lerp(1.35, 1.02, smooth(0.70, 0.80, p)), shade: 0.35 * (1 - smooth(0.05, 0.12, p)) + 0.42 * smooth(0.83, 0.92, p), fade: 1, bloom: lerp(0.10, 0.16, smooth(0.7, 0.8, p)), veil: [0, 0, 0],
   };
 }
-export const studio = (o: Partial<Shot> & { pose: Pose }): Shot => ({ lift: 0, grow: NONE, eye: [0, 0, 0], at: [0, 0, 0], fov: 24, wide: 20, x: 0, y: 0, env: 1, turn: KEY, sun: 0.5, blur: 0, focus: 17, exposure: 1.35, shade: 0, fade: 1, bloom: 0.1, ...o });
+export const studio = (o: Partial<Shot> & { pose: Pose }): Shot => ({ lift: 0, grow: NONE, eye: [0, 0, 0], at: [0, 0, 0], fov: 24, wide: 20, x: 0, y: 0, env: 1, turn: KEY, sun: 0.5, blur: 0, focus: 17, exposure: 1.35, shade: 0, fade: 1, bloom: 0.1, veil: [0, 0, 0], ...o });
 export function mix(a: Shot, b: Shot, t: number): Shot {
   const o = { ...a, pose: { ...a.pose }, grow: { ...a.grow } } as Shot, n = (k: keyof Shot) => ((o[k] as number) = lerp(a[k] as number, b[k] as number, t));
   (['lift', 'fov', 'wide', 'x', 'y', 'env', 'turn', 'sun', 'blur', 'focus', 'exposure', 'shade', 'fade', 'bloom'] as const).forEach(n);
   (Object.keys(o.pose) as (keyof Pose)[]).forEach((k) => (o.pose[k] = lerp(a.pose[k], b.pose[k], t))); (Object.keys(o.grow) as (keyof Growth)[]).forEach((k) => (o.grow[k] = lerp(a.grow[k], b.grow[k], t)));
-  o.eye = a.eye.map((v, i) => lerp(v, b.eye[i], t)) as Shot['eye']; o.at = a.at.map((v, i) => lerp(v, b.at[i], t)) as Shot['at']; return o;
+  o.eye = a.eye.map((v, i) => lerp(v, b.eye[i], t)) as Shot['eye']; o.at = a.at.map((v, i) => lerp(v, b.at[i], t)) as Shot['at']; o.veil = a.veil.map((v, i) => lerp(v, b.veil[i], t)) as Shot['veil']; return o;
 }
 
 /* ---- made to move: apart along its own axes, held, back together ---- */

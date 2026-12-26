@@ -61,9 +61,9 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     let s: Shot;
     if (w.toFinale > 0.5) { s = finale(w.finale); s.fade = smooth(0.5, 1, w.toFinale); return s; }
     const c = craft(w.craft), near = smooth(0.30, 0.40, w.craft) * (1 - smooth(0.74, 0.82, w.craft)) * hand.part;
-    if (near > 0.001) { const a = PARTS[hand.prevPart], b = PARTS[hand.partKey], t = hand.partMix, k = Math.sin(t * Math.PI) * 0.16 * (hand.prevPart === hand.partKey ? 0 : 1); const to = { ...c, eye: a.eye.map((v, i) => lerp(v, b.eye[i], t) + (c.eye[i] - v) * k) as Shot['eye'], at: a.at.map((v, i) => lerp(v, b.at[i], t)) as Shot['at'], fov: lerp(a.fov, b.fov, t) }; s = mix(c, to, near); } else s = c;
-    if (w.toCloser > 0) { const a = MACROS[hand.macroPrev], b = MACROS[hand.macro], t = hand.macroMix, m = mix(a, b, t), away = Math.sin(t * Math.PI) * (hand.macro === hand.macroPrev ? 0 : 0.55); m.eye = m.eye.map((v, i) => v + (v - m.at[i]) * away) as Shot['eye']; m.focus *= 1 + away; m.x = 0.0; m.x = -0.32; m.turn += hand.lamp; s = mix(s, m, smooth(0.0, 1, w.toCloser)); s.pose.lie = mech(0.10, 0.85, w.toCloser); }
-    if (w.toConfig > 0) { const g = config(hand.yaw, hand.open), t = smooth(0, 1, w.toConfig), l = s.pose.lie; s = mix(s, g, t); s.pose.lie = l * (1 - mech(0.12, 0.88, w.toConfig)); s.pose.lid = Math.max(s.pose.lid * (1 - smooth(0, 0.2, w.toConfig)), g.pose.lid * smooth(0.9, 1, w.toConfig)); }
+    if (near > 0.001) { const a = PARTS[hand.prevPart], b = PARTS[hand.partKey], t = hand.partMix, k = Math.sin(t * Math.PI) * 0.16 * (hand.prevPart === hand.partKey ? 0 : 1); const to = { ...c, eye: a.eye.map((v, i) => lerp(v, b.eye[i], t) + (c.eye[i] - v) * k) as Shot['eye'], at: a.at.map((v, i) => lerp(v, b.at[i], t)) as Shot['at'], fov: lerp(a.fov, b.fov, t) }; s = mix(c, to, near); s.veil = [0.93 * near, 0, 0]; } else s = c;
+    if (w.toCloser > 0) { const a = MACROS[hand.macroPrev], b = MACROS[hand.macro], t = hand.macroMix, m = mix(a, b, t), away = Math.sin(t * Math.PI) * (hand.macro === hand.macroPrev ? 0 : 0.55); m.eye = m.eye.map((v, i) => v + (v - m.at[i]) * away) as Shot['eye']; m.focus *= 1 + away; m.x = -0.32; m.veil = [0, 0.93, 0]; m.turn += hand.lamp; s = mix(s, m, smooth(0.0, 1, w.toCloser)); s.pose.lie = mech(0.10, 0.85, w.toCloser); }
+    if (w.toConfig > 0) { const g = config(hand.yaw, hand.open), t = smooth(0, 1, w.toConfig), l = s.pose.lie; g.veil = [0, 0.72, 0]; s = mix(s, g, t); s.pose.lie = l * (1 - mech(0.12, 0.88, w.toConfig)); s.pose.lid = Math.max(s.pose.lid * (1 - smooth(0, 0.2, w.toConfig)), g.pose.lid * smooth(0.9, 1, w.toConfig)); }
     s.fade = smooth(0.5, 0.95, w.toCraft) * (1 - smooth(0.05, 0.5, w.toFinale)); return s;
   }
 
@@ -101,6 +101,8 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     post.finish(post.B, sheetCam, { focus: 1, blur: 0, fade: hand.dip * (1 - smooth(0.22, 0.5, w.toCraft)), bloom: 0.08, exposure: lerp(1.02, 1.12, t), vignette: 0.3 * (1 - t), time, shade: lerp(0.42, 0, smooth(0, 0.3, w.toAtlas)) }); return true;
   }
 
+  /** On tall screens the words stand below the picture: the floor of the frame goes dark for them. */
+  const low = (w: Where) => 0.97 * smooth(0.35, 0.85, w.toCraft) * (1 - smooth(0.05, 0.4, w.toFinale));
   function frame(w: Where, dt: number, force = false) {
     if (world && ready && worldIn < 1) worldIn = Math.min(1, worldIn + dt / 1.1);
     const inAtlas = w.toAtlas > 0 && w.toCraft < 0.5 && !!atlas, moving = (w.film > 0.4 && w.toAtlas < 0.95) || (w.toFinale > 0.5 && w.finale < 0.45) || worldIn < 1 || gsap.globalTimeline.getChildren(true, true, false).some((t) => t.isActive() && t.data === 'scene');
@@ -108,7 +110,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     if (wake < 0) return false; last = key; hand.dirty = false; time += Math.min(dt, 0.05); r.info.reset();
     if (inAtlas) { const live = w.toAtlas < 0.95; if (live) draw3d(film(1), post.A); drawAtlas(w); return true; }
     const s = shotAt(w); draw3d(s, post.A);
-    const d = s.blur > 0 ? s.focus : 10; post.finish(post.A, camera, { focus: d, blur: s.blur * (portrait() ? 0.4 : 1), fade: s.fade * hand.dip, bloom: s.bloom, exposure: s.exposure, vignette: 0.34, time, shade: portrait() ? s.shade * 0.5 : s.shade }); return true;
+    const d = s.blur > 0 ? s.focus : 10; post.finish(post.A, camera, { focus: d, blur: s.blur * (portrait() ? 0.4 : 1), fade: s.fade * hand.dip, bloom: s.bloom, exposure: s.exposure, vignette: 0.34, time, shade: portrait() ? s.shade * 0.5 : s.shade, veil: portrait() ? [0, 0, low(w)] : s.veil }); return true;
   }
 
   async function loadRest(progress: () => void) {
