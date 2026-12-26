@@ -2,7 +2,7 @@
 
 Every file served from `public/`. Written by `python3 studio/manifest.py` (needs `webpinfo`, part of the WebP tools); the same list is in [assets.json](assets.json).
 
-58 files, 20.5 MB. A live 3D visit loads no stills except the bag thumbnails; they are for reduced motion and for browsers without WebGL.
+58 files, 20.6 MB. A live 3D visit loads no stills except the bag thumbnails; they are for reduced motion and for browsers without WebGL.
 
 | File | Source | Licence | Size | Bytes | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -10,33 +10,33 @@ Every file served from `public/`. Written by `python3 studio/manifest.py` (needs
 | `public/img/alpine-lake.webp` | Creator kit `assets/images/alpine-lake.png`, re-encoded | Generated concept image from the kit | 1672 x 941 | 166,524 | final |
 | `public/img/kyoto-valley.webp` | Creator kit `assets/images/kyoto-valley.png`, re-encoded | Generated concept image from the kit | 1672 x 941 | 375,632 | final |
 | `public/img/mediterranean-coast.webp` | Creator kit `assets/images/mediterranean-coast.png`, re-encoded | Generated concept image from the kit | 1672 x 941 | 514,456 | final |
-| `public/img/stills/bag-dune.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 276 x 348 | 11,708 | final |
-| `public/img/stills/bag-graphite.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 276 x 348 | 9,658 | final |
-| `public/img/stills/bag-titanium.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 276 x 348 | 11,484 | final |
+| `public/img/stills/bag-dune.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 276 x 348 | 12,168 | final |
+| `public/img/stills/bag-graphite.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 276 x 348 | 10,342 | final |
+| `public/img/stills/bag-titanium.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 276 x 348 | 12,080 | final |
 | `public/img/stills/closing.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 33,516 | final |
-| `public/img/stills/config-dune-0.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 50,812 | final |
-| `public/img/stills/config-dune-1.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 41,052 | final |
-| `public/img/stills/config-dune-2.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 46,640 | final |
-| `public/img/stills/config-dune-3.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 36,044 | final |
-| `public/img/stills/config-graphite-0.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 46,584 | final |
-| `public/img/stills/config-graphite-1.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 39,336 | final |
-| `public/img/stills/config-graphite-2.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 43,940 | final |
-| `public/img/stills/config-graphite-3.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 34,400 | final |
-| `public/img/stills/config-titanium-0.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 50,196 | final |
-| `public/img/stills/config-titanium-1.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 38,844 | final |
-| `public/img/stills/config-titanium-2.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 45,900 | final |
-| `public/img/stills/config-titanium-3.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 35,784 | final |
-| `public/img/stills/craft.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 49,500 | final |
+| `public/img/stills/config-dune-0.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 52,094 | final |
+| `public/img/stills/config-dune-1.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 37,154 | final |
+| `public/img/stills/config-dune-2.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 45,946 | final |
+| `public/img/stills/config-dune-3.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 33,498 | final |
+| `public/img/stills/config-graphite-0.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 47,682 | final |
+| `public/img/stills/config-graphite-1.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 36,246 | final |
+| `public/img/stills/config-graphite-2.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 42,372 | final |
+| `public/img/stills/config-graphite-3.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 32,788 | final |
+| `public/img/stills/config-titanium-0.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 51,546 | final |
+| `public/img/stills/config-titanium-1.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 36,592 | final |
+| `public/img/stills/config-titanium-2.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 45,020 | final |
+| `public/img/stills/config-titanium-3.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 33,270 | final |
+| `public/img/stills/craft.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 49,502 | final |
 | `public/img/stills/hero.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 43,250 | final |
-| `public/img/stills/inside.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 62,862 | final |
+| `public/img/stills/inside.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 169,628 | final |
 | `public/img/stills/macro-latch.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 59,076 | final |
 | `public/img/stills/macro-lining.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 127,358 | final |
-| `public/img/stills/macro-seal.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 54,152 | final |
+| `public/img/stills/macro-seal.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 54,036 | final |
 | `public/img/stills/macro-shell.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 47,050 | final |
-| `public/img/stills/open.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 114,924 | final |
-| `public/img/stills/packing.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 130,782 | final |
+| `public/img/stills/open.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 114,510 | final |
+| `public/img/stills/packing.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 119,576 | final |
 | `public/img/stills/world.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 237,454 | final |
-| `public/models/cabin.glb` | `npx tsx studio/cabin.ts`, from the kit starter dimensions and node names | Original, made for this template | 504,580 triangles | 4,285,812 | final |
+| `public/models/cabin.glb` | `npx tsx studio/cabin.ts`, from the kit starter dimensions and node names | Original, made for this template | 504,580 triangles | 4,293,380 | final |
 | `public/models/camera.glb` | https://polyhaven.com/a/Camera_01, strap removed, maker's name painted out, trimmed with `studio/props.ts` | CC0 1.0 | 19,122 triangles | 670,136 | final |
 | `public/models/coast.glb` | `npx tsx studio/coast.ts` | Original, made for this template |  | 3,384,860 | final |
 | `public/models/coast.json` | `npx tsx studio/coast.ts` | Original, made for this template |  | 108,602 | final |

@@ -4,7 +4,7 @@ import { gsap } from 'gsap';
 import { createAtlas, type Atlas, type Cover } from './atlas.ts';
 import { loadCabin, type Cabin } from './cabin.ts';
 import { createDust, inside } from './inside.ts';
-import { buckled, createPack, pack, type Pack } from './pack.ts';
+import { buckled, createPack, landed, pack, type Pack } from './pack.ts';
 import { bakeEnv, studioScene } from './light.ts';
 import { Mirror } from './mirror.ts';
 import { createPost } from './post.ts';
@@ -85,13 +85,16 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     sun.intensity = s.sun;
   };
 
+  // stitches are thinner than a shadow's grain and than the blur of the wet stone, so neither draws them
+  const fine: THREE.Object3D[] = [], sew = (o: THREE.Object3D) => o.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && m.userData.fine) { m.castShadow = false; fine.push(m); } });
+  sew(cabin.root); const nobody = new THREE.PerspectiveCamera(1, 1, 0.1, 0.2); nobody.position.y = -500; nobody.lookAt(0, -600, 1); nobody.updateMatrixWorld();          // a view of nothing: drawing it refreshes the shadows and only the shadows
   function draw3d(s: Shot, target: THREE.WebGLRenderTarget) {
     const inside = s.grow.inside > 0.5; cabin.stand.visible = slab.mesh.visible = !inside; scene.environmentIntensity = s.env * hand.light; scene.environmentRotation.y = s.turn - (1 - hand.light) * 1.5;
     cabin.pose(s.pose); cabin.ground(s.pose, s.lift); cabin.tilt.position.y += s.lift; cabin.shell.color.copy(finish.shell); cabin.trim.color.copy(finish.trim); placeSun(s); sun.intensity *= hand.light; lamp.intensity = s.lamp ?? 0; if (s.lampAt) lamp.position.fromArray(s.lampAt); dust.set(s.dust ?? 0, time, H * base_.dpr * scale);
     if (world) { const k = ready ? smooth(0, 1, worldIn) : warming ? 1 : 0; world.set({ rock: s.grow.rock * k, sea: s.grow.sea * k, town: s.grow.town * k, plants: s.grow.plants * k, inside: s.grow.inside }, time); }
     aim(camera, s); scene.updateMatrixWorld(); placeMap(); placeThings(s);
     const g = s.grow, now = [...Object.values(s.pose), s.lift, g.rock * worldIn, g.town, g.plants, g.inside > 0.5].map((v) => (typeof v === 'number' ? v.toFixed(4) : v)).join(); if (now !== sig) { sig = now; r.shadowMap.needsUpdate = true; }
-    if (!inside && !s.near && s.fade > 0.01) { const hide: THREE.Object3D[] = [slab.mesh]; if (world) hide.push(world.group, world.sea); r.setRenderTarget(null); if (r.shadowMap.needsUpdate) { r.setRenderTarget(target); r.clear(); r.render(scene, camera); } floor.render(r, scene, camera, 0, hide); slab.u.uGlow.value = 1; }
+    if (!inside && !s.near && s.fade > 0.01) { const hide: THREE.Object3D[] = [slab.mesh, ...fine]; if (s.pose.lid > 0) hide.push(cabin.nodes.BASE_LINING); if (things?.group.visible) { const f = now_.finale, l = landed(f); things.things.forEach((t, i) => l[i] && hide.push(t.g)); } if (world) hide.push(world.group, world.sea); r.setRenderTarget(null); if (r.shadowMap.needsUpdate) { r.setRenderTarget(target); r.render(scene, nobody); } floor.render(r, scene, camera, 0, hide); slab.u.uGlow.value = 1; }
     if (world && world.sea.visible && s.fade > 0.01) world.reflect(scene, camera, inside ? world.small : [slab.mesh, ...world.small]);
     r.setRenderTarget(target); r.clear(); r.render(scene, camera);
   }
@@ -160,10 +163,10 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     world.group.clear(); world.group.add(...kids);
     ready = true; worldIn = opt.still ? 1 : 0; hand.dirty = true; sig = ''; mark('warm frames'); progress();
   }
-  /** The things to pack belong to the last chapter, so they arrive after everything else, and are first drawn while the page is at rest. */
+  /** The things to pack belong to the last chapter, so they arrive after everything else, and are first drawn while the page is at rest, or at the latest when the shop comes up. */
   async function loadPack(resting: () => boolean) {
-    const p = await createPack(base, cabin, title), rest = async () => { while (!opt.still && !resting()) await new Promise((ok) => setTimeout(ok, 150)); }; p.group.visible = true; for (const t of p.things) t.g.visible = true; scene.add(p.group); await ahead(); p.group.visible = false; await rest();
-    things = p; const all = Object.fromEntries(Object.keys(START).map((k) => [k, 1])) as Where; for (const f of [0, 0.62]) { if (now_.toFinale > 0) break; const back = now_; now_ = { ...all, finale: f }; draw3d(pack(f), post.A); now_ = back; hand.dirty = true; sig = ''; await new Promise((ok) => setTimeout(ok, opt.still ? 0 : 60)); await rest(); }
+    const p = await createPack(base, cabin, title), rest = async () => { while (!opt.still && !resting() && now_.toConfig < 0.3) await new Promise((ok) => setTimeout(ok, 150)); }; p.group.visible = true; for (const t of p.things) t.g.visible = true; scene.add(p.group); await ahead(); p.group.visible = false; await rest();
+    sew(p.group); things = p; const all = Object.fromEntries(Object.keys(START).map((k) => [k, 1])) as Where; for (const f of [0, 0.62]) { if (now_.toFinale > 0) break; const back = now_; now_ = { ...all, finale: f }; draw3d(pack(f), post.A); now_ = back; hand.dirty = true; sig = ''; await new Promise((ok) => setTimeout(ok, opt.still ? 0 : 60)); await rest(); }
     gsap.to(p, { born: 1, duration: opt.still ? 0 : 1.2, ease: 'power2.out', data: 'scene' }); mark('things to pack');
   }
   resize(); await ahead(); mark('first shaders');

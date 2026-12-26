@@ -169,6 +169,8 @@ async function boot() {
   gsap.set('.hero h1 .line > span', { yPercent: 112 }); gsap.set('.film [data-rise]', { y: 18, opacity: 0 }); gsap.timeline({ delay: 0.05 }).to('.hero h1 .line > span', { yPercent: 0, duration: 1.05, stagger: 0.075, ease: 'power3.out' }).to('.film [data-rise]', { y: 0, opacity: 1, duration: 0.85, stagger: 0.075, ease: 'power3.out' }, 0.3);
   measure(); let tries = 0; document.fonts.ready.then(() => { if (!still) { setPanels(); stand(scroll.y); } });
   scrub = gsap.to(scroll, { y: () => ScrollTrigger.maxScroll(window), ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: coarse ? 0.25 : 0.7, invalidateOnRefresh: true } });
+  // the picture follows the window at once; the scroll positions follow when ScrollTrigger refreshes a moment later
+  let wide = 0, high = 0; new ResizeObserver(([e]) => { const { width, height } = e.contentRect; if (width === wide && height === high) return; wide = width; high = height; if (!engine) return; engine.resize(); engine.frame(where(shot ? scrollY : scroll.y), 0, true); }).observe($('#stage'));
   measureZip(); ScrollTrigger.addEventListener('refresh', () => { measure(); measureZip(); engine?.resize(); });
   words(where(scrollY));
   try { const { createEngine } = await import('./scene/engine.ts'); PACK = await import('./scene/pack.ts'); engine = await createEngine($<HTMLCanvasElement>('#stage'), BASE, destinations.map((d) => photo(d.image)), destinations.map((d, i) => ({ title: d.title, line: d.subtitle, no: `0${i + 1}`, place: d.map })), packing.title, { lite, still: query.has('shot') }); } catch (e) { console.warn('3D could not start, showing pictures instead.', e); return pictures(); }

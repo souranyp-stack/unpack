@@ -36,7 +36,7 @@ export async function loadCabin(url: string, base: string) {
   };
   (mats['Satin titanium edge'] as THREE.MeshPhysicalMaterial).anisotropy = 0;          // it turns tight corners, where a brushed direction shows facets
   for (const m of Object.values(mats)) m.vertexColors = true;                           // the baked soft shadow
-  root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.material = mats[(m.material as THREE.Material).name] ?? m.material; m.castShadow = m.receiveShadow = true; });
+  root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.material = mats[(m.material as THREE.Material).name] ?? m.material; m.castShadow = m.receiveShadow = true; m.userData.fine = m.material === mats['Linen thread']; });
 
   const node = (n: string) => root.getObjectByName(n)!;
   const names = ['LID_HINGE', 'LID_SHELL', 'LID_FRAME', 'LID_LINING', 'BASE_SHELL', 'BASE_FRAME', 'BASE_LINING', 'BASE_ROOMS', 'WHEEL_BASE_L', 'WHEEL_BASE_R', 'WHEEL_LID_L', 'WHEEL_LID_R', 'CARRY_SIDE', 'CARRY_TOP', 'HANDLE_RAILS', 'TELESCOPIC_HANDLE', 'LATCH_TOP', 'LATCH_FOOT'] as const;

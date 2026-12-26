@@ -36,7 +36,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "276 x 348",
-  "bytes": 11708,
+  "bytes": 12168,
   "status": "final"
  },
  {
@@ -44,7 +44,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "276 x 348",
-  "bytes": 9658,
+  "bytes": 10342,
   "status": "final"
  },
  {
@@ -52,7 +52,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "276 x 348",
-  "bytes": 11484,
+  "bytes": 12080,
   "status": "final"
  },
  {
@@ -68,7 +68,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 50812,
+  "bytes": 52094,
   "status": "final"
  },
  {
@@ -76,7 +76,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 41052,
+  "bytes": 37154,
   "status": "final"
  },
  {
@@ -84,7 +84,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 46640,
+  "bytes": 45946,
   "status": "final"
  },
  {
@@ -92,7 +92,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 36044,
+  "bytes": 33498,
   "status": "final"
  },
  {
@@ -100,7 +100,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 46584,
+  "bytes": 47682,
   "status": "final"
  },
  {
@@ -108,7 +108,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 39336,
+  "bytes": 36246,
   "status": "final"
  },
  {
@@ -116,7 +116,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 43940,
+  "bytes": 42372,
   "status": "final"
  },
  {
@@ -124,7 +124,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 34400,
+  "bytes": 32788,
   "status": "final"
  },
  {
@@ -132,7 +132,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 50196,
+  "bytes": 51546,
   "status": "final"
  },
  {
@@ -140,7 +140,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 38844,
+  "bytes": 36592,
   "status": "final"
  },
  {
@@ -148,7 +148,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 45900,
+  "bytes": 45020,
   "status": "final"
  },
  {
@@ -156,7 +156,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 35784,
+  "bytes": 33270,
   "status": "final"
  },
  {
@@ -164,7 +164,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 49500,
+  "bytes": 49502,
   "status": "final"
  },
  {
@@ -180,7 +180,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 62862,
+  "bytes": 169628,
   "status": "final"
  },
  {
@@ -204,7 +204,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 54152,
+  "bytes": 54036,
   "status": "final"
  },
  {
@@ -220,7 +220,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 114924,
+  "bytes": 114510,
   "status": "final"
  },
  {
@@ -228,7 +228,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 130782,
+  "bytes": 119576,
   "status": "final"
  },
  {
@@ -244,7 +244,7 @@
   "source": "`npx tsx studio/cabin.ts`, from the kit starter dimensions and node names",
   "licence": "Original, made for this template",
   "size": "504,580 triangles",
-  "bytes": 4285812,
+  "bytes": 4293380,
   "status": "final"
  },
  {

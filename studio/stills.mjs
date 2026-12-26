@@ -5,7 +5,7 @@ import { open } from './shoot.mjs';
 const FIN = ['graphite', 'titanium', 'dune'];
 const finish = (f) => `fin('${f}')`;
 const SETS = {
-  a: [['hero', 'film', 0], ['open', 'film', 0.625], ['world', 'film', 1], ['inside', 'inside', 0.13], ['craft', 'craft', 0.55], ['packing', 'finale', 0.68], ['closing', 'finale', 1], ...['shell', 'latch', 'lining', 'seal'].map((m) => [`macro-${m}`, 'closer', 0.5, `h.macroMix=1;h.macro=h.macroPrev='${m}'`])],
+  a: [['hero', 'film', 0], ['open', 'film', 0.625], ['world', 'film', 1], ['inside', 'inside', 0.13], ['craft', 'craft', 0.55], ['packing', 'finale', 0.73], ['closing', 'finale', 1], ...['shell', 'latch', 'lining', 'seal'].map((m) => [`macro-${m}`, 'closer', 0.5, `h.macroMix=1;h.macro=h.macroPrev='${m}'`])],
   b: [...FIN.flatMap((f) => [0, 1, 2, 3].map((v) => [`config-${f}-${v}`, 'config', 0.4, `${finish(f)};h.yaw=${-36 + v * 45}`])), ...FIN.map((f) => [`bag-${f}`, 'config', 0.4, `${finish(f)};h.yaw=-36`, true])],
 };
 const out = 'public/img/stills'; mkdirSync(out, { recursive: true });
