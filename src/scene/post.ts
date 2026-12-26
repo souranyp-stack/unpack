@@ -35,7 +35,8 @@ export function createPost(r: THREE.WebGLRenderer) {
     A, B, fin,
     size(w: number, h: number, samples: number) {
       if (A.samples !== samples) { A.samples = B.samples = samples; A.dispose(); B.dispose(); }
-      A.setSize(w, h); B.setSize(w, h); const hw = Math.max(2, w >> 1), hh = Math.max(2, h >> 1); half.setSize(hw, hh); dof.setSize(hw, hh); chain.forEach((c, i) => c.setSize(Math.max(2, hw >> (i + 1)), Math.max(2, hh >> (i + 1)))); fin.uniforms.uAsp.value = w / h;
+      A.setSize(w, h); B.setSize(w, h); depth.image.width = w; depth.image.height = h;          // the lens may read the depth before the case is drawn again, and that first read fixes its size
+      const hw = Math.max(2, w >> 1), hh = Math.max(2, h >> 1); half.setSize(hw, hh); dof.setSize(hw, hh); chain.forEach((c, i) => c.setSize(Math.max(2, hw >> (i + 1)), Math.max(2, hh >> (i + 1)))); fin.uniforms.uAsp.value = w / h;
       bokeh.uniforms.uR.value = 0.020 * hh;
     },
     finish(src: THREE.WebGLRenderTarget, camera: THREE.PerspectiveCamera, l: Lens) {

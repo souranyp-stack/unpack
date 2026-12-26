@@ -174,25 +174,25 @@ function lidInside(): Part[] {
   return p;
 }
 /** The base: leather in the corners, two felt walls that make three rooms, loops for the straps. */
-function baseInside(inset: number, rr: number): Part[] {
-  const z = BASE_FLOOR, p: Part[] = [], reach = inset + rr;
+function baseInside(inset: number, rr: number): { lining: Part[]; rooms: Part[] } {
+  const z = BASE_FLOOR, p: Part[] = [], rooms: Part[] = [], reach = inset + rr;
   const pts = (d: number) => OUT.map((o) => new V(o.c[0] + Math.cos(o.a) * (R - d), o.c[1] + Math.sin(o.a) * (R - d), 0));
   { const seg = 19, P = pts(reach + 0.001); for (let c = 0; c < 4; c++) { const a = P.slice(c * seg, c * seg + seg), first = a[0], last = a[seg - 1], sx = c === 0 || c === 3 ? 1 : -1, sy = c < 2 ? 1 : -1, ext = 0.026, h = c % 2 === 0; const s = new THREE.Shape(), q0 = h ? new V(first.x, first.y - sy * ext, 0) : new V(first.x - sx * ext, first.y, 0), q1 = h ? new V(last.x - sx * ext, last.y, 0) : new V(last.x, last.y - sy * ext, 0); s.moveTo(q0.x, q0.y); a.forEach((v) => s.lineTo(v.x, v.y)); s.lineTo(q1.x, q1.y); p.push(cutout(s, z + 0.0004)); const mid = q0.clone().add(q1).multiplyScalar(0.5), inw = new V(first.x + 0, last.y, 0).sub(mid).normalize().multiplyScalar(0.0032), up = z + 0.0022; const A = q0.clone().lerp(q1, 0.05).add(inw).setZ(up), B2 = q0.clone().lerp(q1, 0.95).add(inw).setZ(up); p.push(...sew(line(A, B2))); } }
   const hx = W - inset - 0.0005;
   for (const y of BAYS) {
-    const top = z + 0.062; p.push({ mat: LIN, geo: box(hx * 2, 0.0062, 0.060, 0.0029, 0, y, z + 0.030, 5) });
-    p.push(...binding(new V(-hx, y, top - 0.0005), new V(hx, y, top - 0.0005), 0.0092, 0.0098, Z, 0));                     // leather over the top edge
-    for (const s of [-1, 1]) p.push(...sew(line(new V(-hx + 0.006, y + s * 0.00475, top - 0.0022), new V(hx - 0.006, y + s * 0.00475, top - 0.0022)), new V(0, s, 0)));
-    for (const x of [-hx + 0.012, hx - 0.012]) for (const s of [-1, 1]) p.push(rivet(new V(x, y + s * 0.0032, z + 0.016), new V(0, s, 0), 0.0034));
+    const top = z + 0.062; rooms.push({ mat: LIN, geo: box(hx * 2, 0.0062, 0.060, 0.0029, 0, y, z + 0.030, 5) });
+    rooms.push(...binding(new V(-hx, y, top - 0.0005), new V(hx, y, top - 0.0005), 0.0092, 0.0098, Z, 0));                     // leather over the top edge
+    for (const s of [-1, 1]) rooms.push(...sew(line(new V(-hx + 0.006, y + s * 0.00475, top - 0.0022), new V(hx - 0.006, y + s * 0.00475, top - 0.0022)), new V(0, s, 0)));
+    for (const x of [-hx + 0.012, hx - 0.012]) for (const s of [-1, 1]) rooms.push(rivet(new V(x, y + s * 0.0032, z + 0.016), new V(0, s, 0), 0.0034));
   }
-  for (const y of STRAPS) for (const s of [-1, 1]) { const x = s * (W - inset - 0.0008); p.push({ mat: LEA, geo: box(0.0026, 0.034, 0.026, 0.0012, x, y, z + 0.030, 4) }); for (const dy of [-0.0135, 0.0135]) p.push(...sew(line(new V(x - s * 0.0014, y + dy, z + 0.0195), new V(x - s * 0.0014, y + dy, z + 0.0405)), new V(-s, 0, 0))); p.push(rivet(new V(x - s * 0.0012, y - 0.007, z + 0.0365), new V(-s, 0, 0), 0.0028), rivet(new V(x - s * 0.0012, y + 0.007, z + 0.0365), new V(-s, 0, 0), 0.0028)); }
-  return p;
+  for (const y of STRAPS) for (const s of [-1, 1]) { const x = s * (W - inset - 0.0008); rooms.push({ mat: LEA, geo: box(0.0026, 0.034, 0.026, 0.0012, x, y, z + 0.030, 4) }); for (const dy of [-0.0135, 0.0135]) rooms.push(...sew(line(new V(x - s * 0.0014, y + dy, z + 0.0195), new V(x - s * 0.0014, y + dy, z + 0.0405)), new V(-s, 0, 0))); rooms.push(rivet(new V(x - s * 0.0012, y - 0.007, z + 0.0365), new V(-s, 0, 0), 0.0028), rivet(new V(x - s * 0.0012, y + 0.007, z + 0.0365), new V(-s, 0, 0), 0.0028)); }
+  return { lining: p, rooms };
 }
 const STRAPS = [-0.018, 0.078];
 
 /* ---------- assemble one half ---------- */
 function half(isLid: boolean) {
-  const shell: Part[] = [], guards: Part[] = [], lining: Part[] = [], frame: Part[] = [];
+  const shell: Part[] = [], guards: Part[] = [], lining: Part[] = [], rooms: Part[] = [], frame: Part[] = [];
   shell.push({ mat: SHELL, geo: sweep(shellProfile(), OUT, R, true) });
   shell.push({ mat: SHELL, geo: face(), bare: true });
   for (let i = 0; i < 11; i++) shell.push({ mat: SHELL, geo: flute(-0.19 + i * 0.038, i === 0 || i === 10 ? 0.112 : 0.142) });
@@ -208,7 +208,7 @@ function half(isLid: boolean) {
   if (isLid) lining.push(...lidInside());
   else {
     lining.push(pad(-(W - inset - rr), W - inset - rr, -(L - inset - rr), L - inset - rr, floor - 0.0004, 0.0005, LIN, 0, 90, 140, 0.4), { mat: LEA, geo: sweep(arc(8, (t) => ({ d: inset + rr + 0.004 - 0.0018 * Math.cos(t * Math.PI), z: floor + 0.0021 * Math.sin(t * Math.PI) })), OUT, R) });
-    lining.push(...baseInside(inset, rr));
+    const q = baseInside(inset, rr); lining.push(...q.lining); rooms.push(...q.rooms);
   }
   // guards: metal at the top corners, black polymer around the wheels
   for (const c of [0, 1, 2, 3]) {
@@ -219,7 +219,7 @@ function half(isLid: boolean) {
     for (const a of [20, 70]) { const q = THREE.MathUtils.degToRad(a), rad = R - 0.0305; guards.push(...screw(new V(cx + sx * Math.cos(q) * rad, cy + sy * Math.sin(q) * rad, -D - l), new V(0, 0, -1))); }
     if (!foot) { const q = Math.SQRT1_2; guards.push(...screw(new V(cx + sx * q * (R + l - 0.0028), cy + sy * q * (R + l - 0.0028), -(D - E) + 0.024), new V(sx * q, sy * q, 0))); }
   }
-  return { shell, guards, lining, frame };
+  return { shell, guards, lining, rooms, frame };
 }
 const toBase = T(0, 0, D), toLid = T(-HINGE[0], -HINGE[1], 0).multiply(new THREE.Matrix4().makeScale(1, 1, -1));
 const place = (parts: Part[], m: THREE.Matrix4) => parts.map((p) => ({ ...p, geo: move(p.geo, m) }));
@@ -344,7 +344,7 @@ const root: Branch = {
     { name: 'BASE', kids: [
       { name: 'BASE_SHELL', parts: [...place([...b.shell, ...b.guards], toBase), ...cup, ...shiftY(ring(-1), LY, toBase), ...shiftY(ring(-1), -LY, toBase), ...dials(0, 0.0968)] },
       { name: 'BASE_FRAME', parts: [...place(b.frame, toBase), ...hinges] },
-      { name: 'BASE_LINING', parts: place(b.lining, toBase) },
+      { name: 'BASE_LINING', parts: place(b.lining, toBase), kids: [{ name: 'BASE_ROOMS', at: [0, 0, D + BASE_FLOOR], parts: place(b.rooms, T(0, 0, -BASE_FLOOR)) }] },          // the dividers fold down onto the floor
       { name: 'WHEEL_BASE_L', parts: pod(-0.132, 0.045) }, { name: 'WHEEL_BASE_R', parts: pod(0.132, 0.045) },
       { name: 'CARRY_SIDE', parts: carry(new V(W - 0.001, 0, 0.066), new V(0, 1, 0), new V(1, 0, 0), 0.066, 0.0180) },
       { name: 'CARRY_TOP', parts: carry(new V(0, L - 0.0008, 0.070), new V(1, 0, 0), new V(0, 1, 0), 0.066, 0.0185) },

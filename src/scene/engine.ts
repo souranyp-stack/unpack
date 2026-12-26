@@ -98,7 +98,9 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
 
   /* what goes into the case, and the straps that hold it */
   function placeThings(s: Shot) {
-    const w = now_, f = w.finale, on = w.toFinale > 0, [a, b] = on ? buckled(f) : [1, 1], back = on ? 1 - smooth(0.80, 0.99, w.toFinale) : 1, full = on ? smooth(0.05, 0.10, f) : 0, rise = lerp(0.062, 0.1015, full);
+    const w = now_, f = w.finale, on = w.toFinale > 0, [a, b] = on ? buckled(f) : [1, 1], back = on ? 1 - smooth(0.80, 0.99, w.toFinale) : 1, full = on ? smooth(0.05, 0.10, f) : 0, down = w.toAtlas >= 1 ? 0 : mech(0.335, 0.410, w.film), rise = lerp(lerp(0.062, 0.1015, full), 0.004, down);
+    // before the coast rises, the dividers fold flat and the straps sink to the floor
+    const rooms = cabin.nodes.BASE_ROOMS; if (rooms.scale.z !== 1 - 0.985 * down) { rooms.scale.z = 1 - 0.985 * down; r.shadowMap.needsUpdate = true; } rooms.visible = straps.group.visible = down < 1;
     if (straps.set(on ? [Math.max(a, back), Math.max(b, back)] : [1, 1], rise, 0.115 * full)) r.shadowMap.needsUpdate = true; if (!things) return; things.set(w.toFinale, f, camera, time, on ? s.pose.lid : 0); if (things.group.visible) r.shadowMap.needsUpdate = true;
   }
   /* the folded map: from its wall, through the air, into the middle sleeve of the lid. After that it lives there */

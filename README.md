@@ -38,7 +38,7 @@ The bag is a demo kept in the visitor's own browser, and the button says so. Rep
 - `src/main.ts`: the page, its controls, and where you are in the scroll.
 - `src/scene/engine.ts`: draws the frame for a scroll position. A frame depends on the position and the current choices, not on how you got there, so scrolling back undoes everything exactly.
 - `src/scene/`: the case, coast, water, sky, map, light and lens.
-- `studio/`: tools that are not shipped. `cabin.ts`, `coast.ts` and `pack.ts` build the 3D models (`npx tsx studio/cabin.ts`); `props.ts` trims the two borrowed ones. `live.mjs`, `frames.mjs` and `full.mjs` take pictures; `perf.mjs` and `start.mjs` measure.
+- `studio/`: tools that are not shipped. `cabin.ts`, `coast.ts` and `pack.ts` build the 3D models (`npx tsx studio/cabin.ts`); `props.ts` trims the two borrowed ones. `live.mjs`, `frames.mjs`, `hover.mjs` and `full.mjs` take pictures, `gallery.mjs` remakes the ones in `docs/gallery`; `perf.mjs`, `load.mjs` and `start.mjs` measure.
 
 With "reduce motion" on, or without WebGL, the page becomes a still version with rendered pictures and the same choices, shop and bag. Resolution drops by itself when a device cannot keep up.
 

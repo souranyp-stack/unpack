@@ -39,7 +39,7 @@ export async function loadCabin(url: string, base: string) {
   root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.material = mats[(m.material as THREE.Material).name] ?? m.material; m.castShadow = m.receiveShadow = true; });
 
   const node = (n: string) => root.getObjectByName(n)!;
-  const names = ['LID_HINGE', 'LID_SHELL', 'LID_FRAME', 'LID_LINING', 'BASE_SHELL', 'BASE_FRAME', 'BASE_LINING', 'WHEEL_BASE_L', 'WHEEL_BASE_R', 'WHEEL_LID_L', 'WHEEL_LID_R', 'CARRY_SIDE', 'CARRY_TOP', 'HANDLE_RAILS', 'TELESCOPIC_HANDLE', 'LATCH_TOP', 'LATCH_FOOT'] as const;
+  const names = ['LID_HINGE', 'LID_SHELL', 'LID_FRAME', 'LID_LINING', 'BASE_SHELL', 'BASE_FRAME', 'BASE_LINING', 'BASE_ROOMS', 'WHEEL_BASE_L', 'WHEEL_BASE_R', 'WHEEL_LID_L', 'WHEEL_LID_R', 'CARRY_SIDE', 'CARRY_TOP', 'HANDLE_RAILS', 'TELESCOPIC_HANDLE', 'LATCH_TOP', 'LATCH_FOOT'] as const;
   const N = Object.fromEntries(names.map((n) => [n, node(n)])) as Record<(typeof names)[number], THREE.Object3D>;
   const home = Object.fromEntries(names.map((n) => [n, N[n].position.clone()])) as Record<(typeof names)[number], THREE.Vector3>;
 

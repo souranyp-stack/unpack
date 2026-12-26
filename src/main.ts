@@ -152,10 +152,11 @@ function go(hash: string, push = true) {
   const el = document.getElementById(hash.slice(1)); if (!el) return false; const top = Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY)), far = Math.abs(top - scrollY) > innerHeight * 1.2, head = el.querySelector<HTMLElement>('h2,h1');
   if (push) history.pushState(null, '', hash); const land = () => head?.tabIndex === -1 && head.focus({ preventScroll: true });
   if (still || !engine) { scrollTo({ top, behavior: 'auto' }); land(); return true; } if (!far) { scrollTo({ top, behavior: 'smooth' }); land(); return true; }
-  const h = engine.hand; gsap.timeline({ defaults: { data: 'scene' } }).to(h, { dip: 0, duration: 0.28, ease: 'power2.in' }).to('main', { opacity: 0, duration: 0.24, ease: 'power2.in' }, 0).add(() => { scrollTo({ top, behavior: 'instant' }); settle(); land(); }).to({}, { duration: 0.08 }).to(h, { dip: 1, duration: 0.6, ease: 'power2.out' }).to('main', { opacity: 1, duration: 0.5, ease: 'power2.out', clearProps: 'opacity' }, '<'); return true;
+  const from = scrollY, h = engine.hand; gsap.timeline({ defaults: { data: 'scene' } }).to(h, { dip: 0, duration: 0.28, ease: 'power2.in' }).to('main', { opacity: 0, duration: 0.24, ease: 'power2.in' }, 0).add(() => { const travel = push || Math.abs(scrollY - from) < 4; if (travel) scrollTo({ top, behavior: 'instant' }); settle(); if (travel) land(); })          // after Back, the browser or the visitor may have moved on already
+    .to({}, { duration: 0.08 }).to(h, { dip: 1, duration: 0.6, ease: 'power2.out' }).to('main', { opacity: 1, duration: 0.5, ease: 'power2.out', clearProps: 'opacity' }, '<'); return true;
 }
 document.addEventListener('click', (e) => { const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]'); if (a && !e.metaKey && !e.ctrlKey && go(a.hash)) e.preventDefault(); }); // the browser puts the page back by itself on Back and Forward: follow it, and only travel when it did not
-addEventListener('popstate', () => requestAnimationFrame(() => { const el = document.getElementById(location.hash.slice(1) || 'arrival'); if (el && Math.abs(el.getBoundingClientRect().top) > 4 && location.hash) go(location.hash, false); else settle(); }));
+addEventListener('popstate', () => { const before = scrollY; requestAnimationFrame(() => { const el = document.getElementById(location.hash.slice(1) || 'arrival'); if (el && Math.abs(scrollY - before) < 4 && Math.abs(el.getBoundingClientRect().top) > 4 && location.hash) go(location.hash, false); else settle(); }); });
 
 /* ---------- the zip down the right edge ---------- */
 const zip = still ? null : createZip((h) => go(h), (p) => { root.style.scrollBehavior = 'auto'; scrollTo({ top: p * ScrollTrigger.maxScroll(window), behavior: 'instant' }); });

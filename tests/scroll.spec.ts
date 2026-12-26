@@ -38,8 +38,8 @@ test('header links, skip links and the browser back button land on their section
   expect(bad).toEqual([]);
 });
 test('opening a link to a section goes there', async ({ page }) => { await visit(page, '/?debug#craft'); await expect.poll(() => page.evaluate(() => Math.abs(document.querySelector('#craft')!.getBoundingClientRect().top)), { timeout: 6000 }).toBeLessThan(4); await expect(page.locator('main')).toHaveCSS('opacity', '1'); });
-test('resizing mid-film keeps the place and fills the window', async ({ page }) => {
-  const bad = await visit(page); await to(page, 'film', 0.6);
-  for (const [width, height] of [[1024, 768], [390, 844], [844, 390], [1440, 900]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(500); const s = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, c: document.querySelector('canvas')!.getBoundingClientRect().width - innerWidth, a: (window as any).__up.engine.camera.aspect })); expect(s.over).toBeLessThanOrEqual(0); expect(Math.abs(s.c)).toBeLessThan(1); expect(s.a).toBeCloseTo(width / height, 1); }
+test('resizing keeps the place and fills the window', async ({ page }) => {
+  const bad = await visit(page); for (const [stage, t] of [['film', 0.6], ['atlas', 0.5], ['config', 0.3], ['finale', 0.5]] as const) { await to(page, stage, t);
+  for (const [width, height] of [[1024, 768], [390, 844], [844, 390], [1440, 900]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(500); const s = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, c: document.querySelector('canvas')!.getBoundingClientRect().width - innerWidth, a: (window as any).__up.engine.camera.aspect })); expect(s.over).toBeLessThanOrEqual(0); expect(Math.abs(s.c)).toBeLessThan(1); expect(s.a).toBeCloseTo(width / height, 1); } }
   expect(bad).toEqual([]);
 });
