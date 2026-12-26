@@ -11,11 +11,11 @@ function read(): Line[] {
   try { const v = JSON.parse(localStorage.getItem(KEY) ?? '[]') as Line[]; return Array.isArray(v) ? v.filter((l) => finishes.some((f) => f.id === l.finish) && l.qty >= 1).map((l) => ({ finish: l.finish, qty: Math.min(MAX, Math.floor(l.qty)) })) : []; } catch { return []; }
 }
 export function createBag(still: boolean, base: string) {
-  let lines = read(), back: HTMLElement | null = null;
+  let lines = read(), back: HTMLElement | null = null, was = -1;
   const dlg = $<HTMLDialogElement>('[data-bag]'), list = $<HTMLElement>('[data-bag-items]'), count = $<HTMLElement>('[data-bag-count]'), opener = $<HTMLButtonElement>('[data-bag-open]'), note = $<HTMLElement>('[data-checkout-note]'), said = note.textContent!;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(lines)); } catch { /* private window: the bag lasts for this visit */ } draw(); };
   function draw() {
-    const n = lines.reduce((a, l) => a + l.qty, 0); count.textContent = String(n); count.classList.toggle('full', n > 0); opener.setAttribute('aria-label', `Bag, ${n} ${n === 1 ? 'item' : 'items'}`);
+    const n = lines.reduce((a, l) => a + l.qty, 0); if (n !== was) { count.innerHTML = `<span>${n}</span>`; if (!still && was >= 0) gsap.from(count.firstElementChild, { yPercent: n > was ? 130 : -130, duration: 0.5, ease: 'power3.out' }); was = n; } count.classList.toggle('full', n > 0); opener.setAttribute('aria-label', `Bag, ${n} ${n === 1 ? 'item' : 'items'}`);
     $<HTMLElement>('[data-bag-empty]').hidden = n > 0; $<HTMLElement>('[data-bag-foot]').hidden = n === 0; $('[data-bag-total]').textContent = money(n * content.product.price); note.textContent = said;
     list.replaceChildren(...lines.map((l) => {
       const f = finishes.find((x) => x.id === l.finish)!, li = document.createElement('li'); li.dataset.finish = l.finish;

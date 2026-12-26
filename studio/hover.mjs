@@ -1,0 +1,5 @@
+// Hover states as a visitor sees them.  node studio/hover.mjs out.png w h stage:t:selector:cropx:cropy:cropw:croph ...
+import { execFileSync } from 'node:child_process'; import { open } from './shoot.mjs';
+const [out, w, h, ...at] = process.argv.slice(2), { b, p } = await open('/?debug', { w: +w, h: +h, dpr: 2, wait: "document.documentElement.classList.contains('ready')" }), f = []; await p.waitForTimeout(2000);
+for (const [i, a] of at.entries()) { const [stage, t, sel, ...c] = a.split(':'); await p.evaluate(({ stage, t }) => { const s = document.querySelector(`[data-stage=${stage}]`); scrollTo({ top: s.offsetTop + t * (s.offsetHeight - innerHeight), behavior: 'instant' }); }, { stage, t: +t }); await p.waitForTimeout(1900); await p.hover(sel); await p.waitForTimeout(700); const n = `shots/f/hv${process.pid}-${i}.png`; await p.screenshot({ path: n, clip: { x: +c[0], y: +c[1], width: +c[2], height: +c[3] } }); f.push(n); }
+execFileSync('bash', ['studio/sheet.sh', out, '2', '1800', ...f]); console.log(out); process.exit(0);

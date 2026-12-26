@@ -58,7 +58,7 @@ export function craft(h: number): Shot {
 /** Where the camera goes for each part, in the taken-apart pose. */
 export const PARTS: Record<string, { eye: [number, number, number]; at: [number, number, number]; fov: number }> = {
   shell: { eye: [-9.4, 5.9, 20.5], at: [-5.0, 4.75, 1.2], fov: 25 },
-  latches: { eye: [2.6, 6.9, 13.5], at: [-3.4, 5.5, 1.6], fov: 24 },
+  latches: { eye: [1.2, 6.9, 13.5], at: [-4.9, 5.5, 1.6], fov: 24 },
   wheels: { eye: [-2.0, 1.7, 13.5], at: [-3.9, 1.05, 0.6], fov: 25 },
   handle: { eye: [0.6, 11.2, 17.0], at: [-3.5, 8.3, -0.6], fov: 25 },
   lining: { eye: [3.0, 6.6, 19.0], at: [-3.6, 4.7, 0.2], fov: 25 },
