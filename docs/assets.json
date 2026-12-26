@@ -60,7 +60,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 31834,
+  "bytes": 33516,
   "status": "final"
  },
  {
@@ -164,7 +164,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 37620,
+  "bytes": 49500,
   "status": "final"
  },
  {
@@ -172,7 +172,15 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 41186,
+  "bytes": 43250,
+  "status": "final"
+ },
+ {
+  "path": "public/img/stills/inside.webp",
+  "source": "Rendered from the live scene: `node studio/stills.mjs`",
+  "licence": "Original, made for this template",
+  "size": "1920 x 1200",
+  "bytes": 62862,
   "status": "final"
  },
  {
@@ -180,7 +188,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 87478,
+  "bytes": 59076,
   "status": "final"
  },
  {
@@ -188,7 +196,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 137800,
+  "bytes": 127358,
   "status": "final"
  },
  {
@@ -196,7 +204,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 52456,
+  "bytes": 54152,
   "status": "final"
  },
  {
@@ -204,7 +212,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 46572,
+  "bytes": 47050,
   "status": "final"
  },
  {
@@ -212,7 +220,15 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 104330,
+  "bytes": 114924,
+  "status": "final"
+ },
+ {
+  "path": "public/img/stills/packing.webp",
+  "source": "Rendered from the live scene: `node studio/stills.mjs`",
+  "licence": "Original, made for this template",
+  "size": "1920 x 1200",
+  "bytes": 130782,
   "status": "final"
  },
  {
@@ -220,15 +236,23 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 237504,
+  "bytes": 237454,
   "status": "final"
  },
  {
   "path": "public/models/cabin.glb",
   "source": "`npx tsx studio/cabin.ts`, from the kit starter dimensions and node names",
   "licence": "Original, made for this template",
-  "size": "247,108 triangles",
-  "bytes": 1754112,
+  "size": "504,580 triangles",
+  "bytes": 4285812,
+  "status": "final"
+ },
+ {
+  "path": "public/models/camera.glb",
+  "source": "https://polyhaven.com/a/Camera_01, strap removed, maker's name painted out, trimmed with `studio/props.ts`",
+  "licence": "CC0 1.0",
+  "size": "19,122 triangles",
+  "bytes": 670136,
   "status": "final"
  },
  {
@@ -245,6 +269,22 @@
   "licence": "Original, made for this template",
   "size": "",
   "bytes": 108602,
+  "status": "final"
+ },
+ {
+  "path": "public/models/pack.glb",
+  "source": "`npx tsx studio/pack.ts`: the clothes, washbag, belt, passport and sunglasses",
+  "licence": "Original, made for this template",
+  "size": "298,516 triangles",
+  "bytes": 2601232,
+  "status": "final"
+ },
+ {
+  "path": "public/models/shoe.glb",
+  "source": "MaterialsVariantsShoe by Shopify, Khronos glTF sample assets, one colour kept and recoloured, trimmed with `studio/props.ts`",
+  "licence": "CC BY 4.0, credit required",
+  "size": "16,344 triangles",
+  "bytes": 424368,
   "status": "final"
  },
  {
@@ -296,6 +336,70 @@
   "status": "final"
  },
  {
+  "path": "public/tex/denim-c.webp",
+  "source": "https://polyhaven.com/a/denim_fabric_06 (colour), re-encoded",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 162658,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/denim-n.webp",
+  "source": "https://polyhaven.com/a/denim_fabric_06 (normal), re-encoded",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 367350,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/knit-c.webp",
+  "source": "https://polyhaven.com/a/knitted_fleece (colour), re-encoded",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 236922,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/knit-n.webp",
+  "source": "https://polyhaven.com/a/knitted_fleece (normal), re-encoded",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 309214,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/leather-c.webp",
+  "source": "https://polyhaven.com/a/brown_leather (colour), re-encoded",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 133288,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/leather-n.webp",
+  "source": "https://polyhaven.com/a/brown_leather (normal), re-encoded",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 189850,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/linen-c.webp",
+  "source": "https://polyhaven.com/a/rough_linen (colour), re-encoded",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 177254,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/linen-n.webp",
+  "source": "https://polyhaven.com/a/rough_linen (normal), re-encoded",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 191768,
+  "status": "final"
+ },
+ {
   "path": "public/tex/roof-c.webp",
   "source": "https://polyhaven.com/a/clay_roof_tiles_02 (colour), re-encoded",
   "licence": "CC0 1.0",
@@ -341,6 +445,22 @@
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
   "bytes": 494540,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/wool-c.webp",
+  "source": "https://polyhaven.com/a/poly_wool_herringbone (colour), re-encoded",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 205838,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/wool-n.webp",
+  "source": "https://polyhaven.com/a/poly_wool_herringbone (normal), re-encoded",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 238416,
   "status": "final"
  }
 ]

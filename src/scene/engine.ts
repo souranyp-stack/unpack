@@ -25,7 +25,7 @@ export const FINISH: Record<string, { shell: THREE.Color; trim: THREE.Color }> =
 const PM = new THREE.Vector3(), mark = (n: string) => performance.mark(`up:${n}`);
 
 export async function createEngine(canvas: HTMLCanvasElement, base: string, photos: string[], covers: Cover[], title: string, opt: { lite: boolean; still: boolean }) {
-  mark('start'); const r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
+  mark('start'); const r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false }); r.debug.checkShaderErrors = import.meta.env.DEV && location.search.includes('shaders');          // asking for each shader's report makes the page wait for the graphics driver
   r.toneMapping = THREE.AgXToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.setClearColor(0x000000, 1); r.info.autoReset = false;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0.0030, 0.0033, 0.0036); scene.environment = bakeEnv(r, studioScene());
   mark('studio light'); const camera = new THREE.PerspectiveCamera(24, 1.6, 0.3, 160), sheetCam = new THREE.PerspectiveCamera(30, 1.6, 0.05, 40), post = createPost(r);
@@ -52,11 +52,11 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   const portrait = () => W / H < 0.86;
   function aim(c: THREE.PerspectiveCamera, s: Shot) {
     const a = W / H, tall = portrait(); c.aspect = a;
-    c.fov = Math.max(tall ? s.fov * (1 + 0.95 * Math.abs(s.x)) : s.fov, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(s.wide) / 2) / a)));
+    const room = tall ? 1 + 2 * (s.tall ?? 0) : 1; c.fov = Math.max(tall ? s.fov * (1 + 0.95 * Math.abs(s.x)) * room : s.fov, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(s.wide * room) / 2) / a)));
     c.position.fromArray(s.eye); c.up.set(0, 1, 0); c.lookAt(s.at[0], s.at[1], s.at[2]);
     const near = s.near ?? lerp(0.3, 0.012, clamp(s.grow.inside + smooth(6, 3, s.eye[2]) * (s.grow.rock > 0.9 ? 1 : 0))); c.near = near; c.far = 170; c.updateProjectionMatrix();
     // slide the whole picture so the subject sits beside the words, without turning the camera
-    const x = tall ? s.x * 0.0 : s.x, y = tall ? s.y + Math.abs(s.x) * 0.62 : s.y; c.projectionMatrix.elements[8] -= x; c.projectionMatrix.elements[9] -= y; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.updateMatrixWorld();
+    const x = tall ? s.x * 0.0 : s.x, y = tall ? s.y + Math.abs(s.x) * 0.62 + (s.tall ?? 0) : s.y; c.projectionMatrix.elements[8] -= x; c.projectionMatrix.elements[9] -= y; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.updateMatrixWorld();
   }
 
   /* the whole page, as one list of shots */
@@ -144,21 +144,29 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     const d = s.blur > 0 ? s.focus : 10; post.finish(post.A, camera, { focus: d, blur: s.blur * (portrait() ? 0.4 : 1), fade: s.fade * hand.dip, bloom: s.bloom, exposure: s.exposure, vignette: 0.34 * (w.toInside > 0 ? smooth(0.2, 1, w.toInside) : 1), time, shade: portrait() ? s.shade * 0.5 : s.shade, veil: portrait() ? [0, 0, low(w)] : s.veil }); return true;
   }
 
+  /** Shaders are made for where they will be drawn: the off-screen picture, not the page. Otherwise every one is built twice. */
+  const ahead = async (s: THREE.Scene = scene, c: THREE.Camera = camera) => { r.setRenderTarget(post.A); const p = r.compileAsync(s, c); r.setRenderTarget(null); await p; };
   async function loadRest(progress: () => void) {
     world = await loadWorld(base, opt.lite, r); mark('coast loaded'); scene.add(world.group, world.sea, world.sky.mesh); 
     // compile every shader while nobody is waiting for it, so the first scroll does not stutter
-    world.set({ rock: 1, sea: 1, town: 1, plants: 1, inside: 0.6 }, 0); await r.compileAsync(scene, camera); mark('coast shaders'); progress();
-    atlas = await createAtlas(photos, covers, post.A.texture); mark('atlas'); scene.add(atlas.twin); things = await createPack(base, cabin, title); scene.add(things.group); mark('things to pack'); atlas.mesh.updateMatrixWorld(); await r.compileAsync(atlas.scene, sheetCam);
+    world.set({ rock: 1, sea: 1, town: 1, plants: 1, inside: 0.6 }, 0); await ahead(); mark('coast shaders'); progress();
+    atlas = await createAtlas(photos, covers, post.A.texture); mark('atlas'); scene.add(atlas.twin); atlas.mesh.updateMatrixWorld(); await ahead(atlas.scene, sheetCam);
     // draw each piece once, a frame apart: the graphics driver does its slow first-time work in small bites instead of one long freeze
     const breathe = () => new Promise<void>((ok) => (opt.still ? ok() : setTimeout(ok, 24))), kids = [...world.group.children]; warming = true;
     for (const p of atlas.pictures) { r.initTexture(p.t); r.initTexture(p.h); r.initTexture(p.c); await breathe(); }
     for (const k of kids) { world.group.clear(); world.group.add(k); for (const at of [0.95, 0.6]) { warming = true; draw3d(film(at), post.A); warming = false; hand.dirty = true; await breathe(); } }
     world.group.clear(); world.group.add(...kids);
-    for (const f of [0, 0.62]) { now_ = { ...START, film: 1, toAtlas: 1, atlas: 1, toInside: 1, inside: 1, toCraft: 1, craft: 1, toCloser: 1, closer: 1, toConfig: 1, config: 1, toFinale: 1, finale: f }; draw3d(pack(f), post.A); await breathe(); } now_ = START; ready = true; worldIn = opt.still ? 1 : 0; hand.dirty = true; sig = ''; mark('warm frames'); progress();
+    ready = true; worldIn = opt.still ? 1 : 0; hand.dirty = true; sig = ''; mark('warm frames'); progress();
   }
-  resize(); await r.compileAsync(scene, camera); mark('first shaders');
+  /** The things to pack belong to the last chapter, so they arrive after everything else, and are first drawn while the page is at rest. */
+  async function loadPack(resting: () => boolean) {
+    const p = await createPack(base, cabin, title), rest = async () => { while (!opt.still && !resting()) await new Promise((ok) => setTimeout(ok, 150)); }; p.group.visible = true; for (const t of p.things) t.g.visible = true; scene.add(p.group); await ahead(); p.group.visible = false; await rest();
+    things = p; const all = Object.fromEntries(Object.keys(START).map((k) => [k, 1])) as Where; for (const f of [0, 0.62]) { if (now_.toFinale > 0) break; const back = now_; now_ = { ...all, finale: f }; draw3d(pack(f), post.A); now_ = back; hand.dirty = true; sig = ''; await new Promise((ok) => setTimeout(ok, opt.still ? 0 : 60)); await rest(); }
+    gsap.to(p, { born: 1, duration: opt.still ? 0 : 1.2, ease: 'power2.out', data: 'scene' }); mark('things to pack');
+  }
+  resize(); await ahead(); mark('first shaders');
   return {
-    r, hand, finish, frame, resize, loadRest, scene, camera, cabin, get world() { return world; }, get atlas() { return atlas; }, get things() { return things; }, shotAt,
+    r, hand, finish, frame, resize, loadRest, loadPack, scene, camera, cabin, get world() { return world; }, get atlas() { return atlas; }, get things() { return things; }, shotAt,
     get scale() { return scale; }, setScale(v: number) { scale = clamp(v, opt.lite ? 0.5 : 0.62, 1); apply(); },
     /** Where a named joint is on screen, in CSS pixels. */
     project(n: keyof Cabin['nodes'], o: [number, number, number] = [0, 0, 0]) { cabin.nodes[n].localToWorld(PM.fromArray(o)); PM.project(camera); return { x: (PM.x * 0.5 + 0.5) * W, y: (-PM.y * 0.5 + 0.5) * H }; },

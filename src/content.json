@@ -22,12 +22,12 @@
     { "id": "latches", "title": "Twin latches", "text": "Two flaps turn on their own barrels and hold the frame shut. No zip around the shell." },
     { "id": "wheels", "title": "Dual spinner pods", "text": "Four pods, two tyres on each, set into the corners so the case can turn on the spot." },
     { "id": "handle", "title": "Telescopic handle", "text": "The rails run beneath the lining, so the floor inside stays flat." },
-    { "id": "lining", "title": "Textile interior", "text": "A charcoal woven lining on both sides, piped and stitched around the edge." }
+    { "id": "lining", "title": "Wool interior", "text": "Charcoal wool on both sides, bound in cognac leather, with three bays and two straps." }
   ],
   "materials": [
     { "id": "shell", "title": "Brushed alloy", "text": "The grain runs across the case, so highlights stretch sideways as the light moves." },
     { "id": "latch", "title": "Machined latch", "text": "A smoother finish than the shell. Each flap sits inside its own raised frame." },
-    { "id": "lining", "title": "Woven textile", "text": "A plain weave in charcoal, finished with piping and a line of pale stitches." },
+    { "id": "lining", "title": "Wool and leather", "text": "Charcoal wool meets cognac leather along a line of pale linen stitches." },
     { "id": "seal", "title": "Frame and seal", "text": "Two rails meet over a soft gasket. This is the edge that closes the case." }
   ],
   "packing": {

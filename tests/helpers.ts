@@ -4,6 +4,6 @@ export async function visit(page: Page, url = '/?debug') { const bad = watch(pag
 /** Scroll to a point inside a section and wait for the scrubbed scene to settle. */
 export async function to(page: Page, stage: string, t: number) {
   const y = await page.evaluate(({ stage, t }) => { const s = document.querySelector<HTMLElement>(`[data-stage=${stage}]`)!, y = s.offsetTop + t * (s.offsetHeight - innerHeight); scrollTo({ top: y, behavior: 'instant' }); return Math.min(y, document.documentElement.scrollHeight - innerHeight); }, { stage, t });
-  await expect.poll(() => page.evaluate((y) => Math.max(Math.abs((window as any).__up.scroll.y - scrollY), Math.abs(scrollY - y) - 1), y), { timeout: 8000 }).toBeLessThan(0.01);
+  await expect.poll(() => page.evaluate((y) => Math.max(Math.abs((window as any).__up.scroll.y - scrollY), Math.abs(scrollY - y) - 1), y), { timeout: 8000 }).toBeLessThan(0.05);          // a twentieth of a pixel: the scroll tween rounds
 }
 export const pose = (page: Page) => page.evaluate(() => { const { engine, where, scroll } = (window as any).__up, s = engine.shotAt(where(scroll.y)); return JSON.parse(JSON.stringify({ pose: s.pose, grow: s.grow, eye: s.eye.map((v: number) => +v.toFixed(3)) })); });

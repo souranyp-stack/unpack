@@ -6,9 +6,9 @@ await p.evaluate(() => { window.__v = { lcp: 0, cls: 0, long: 0 }; new Performan
 await p.waitForFunction("document.documentElement.classList.contains('ready')", null, { timeout: 40000 }); const ready = await p.evaluate(() => performance.now());
 const load = await p.evaluate(() => ({ ...__v, kb: Math.round(performance.getEntriesByType('resource').reduce((a, r) => a + r.encodedBodySize, 0) / 1024) })); await p.waitForTimeout(2800);
 const run = await p.evaluate(async () => {
-  const H = document.documentElement.scrollHeight - innerHeight, out = {}, names = ['film', 'atlas', 'craft', 'closer', 'config', 'finale'], secs = names.map((n) => document.querySelector(`[data-stage=${n}]`).offsetTop);
+  const H = document.documentElement.scrollHeight - innerHeight, out = {}, names = ['film', 'atlas', 'inside', 'craft', 'closer', 'config', 'finale'], secs = names.map((n) => document.querySelector(`[data-stage=${n}]`).offsetTop);
   const at = (y) => names[secs.filter((s) => s <= y + innerHeight / 2).length - 1];
-  for (const dir of ['down', 'up']) { const rows = {}; let last = 0; const T = 13000; await new Promise((done) => { let t0 = 0; const f = (t) => { t0 ||= t; const k = Math.min(1, (t - t0) / T), y = (dir === 'down' ? k : 1 - k) * H; scrollTo(0, y); if (last) (rows[at(y)] ??= []).push(t - last); last = t; if (k < 1) requestAnimationFrame(f); else done(); }; requestAnimationFrame(f); });
+  for (const dir of ['down', 'up']) { const rows = {}; let last = 0; const T = 17000; await new Promise((done) => { let t0 = 0; const f = (t) => { t0 ||= t; const k = Math.min(1, (t - t0) / T), y = (dir === 'down' ? k : 1 - k) * H; scrollTo(0, y); if (last) (rows[at(y)] ??= []).push(t - last); last = t; if (k < 1) requestAnimationFrame(f); else done(); }; requestAnimationFrame(f); });
     out[dir] = Object.fromEntries(Object.entries(rows).map(([k, v]) => { const s = [...v].sort((a, b) => a - b); return [k, `${(1000 / (v.reduce((a, b) => a + b) / v.length)).toFixed(0)}fps p95 ${s[(s.length * 0.95) | 0].toFixed(0)}ms worst ${s.at(-1).toFixed(0)}`]; })); }
   return { ...out, scale: __up.engine.scale.toFixed(2), calls: __up.engine.r.info.render.calls, tris: __up.engine.r.info.render.triangles };
 });

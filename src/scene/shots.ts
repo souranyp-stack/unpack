@@ -9,7 +9,7 @@ export type Shot = {
   fov: number; wide: number;                         // wide: the least horizontal angle, so tall screens still see the subject
   x: number; y: number;                              // where the subject sits: -1..1 across, -1..1 up
   env: number; turn: number; sun: number; blur: number; focus: number; exposure: number; shade: number; fade: number; bloom: number; veil: [number, number, number];          // darker air: left, right, bottom
-  near?: number; lamp?: number; lampAt?: [number, number, number]; dust?: number; close?: boolean;       // for shots within the case; close: sharp shadows around the open case
+  near?: number; lamp?: number; lampAt?: [number, number, number]; dust?: number; tall?: number; close?: boolean;       // tall: how much higher the subject sits on tall screens; for shots within the case; close: sharp shadows around the open case
 };
 export const NONE: Growth = { rock: 0, sea: 0, town: 0, plants: 0, inside: 0 };
 export const KEY = -1.05;                            // the studio's light turned so the front shell sees the big window
@@ -47,7 +47,7 @@ export function mix(a: Shot, b: Shot, t: number): Shot {
   const o = { ...a, pose: { ...a.pose }, grow: { ...a.grow } } as Shot, n = (k: keyof Shot) => ((o[k] as number) = lerp(a[k] as number, b[k] as number, t));
   (['lift', 'fov', 'wide', 'x', 'y', 'env', 'turn', 'sun', 'blur', 'focus', 'exposure', 'shade', 'fade', 'bloom'] as const).forEach(n);
   (Object.keys(o.pose) as (keyof Pose)[]).forEach((k) => (o.pose[k] = lerp(a.pose[k], b.pose[k], t))); (Object.keys(o.grow) as (keyof Growth)[]).forEach((k) => (o.grow[k] = lerp(a.grow[k], b.grow[k], t)));
-  o.eye = a.eye.map((v, i) => lerp(v, b.eye[i], t)) as Shot['eye']; o.at = a.at.map((v, i) => lerp(v, b.at[i], t)) as Shot['at']; o.veil = a.veil.map((v, i) => lerp(v, b.veil[i], t)) as Shot['veil']; return o;
+  o.eye = a.eye.map((v, i) => lerp(v, b.eye[i], t)) as Shot['eye']; o.at = a.at.map((v, i) => lerp(v, b.at[i], t)) as Shot['at']; o.veil = a.veil.map((v, i) => lerp(v, b.veil[i], t)) as Shot['veil']; o.tall = lerp(a.tall ?? 0, b.tall ?? 0, t); return o;
 }
 
 /* ---- made to move: apart along its own axes, held, back together ---- */
@@ -74,4 +74,4 @@ export const MACROS: Record<string, Shot> = {
 };
 
 /* ---- make it yours ---- */
-export const config = (yaw: number, open: number): Shot => studio({ pose: { yaw: yaw, lie: 0, lid: open * 0.92, latch: Math.min(1, open * 3), explode: 0, handle: 0 }, eye: [-2.9, 2.5, lerp(20.6, 23.0, open)], at: [CASE_X, 3.05, 0], x: lerp(-0.30, -0.24, open), wide: lerp(18, 25, open), focus: 18, env: lerp(1, 1.9, open), sun: lerp(0.5, 3.2, open), turn: KEY + 0.5 * open });
+export const config = (yaw: number, open: number): Shot => studio({ pose: { yaw: yaw, lie: 0, lid: open * 0.92, latch: Math.min(1, open * 3), explode: 0, handle: 0 }, eye: [-2.9, 2.5, lerp(20.6, 23.0, open)], at: [CASE_X, 3.05, 0], x: lerp(-0.30, -0.24, open), wide: lerp(18, 25, open), tall: 0.15, focus: 18, env: lerp(1, 1.9, open), sun: lerp(0.5, 3.2, open), turn: KEY + 0.5 * open });

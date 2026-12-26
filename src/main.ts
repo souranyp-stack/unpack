@@ -172,7 +172,7 @@ async function boot() {
   words(where(scrollY));
   try { const { createEngine } = await import('./scene/engine.ts'); PACK = await import('./scene/pack.ts'); engine = await createEngine($<HTMLCanvasElement>('#stage'), BASE, destinations.map((d) => photo(d.image)), destinations.map((d, i) => ({ title: d.title, line: d.subtitle, no: `0${i + 1}`, place: d.map })), packing.title, { lite, still: query.has('shot') }); } catch (e) { console.warn('3D could not start, showing pictures instead.', e); return pictures(); }
   $('#stage').addEventListener('webglcontextlost', (e) => { e.preventDefault(); gsap.ticker.remove(tick); pictures(); });
-  if (shot) { await engine.loadRest(() => {}); await expose(); document.title = 'ready'; return; }
+  if (shot) { await engine.loadRest(() => {}); await engine.loadPack(() => true); await expose(); document.title = 'ready'; return; }
   let slow = 0, quick = 0, seen = 0;
   const tick = (_t: number, ms: number) => {
     const w = where(scroll.y); words(w); mark(w); zip?.set(scroll.y / ScrollTrigger.maxScroll(window), Math.min(0.05, ms / 1000)); craftSection.style.setProperty('--near', (engine!.hand.part * clamp((w.craft - 0.30) / 0.1) * (1 - clamp((w.craft - 0.74) / 0.08))).toFixed(3)); const drew = engine!.frame(w, ms / 1000); drawLeader(w); if (!drew || document.hidden || seen++ < 60 || ms > 200) return;
@@ -180,6 +180,7 @@ async function boot() {
   };
   gsap.ticker.lagSmoothing(0); gsap.ticker.add(tick); freeze = (on) => (on ? gsap.ticker.remove(tick) : gsap.ticker.add(tick)); gsap.to(engine.hand, { light: 1, duration: 2.6, ease: 'power2.inOut', data: 'scene' });
   try { await engine.loadRest(() => {}); } catch (e) { console.warn('The coast could not load, showing pictures instead.', e); gsap.ticker.remove(tick); return pictures(); }
+  let still_at = 0, last_at = -1; const resting = () => { if (scrollY !== last_at) { last_at = scrollY; still_at = performance.now(); } return performance.now() - still_at > 450; }; engine.loadPack(resting).then(() => root.classList.add('packed')).catch((e) => console.warn('The things to pack could not load.', e));
   expose(); if (location.hash && location.hash !== '#arrival') go(location.hash, false); document.title === 'UNPACK: The Cabin 01' && root.classList.add('ready');
 }
 /** The same page as pictures. Used for reduced motion, for browsers without WebGL, and if 3D fails. */

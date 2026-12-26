@@ -10,6 +10,15 @@ Seen 24 Dec 2026 in headless Chrome at 1440x900. Numbers are computed styles rea
 | [Club playing cards](https://www.inspora.design/posts/club-playing-cards) | Particles gather into a star whose points sharpen as the rank rises: loose at 2, needle-thin at 10. Card frame and corner index never move. K and Q invert to black. | Fix the frame, change one variable. Use for destination or finish switching: same framing and label position, only the subject changes. |
 | [Home](https://www.inspora.design/) | Four-column masonry, Inter 13–14px interface text, white ground, work supplies all colour. | Quiet interface. It is an archive, not a layout model. |
 
+### Taken into the second round (26 December 2026)
+
+| Principle | Where it went in UNPACK |
+| --- | --- |
+| Controls are small objects from the subject's own world | The page's progress is the case's zip, with a leather pull. Buttons have a flap that lifts like its latches. Lines are sewn |
+| The interface stays quiet and the work supplies the colour | One brass accent; everything else ivory on near-black |
+| Fix the frame and change one variable | The packing scene keeps its camera and moves only the things |
+| One lit subject per frame, words of a few letters | "Climb in." "Packed. Now go." |
+
 ## ThreeUI (public previews only)
 
 | URL | Observed | Apply here |

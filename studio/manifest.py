@@ -1,7 +1,7 @@
 # Lists every file the site ships.  python3 studio/manifest.py  ->  docs/ASSETS.md and docs/assets.json
 import json, os, re, subprocess
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-PH = {'cliff': 'marble_cliff_04', 'boulder': 'rock_boulder_dry', 'wall': 'castle_wall_slates', 'roof': 'clay_roof_tiles_02', 'basalt': 'dark_rock', 'slab': 'seaside_rock'}
+PH = {'cliff': 'marble_cliff_04', 'boulder': 'rock_boulder_dry', 'wall': 'castle_wall_slates', 'roof': 'clay_roof_tiles_02', 'basalt': 'dark_rock', 'slab': 'seaside_rock', 'leather': 'brown_leather', 'wool': 'poly_wool_herringbone', 'linen': 'rough_linen', 'denim': 'denim_fabric_06', 'knit': 'knitted_fleece'}
 KIT = {'alpine-lake', 'kyoto-valley', 'mediterranean-coast'}
 def dims(p):
     o = subprocess.run(['webpinfo', p], capture_output=True, text=True).stdout
@@ -15,7 +15,10 @@ for d, _, fs in os.walk('public'):
         if '/tex' in d: k, t = n.split('-'); src = f'https://polyhaven.com/a/{PH[k]} ({"colour" if t == "c" else "normal"}), re-encoded'; lic = 'CC0 1.0'; size = dims(p)
         elif '/stills' in d: src = 'Rendered from the live scene: `node studio/stills.mjs`'; size = dims(p)
         elif n in KIT: src = f'Creator kit `assets/images/{n}.png`, re-encoded'; lic = 'Generated concept image from the kit'; size = dims(p)
-        elif f == 'cabin.glb': src = '`npx tsx studio/cabin.ts`, from the kit starter dimensions and node names'; size = '247,108 triangles'
+        elif f == 'cabin.glb': src = '`npx tsx studio/cabin.ts`, from the kit starter dimensions and node names'; size = '504,580 triangles'
+        elif f == 'pack.glb': src = '`npx tsx studio/pack.ts`: the clothes, washbag, belt, passport and sunglasses'; size = '298,516 triangles'
+        elif f == 'shoe.glb': src = 'MaterialsVariantsShoe by Shopify, Khronos glTF sample assets, one colour kept and recoloured, trimmed with `studio/props.ts`'; lic = 'CC BY 4.0, credit required'; size = '16,344 triangles'
+        elif f == 'camera.glb': src = 'https://polyhaven.com/a/Camera_01, strap removed, maker\'s name painted out, trimmed with `studio/props.ts`'; lic = 'CC0 1.0'; size = '19,122 triangles'
         elif f.startswith('coast'): src = '`npx tsx studio/coast.ts`'
         else: src = 'Drawn by hand'
         rows.append(dict(path=p, source=src, licence=lic, size=size, bytes=os.path.getsize(p), status='final'))

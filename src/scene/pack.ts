@@ -36,7 +36,7 @@ export function pack(f: number): Shot {
   const lid = 1 - mech(0.695, 0.800, f), latch = 1 - mech(0.795, 0.835, f), up = mech(0.835, 0.945, f), t = smooth(0.80, 0.955, f);
   const s = studio({ pose: { yaw: -90, lie: 1, lid, latch, explode: 0, handle: 0 }, eye: EYE(f), at: AT(f), fov: FOV(f), wide: 34, env: 1.35, turn: 0.30, sun: 3.7, exposure: 1.28, focus: 13, bloom: 0.12, close: f < 0.80 });
   if (f <= 0.80) return s;
-  const end = studio({ pose: { yaw: -34, lie: 0, lid: 0, latch: 0, explode: 0, handle: 0 }, eye: [-2.4, 3.3, 24.0], at: [CASE_X, 4.35, 0], x: 0.44, wide: 23, focus: 18, shade: 0.35 });
+  const end = studio({ pose: { yaw: -34, lie: 0, lid: 0, latch: 0, explode: 0, handle: 0 }, eye: [-2.4, 3.3, 24.0], at: [CASE_X, 4.35, 0], x: 0.44, wide: 23, tall: 0.10, focus: 18, shade: 0.35 });
   const o = mix(s, end, t); o.pose = { yaw: lerp(-90, -34, smooth(0.87, 0.975, f)), lie: 1 - up, lid, latch, explode: 0, handle: out3(0.935, 0.992, f) * 0.72 }; o.close = false; o.x = 0.44 * up; o.at[0] = lerp(s.at[0], CASE_X, up); o.eye[0] = lerp(s.eye[0], end.eye[0], up); return o;
 }
 
@@ -74,10 +74,10 @@ export async function createPack(base: string, cabin: Cabin, texts: string) {
   const pa = new THREE.Vector3(), pb = new THREE.Vector3(), c1 = new THREE.Vector3(), c2 = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), e = new THREE.Euler(), L = new THREE.Matrix4(), S = new THREE.Vector3(), up = new THREE.Vector3(), out = new THREE.Vector3();
   const slotX = new THREE.Vector3(0, 1, 0), slotY = new THREE.Vector3(0, 0, -1), slotZ = new THREE.Vector3(-1, 0, 0);          // for the sleeve: right, out of the lid, down
   return {
-    group, things,
+    group, things, born: 0,          // 0..1: they glide in if they arrive while you are already here
     /** come: 0 waiting out of frame … 1 hanging in place (the way in from the last section). f: the section's own progress. */
     set(come: number, f: number, camera: THREE.PerspectiveCamera, time: number, open: number) {
-      group.visible = come > 0.001 && open > 0.004; if (!group.visible) return; const a = camera.aspect, tall = a < 0.86, th = Math.tan((camera.fov * D) / 2), far = 12.6 * Math.max(1, Math.min(1.35, 1.80 / a)) * (tall ? 12.6 / 17 : 1), squash = 1 - 0.13 * buckled(f)[0];
+      come *= this.born; group.visible = come > 0.001 && (open > 0.004 || f < 0.09); if (!group.visible) return; const a = camera.aspect, tall = a < 0.86, th = Math.tan((camera.fov * D) / 2), far = 12.6 * Math.max(1, Math.min(1.35, 1.80 / a)) * (tall ? 12.6 / 17 : 1), squash = 1 - 0.13 * buckled(f)[0];
       things.forEach(({ it, g, seat, turn }, i) => {
         const t = clamp((f - FROM - STEP * i) / TAKES), arrive = out3(0.62 + i * 0.016, 0.84 + i * 0.016, come); g.visible = arrive > 0.001; if (!g.visible) return;
         const u = mech(0, 1, t) * 0.55 + smooth(0, 1, t) * 0.45, [hx, hy] = tall ? it.tall : it.wide, free = 1 - smooth(0, 0.35, t), away = 1 - arrive;
