@@ -1,0 +1,9 @@
+// A contact sheet of something moving: real clicks, real time.  node studio/watch.mjs out.png w h cols stage:t selector ms,ms,ms
+import { execFileSync } from 'node:child_process'; import { writeFileSync } from 'node:fs'; import { open } from './shoot.mjs';
+const [out, w, h, cols, at, sel, times] = process.argv.slice(2), [stage, t] = at.split(':'), { b, p } = await open('/?debug', { w: +w, h: +h, dpr: +(process.env.DPR || 1), wait: "document.documentElement.classList.contains('ready')" }), f = [];
+await p.evaluate(({ stage, t }) => { const s = document.querySelector(`[data-stage=${stage}]`); scrollTo({ top: s.offsetTop + t * (s.offsetHeight - innerHeight), behavior: 'instant' }); }, { stage, t: +t }); await p.waitForTimeout(2600);
+const g = await p.evaluateHandle(async () => { const m = await import('/node_modules/.vite/deps/gsap.js').catch(() => null); return m?.gsap ?? null; }); if (!(await g.evaluate((x) => !!x))) { console.log('needs the dev server'); process.exit(1); }
+// time is stepped by hand, so every picture is the exact moment asked for
+await g.evaluate((x) => { x.ticker.sleep(); }); await p.click(sel, { noWaitAfter: true, force: true }); let now = 0; const c0 = await g.evaluate((x) => x.globalTimeline.time());
+for (const [i, ms] of times.split(',').map(Number).entries()) { await g.evaluate((x, { c0, a, b }) => { for (let t = a; t <= b; t += 16) x.updateRoot(c0 + t / 1000); x.updateRoot(c0 + b / 1000); const u = window.__up; u.engine.frame(u.where(u.scroll.y), 0.016, true); }, { c0, a: now, b: ms }); now = ms; const n = `shots/f/${out.split('/').pop()}-${i}.png`; writeFileSync(n, await p.screenshot()); f.push(n); }
+execFileSync('bash', ['studio/sheet.sh', out, cols, String(process.env.TILE || 2200), ...f]); console.log(out); b.close().finally(() => process.exit(0)); setTimeout(() => process.exit(0), 2500);

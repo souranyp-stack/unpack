@@ -1,7 +1,7 @@
 /* One canvas, one camera, one clock. Reads the page's position, draws the matching frame. */
 import * as THREE from 'three';
 import { gsap } from 'gsap';
-import { createAtlas, type Atlas } from './atlas.ts';
+import { createAtlas, type Atlas, type Cover } from './atlas.ts';
 import { loadCabin, type Cabin } from './cabin.ts';
 import { bakeEnv, studioScene } from './light.ts';
 import { Mirror } from './mirror.ts';
@@ -21,7 +21,7 @@ export const FINISH: Record<string, { shell: THREE.Color; trim: THREE.Color }> =
 };
 const PM = new THREE.Vector3(), mark = (n: string) => performance.mark(`up:${n}`);
 
-export async function createEngine(canvas: HTMLCanvasElement, base: string, photos: string[], opt: { lite: boolean; still: boolean }) {
+export async function createEngine(canvas: HTMLCanvasElement, base: string, photos: string[], covers: Cover[], opt: { lite: boolean; still: boolean }) {
   mark('start'); const r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
   r.toneMapping = THREE.AgXToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.setClearColor(0x000000, 1); r.info.autoReset = false;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0.0030, 0.0033, 0.0036); scene.environment = bakeEnv(r, studioScene());
@@ -33,7 +33,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   /* what visitors change by hand. Tweens move these; the frame reads them */
   const hand = {
     light: opt.still ? 1 : 0, part: 0, partKey: 'shell', prevPart: 'shell', partMix: 1, macro: 'shell', macroPrev: 'shell', macroMix: 1, lamp: 0, yaw: -36, open: 0,
-    fold: 0, develop: 1, dip: 1, dirty: true,
+    fold: 0, spin: 0, tiltX: 0, tiltY: 0, develop: 1, dip: 1, dirty: true,
   };
   const finish = { shell: FINISH.graphite.shell.clone(), trim: FINISH.graphite.trim.clone() };
   let world: World | null = null, atlas: Atlas | null = null, worldIn = 0, ready = false, warming = false, W = 1, H = 1, scale = 1, sig = '', last = '', time = 0, wake = 0;
@@ -88,11 +88,15 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   function drawAtlas(w: Where): boolean {
     if (!atlas) return false; const a = W / H, tall = portrait(), t = mech(0.06, 1, w.toAtlas), leave = smooth(0, 0.55, w.toCraft), S = atlas.aspect;
     sheetCam.aspect = a; sheetCam.fov = 30; sheetCam.updateProjectionMatrix(); const d = 0.5 / Math.tan(THREE.MathUtils.degToRad(15)); sheetCam.position.set(0, 0, d); sheetCam.updateMatrixWorld();
-    const cover = a > S ? a / S : 1, m = atlas.mesh, size = tall ? (a * 0.94) / S : Math.min(0.80, (a * (H <= 480 ? 0.44 : 0.60)) / S), ex = tall ? 0 : a * 0.5 - (S * size) / 2 - a * 0.045, ey = tall ? 0.135 : 0.005;
+    const cover = a > S ? a / S : 1, m = atlas.mesh, size = tall ? (a * 0.94) / S : Math.min(0.80, (a * (H <= 480 ? 0.44 : 0.565)) / S), ex = tall ? 0 : a * 0.5 - (S * size) / 2 - a * 0.045, ey = tall ? 0.135 : 0.005;
     const k = lerp(cover, size, t); m.scale.setScalar(k); const lean = Math.sin(t * Math.PI) * 0.10;
     m.position.set(lerp(0, -ex, t), lerp(0, ey, t) - leave * 0.10, leave * -0.5); m.rotation.set(lerp(0, tall ? -0.16 : -0.20, t) - lean + leave * 0.3, lerp(0, tall ? 0 : 0.17, t), lerp(0, tall ? 0 : -0.012, t));
-    atlas.U.uScreen.value = a; const live = 1 - smooth(tall ? 0.02 : 0.22, tall ? 0.30 : 0.92, w.toAtlas); const crease = 0.055 * smooth(0.02, 0.35, w.toAtlas) + 0.10 * Math.sin(smooth(0, 1, w.toAtlas) * Math.PI);
-    atlas.set({ fold: Math.max(crease, hand.fold, mech(0, 0.62, w.toCraft)), develop: hand.develop, live, paper: smooth(0.0, 0.40, w.toAtlas), relief: 0.075 * (1 - hand.develop) * (1 - hand.fold) + 0.012 * t });
+    atlas.U.uScreen.value = a; const live = 1 - smooth(tall ? 0.02 : 0.22, tall ? 0.30 : 0.92, w.toAtlas), fold = Math.max(hand.fold, mech(0, 0.62, w.toCraft)), p = smooth(0.35, 1, fold);
+    // a map that has been opened never lies flat again; it also swells once as it lifts off the lens
+    const rest = 0.085 * smooth(0.02, 0.35, w.toAtlas) + 0.16 * Math.sin(smooth(0, 1, w.toAtlas) * Math.PI);
+    m.rotation.y += hand.spin * Math.PI * 2 + hand.tiltX * 0.10 * t * (1 - p * 0.4); m.rotation.x += hand.tiltY * 0.07 * t; m.position.z += Math.sin(hand.spin * Math.PI * 2) * 0.02 + Math.sin(p * Math.PI) * 0.05;
+    m.scale.multiplyScalar(1 + 0.62 * p * t);          // come closer as it gets smaller
+    atlas.set({ fold, rest, develop: hand.develop, live, paper: smooth(0.0, 0.40, w.toAtlas), relief: 0.060 * (1 - hand.develop) * (1 - smooth(0, 0.3, hand.fold)) + 0.010 * t * (1 - fold) }); atlas.light(m.position.x, m.position.y, m.scale.x, smooth(0.35, 0.95, w.toAtlas));
     r.setRenderTarget(post.B); r.clear(); r.render(atlas.scene, sheetCam);
     post.finish(post.B, sheetCam, { focus: 1, blur: 0, fade: hand.dip * (1 - smooth(0.22, 0.5, w.toCraft)), bloom: 0.08, exposure: lerp(1.02, 1.12, t), vignette: 0.3 * (1 - t), time, shade: lerp(0.42, 0, smooth(0, 0.3, w.toAtlas)) }); return true;
   }
@@ -111,10 +115,10 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     world = await loadWorld(base, opt.lite, r); mark('coast loaded'); scene.add(world.group, world.sea, world.sky.mesh); 
     // compile every shader while nobody is waiting for it, so the first scroll does not stutter
     world.set({ rock: 1, sea: 1, town: 1, plants: 1, inside: 0.6 }, 0); await r.compileAsync(scene, camera); mark('coast shaders'); progress();
-    atlas = await createAtlas(photos, post.A.texture); mark('atlas'); atlas.mesh.updateMatrixWorld(); await r.compileAsync(atlas.scene, sheetCam);
+    atlas = await createAtlas(photos, covers, post.A.texture); mark('atlas'); atlas.mesh.updateMatrixWorld(); await r.compileAsync(atlas.scene, sheetCam);
     // draw each piece once, a frame apart: the graphics driver does its slow first-time work in small bites instead of one long freeze
     const breathe = () => new Promise<void>((ok) => (opt.still ? ok() : setTimeout(ok, 24))), kids = [...world.group.children]; warming = true;
-    for (const p of atlas.pictures) { r.initTexture(p.t); r.initTexture(p.h); await breathe(); }
+    for (const p of atlas.pictures) { r.initTexture(p.t); r.initTexture(p.h); r.initTexture(p.c); await breathe(); }
     for (const k of kids) { world.group.clear(); world.group.add(k); for (const at of [0.95, 0.6]) { warming = true; draw3d(film(at), post.A); warming = false; hand.dirty = true; await breathe(); } }
     world.group.clear(); world.group.add(...kids); ready = true; worldIn = opt.still ? 1 : 0; hand.dirty = true; sig = ''; mark('warm frames'); progress();
   }

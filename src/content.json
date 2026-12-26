@@ -13,9 +13,9 @@
     "notice": "Concept product. Sample prices and features; no actual sales."
   },
   "destinations": [
-    { "id": "mediterranean", "title": "Mediterranean", "subtitle": "Salt air and sunlit stone", "pack": "Linen, good sandals, and a hat that can take the wind.", "image": "mediterranean-coast.webp", "alt": "A stone village with a bell tower on white cliffs above a teal sea at sunset" },
-    { "id": "alpine", "title": "Alpine", "subtitle": "The quiet above it all", "pack": "One warm layer more than you think, and boots already worn in.", "image": "alpine-lake.webp", "alt": "A still blue-green lake between forested slopes and snowy peaks at dawn" },
-    { "id": "kyoto", "title": "Kyoto countryside", "subtitle": "A slower kind of discovery", "pack": "Shoes that slip off easily, and a coat for the evening mist.", "image": "kyoto-valley.webp", "alt": "A stone path beside a dark timber house and red maples in a misty valley" }
+    { "id": "mediterranean", "title": "Mediterranean", "subtitle": "Salt air and sunlit stone", "pack": "Linen, good sandals, and a hat that can take the wind.", "map": "Folded map, 1:25,000", "image": "mediterranean-coast.webp", "alt": "A stone village with a bell tower on white cliffs above a teal sea at sunset" },
+    { "id": "alpine", "title": "Alpine", "subtitle": "The quiet above it all", "pack": "One warm layer more than you think, and boots already worn in.", "map": "Folded map, 1:50,000", "image": "alpine-lake.webp", "alt": "A still blue-green lake between forested slopes and snowy peaks at dawn" },
+    { "id": "kyoto", "title": "Kyoto countryside", "subtitle": "A slower kind of discovery", "pack": "Shoes that slip off easily, and a coat for the evening mist.", "map": "Folded map, 1:15,000", "image": "kyoto-valley.webp", "alt": "A stone path beside a dark timber house and red maples in a misty valley" }
   ],
   "parts": [
     { "id": "shell", "title": "Sculpted shell", "text": "Two pressed halves with eleven shallow flutes. The flutes stiffen the sheet and catch the light." },

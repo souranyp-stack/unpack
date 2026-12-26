@@ -31,11 +31,16 @@ function choosePlace(i: number, focus = false) {
   $('#place-panel').setAttribute('aria-labelledby', tabs[i].id); placeText.innerHTML = `<strong>${d.subtitle}</strong><p>To pack: ${d.pack[0].toLowerCase()}${d.pack.slice(1)}</p>`; if (still) { placePoster.src = photo(d.image); placePoster.alt = d.alt; }
   if (same || still) return; gsap.fromTo(placeText.children, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.075, ease: 'power3.out' });
   if (!engine?.atlas) return; const h = engine.hand, at = engine.atlas; folding?.kill();
-  // drain the picture back to its map, pleat, turn over, open on the new ground, then let the picture flood in
+  // drain the picture back to its map, fold it up, turn the packet over to a new cover, open it on the new ground, let the picture flood in
   const left = 1 - h.fold; folding = gsap.timeline({ defaults: { data: 'scene' } });
-  if (shown === i) { folding.to(h, { fold: 0, duration: 0.8 * h.fold + 0.05, ease: 'power2.inOut' }).to(h, { develop: 1, duration: 0.9, ease: 'power1.inOut' }, '-=0.25'); return; }
-  folding.to(h, { develop: 0, duration: 0.50 * h.develop, ease: 'power1.in' }).to(h, { fold: 1, duration: 0.10 + 0.72 * left, ease: 'power2.inOut' }, h.develop > 0.5 ? '-=0.22' : 0).add(() => { at.show(i); shown = i; }).to(h, { fold: 0, duration: 1.0, ease: 'power2.inOut' }).to(h, { develop: 1, duration: 1.05, ease: 'power1.inOut' }, '-=0.30');
+  if (shown === i) { folding.to(h, { spin: Math.round(h.spin), duration: 0.5 * Math.abs(h.spin - Math.round(h.spin)), ease: 'power2.inOut' }).to(h, { fold: 0, duration: 1.0 * h.fold + 0.05, ease: 'sine.inOut' }, 0).to(h, { develop: 1, duration: 0.9, ease: 'power1.inOut' }, '-=0.25'); return; }
+  const turned = h.spin > 0.5; if (turned) h.spin -= 1;
+  folding.to(h, { develop: 0, duration: 0.42 * h.develop, ease: 'power1.in' }).to(h, { fold: 1, duration: 0.05 + 1.35 * left, ease: 'sine.inOut' }, h.develop > 0.5 ? 0.12 : 0)
+    .to(h, { spin: 0.5, duration: 0.40 * (1 - Math.max(0, h.spin) * 2), ease: 'power2.in' }, '-=0.10').add(() => { at.show(i); shown = i; }).to(h, { spin: 1, duration: 0.58, ease: 'power3.out' })
+    .add('open', '-=0.16').to(h, { fold: 0, duration: 1.55, ease: 'sine.inOut' }, 'open').to(h, { develop: 1, duration: 1.2, ease: 'power1.inOut' }, 'open+=1.0').add(() => { h.spin = 0; });
 }
+/** The sheet leans a little toward the pointer, as if held. */
+if (!coarse && !still) addEventListener('pointermove', (e) => { if (!engine) return; const w = where(scroll.y); if (w.toAtlas < 0.6 || w.toCraft > 0.6) return; gsap.to(engine.hand, { tiltX: (e.clientX / innerWidth - 0.5) * 2, tiltY: (e.clientY / innerHeight - 0.5) * 2, duration: 1.1, ease: 'power3.out', data: 'scene', overwrite: 'auto' }); }, { passive: true });
 tabs.forEach((t, i) => t.addEventListener('click', () => choosePlace(i))); $('[data-place-prev]').addEventListener('click', () => choosePlace(state.place - 1)); $('[data-place-next]').addEventListener('click', () => choosePlace(state.place + 1));
 const arrows = (e: KeyboardEvent) => ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 })[e.key];
 $('[data-places]').addEventListener('keydown', (e) => { const d = arrows(e); if (d) { e.preventDefault(); choosePlace(state.place + d, true); } });
@@ -128,7 +133,7 @@ async function boot() {
   scrub = gsap.to(scroll, { y: () => ScrollTrigger.maxScroll(window), ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: coarse ? 0.25 : 0.7, invalidateOnRefresh: true } });
   ScrollTrigger.addEventListener('refresh', () => { measure(); engine?.resize(); });
   words(where(scrollY));
-  try { const { createEngine } = await import('./scene/engine.ts'); engine = await createEngine($<HTMLCanvasElement>('#stage'), BASE, destinations.map((d) => photo(d.image)), { lite, still: query.has('shot') }); } catch (e) { console.warn('3D could not start, showing pictures instead.', e); return pictures(); }
+  try { const { createEngine } = await import('./scene/engine.ts'); engine = await createEngine($<HTMLCanvasElement>('#stage'), BASE, destinations.map((d) => photo(d.image)), destinations.map((d, i) => ({ title: d.title, line: d.subtitle, no: `0${i + 1}`, place: d.map })), { lite, still: query.has('shot') }); } catch (e) { console.warn('3D could not start, showing pictures instead.', e); return pictures(); }
   $('#stage').addEventListener('webglcontextlost', (e) => { e.preventDefault(); gsap.ticker.remove(tick); pictures(); });
   if (query.has('shot')) { await engine.loadRest(() => {}); await expose(); document.title = 'ready'; return; }
   let slow = 0, quick = 0, seen = 0;
