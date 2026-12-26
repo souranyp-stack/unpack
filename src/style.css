@@ -51,9 +51,9 @@ main, footer { position: relative; z-index: 1; }
 /* ---- sections: each one is only a length of scroll. Its words stand still over the one stage, so no edge ever passes by ---- */
 section[data-stage] { position: relative; }
 .hold { position: fixed; inset: 0; pointer-events: none; }
-.hold.on > *, .film .hold > *, .inside .hold > * { pointer-events: auto; } .hold > .leader { pointer-events: none !important; }
-html.js:not(.still, .set) section:not(.film, .inside) .hold { opacity: 0; }
-.film { height: 520vh; } .atlas { height: 210vh; } .inside { height: 620vh; } .craft { height: 290vh; } .closer { height: 150vh; } .collection { height: 140vh; } .departure { height: 330vh; }
+.hold.on > *, .film .hold > *, .inside .hold > *, .departure .hold > * { pointer-events: auto; } .hold > .leader { pointer-events: none !important; }
+html.js:not(.still, .set) section:not(.film, .inside, .departure) .hold { opacity: 0; }
+.film { height: 520vh; } .atlas { height: 210vh; } .inside { height: 620vh; } .craft { height: 290vh; } .closer { height: 150vh; } .collection { height: 140vh; } .departure { height: 740vh; }
 .mark { position: absolute; left: 0; width: 1px; height: 1px; }
 .poster, [data-still-only] { display: none; }
 .line { display: block; overflow: clip; overflow-clip-margin: .02em; padding-bottom: .1em; margin-bottom: -.1em; } .line > span { display: block; will-change: transform; }
@@ -111,8 +111,13 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 40px;
 .quantity { display: flex; justify-content: space-between; align-items: center; margin: 22px 0; } .quantity > div { display: flex; align-items: center; } .quantity output { width: 48px; text-align: center; font-variant-numeric: tabular-nums; } .quantity button { font-size: 20px; } button:disabled { opacity: .35; cursor: default; }
 .notice { margin-top: 14px; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .end { visibility: hidden; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.list { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 40px; margin: 0; padding: 0; list-style: none; display: flex; justify-content: center; gap: 10px 30px; font-size: 15px; visibility: hidden; }
+.list::before { content: ''; position: absolute; inset: -84px -50vw -60px; background: linear-gradient(transparent, rgb(5 5 6 / .55) 45%, rgb(5 5 6 / .94) 75%); }
+.list li { position: relative; color: var(--muted); transition: color .4s; white-space: nowrap; } .list .now { color: var(--ivory); }
+.list li::after { content: ''; position: absolute; left: -3px; right: -3px; top: 50%; height: 2px; background: repeating-linear-gradient(90deg, var(--brass) 0 6px, transparent 6px 10px); clip-path: inset(0 100% 0 0); transition: clip-path .55s var(--ease); } .list .in::after { clip-path: inset(0); }
 
-footer { position: fixed; inset: auto 0 0; visibility: hidden; opacity: 0; padding: 0 var(--gutter) max(30px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr auto; gap: 24px 48px; align-items: baseline; font-size: 15px; }
+footer { position: fixed; inset: auto 0 0; visibility: hidden; opacity: 0; padding: 0 var(--gutter) max(30px, env(safe-area-inset-bottom)); display: grid; gap: 2px; justify-items: start; font-size: 15px; }
 footer p { color: var(--muted); } footer nav { display: flex; flex-wrap: wrap; gap: 4px 28px; } footer a { padding: 10px 0; text-decoration: none; } footer a:hover { text-decoration: underline; text-underline-offset: 5px; }
 
 /* ---- bag ---- */
@@ -136,7 +141,9 @@ footer p { color: var(--muted); } footer nav { display: flex; flex-wrap: wrap; g
   .top { grid-template-columns: 1fr auto; } .top nav { display: none; } .wordmark { font-size: 20px; }
   h1, .hero h2 { font-size: clamp(44px, 13.6vw, 72px); line-height: 1.01; } h2 { font-size: clamp(34px, 9.6vw, 52px); line-height: 1.03; }
   .hero { top: auto; bottom: max(28px, env(safe-area-inset-bottom)); width: auto; right: var(--gutter); transform: none; } .lead { margin-top: 14px; font-size: 18px; } .actions { margin-top: 22px; gap: 10px; } .actions .button { flex: 1 1 150px; padding: 0 14px; white-space: nowrap; }
-  .film { height: 380vh; } .departure { height: 260vh; } .craft { height: 240vh; } .atlas { height: 180vh; }
+  .film { height: 380vh; } .departure { height: 560vh; } .inside { height: 480vh; }
+  .list { bottom: max(26px, env(safe-area-inset-bottom)); display: grid; font: 500 26px/1.2 var(--display); letter-spacing: -.02em; } .list li { grid-area: 1 / 1; justify-self: center; opacity: 0; transition: opacity .35s; } .list .now { opacity: 1; } .list li::after { display: none; }
+  .note { bottom: 64px; width: auto; right: var(--gutter); } .note h2 { font-size: clamp(52px, 15vw, 84px); } .note .big { font-size: clamp(38px, 10.6vw, 58px); } .note .serif { font-size: clamp(42px, 12.4vw, 80px); } .craft { height: 240vh; } .atlas { height: 180vh; }
   .caption { bottom: 104px; right: var(--gutter); font-size: 32px; } .caption .serif { font-size: clamp(42px, 12.4vw, 80px); } .skip-film { right: auto; left: var(--gutter); bottom: 34px; } .arrive { bottom: 88px; }
   .panel, .panel.left, .panel.right { top: auto; bottom: 0; left: 0; right: 0; width: auto; transform: none; padding: 40px var(--gutter) max(22px, env(safe-area-inset-bottom)); }
   .panel h2 { margin-bottom: 14px; }
@@ -167,7 +174,7 @@ footer p { color: var(--muted); } footer nav { display: flex; flex-wrap: wrap; g
 }
 
 /* ---- without motion, or without 3D: the same page as pictures that sit still ---- */
-.still #stage, .still .drag, .still .viewer, .still .leader, .still .skip-film, .still [data-live-only], .still .film .caption, .still .note ~ .note { display: none; }
+.still #stage, .still .drag, .still .viewer, .still .leader, .still .skip-film, .still [data-live-only], .still .film .caption, .still .note ~ .note, .still .list { display: none; }
 .still section[data-stage] { height: auto; } .still .hold { position: relative; inset: auto; pointer-events: auto; height: auto; min-height: min(100svh, 900px); display: grid; align-items: center; overflow: clip; }
 .still .poster { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .still footer { position: relative; visibility: visible; opacity: 1; padding-top: 44px; }

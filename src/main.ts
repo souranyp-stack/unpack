@@ -16,12 +16,14 @@ const state = { place: 0, part: '', material: 'shell', finish: 'graphite', qty: 
 const bag = createBag(still, BASE);
 
 /* ---------- copy from content.json ---------- */
-const { product, destinations, parts, materials } = content;
+const { product, destinations, parts, materials, packing } = content;
 $$('[data-notice]').forEach((n) => (n.textContent = product.notice)); $('[data-product-name]').textContent = product.name; $('[data-price]').textContent = money(product.price);
 $('[data-places]').innerHTML = destinations.map((d, i) => `<button type="button" role="tab" id="place-${d.id}" aria-controls="place-panel" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${d.title}</button>`).join('');
 $('[data-parts]').innerHTML = parts.map((p) => `<div class="part"><button class="part-name" type="button" aria-expanded="false" aria-controls="part-${p.id}" data-part="${p.id}">${p.title}</button><div class="part-text" id="part-${p.id}"><p>${p.text}</p></div></div>`).join('');
 $('[data-materials]').innerHTML = materials.map((m, i) => `<button type="button" role="radio" aria-checked="${i === 0}" tabindex="${i ? -1 : 0}" data-material="${m.id}">${m.title}</button>`).join('');
 $('[data-finishes]').innerHTML = product.finishes.map((f, i) => `<label style="--c:${f.hex}"><input type="radio" name="finish" value="${f.id}" ${i ? '' : 'checked'}><i></i><span>${f.label}</span></label>`).join('');
+
+$('[data-list]').innerHTML = packing.list.map((p) => `<li>${p.title}</li>`).join('');
 
 /* ---------- 01 destinations: the sheet folds away and comes back as somewhere else ---------- */
 const tabs = $$<HTMLButtonElement>('[data-places] button'), placeText = $('[data-place-text]'), placePoster = $<HTMLImageElement>('[data-poster-destination]'); let folding: gsap.core.Timeline | null = null, shown = 0;
@@ -78,9 +80,10 @@ dragX($('[data-light-drag]'), (dx) => light(Math.max(-1, Math.min(1, Number(lamp
 /* ---------- 04 make it yours ---------- */
 const HOME = -36, viewer = $('[data-viewer]'), finPoster = $<HTMLImageElement>('[data-poster-finish]'), inside = $<HTMLButtonElement>('[data-look-inside]'); let yaw = HOME;
 const finishPicture = () => { if (!still) return; const f = product.finishes.find((x) => x.id === state.finish)!; finPoster.src = still_(`config-${f.id}-${((state.view % 4) + 4) % 4}`); finPoster.alt = `${product.name} in ${f.label}`; };
+$('[data-final-add]').addEventListener('click', () => { bag.add(state.finish, 1); bag.open($('[data-final-add]')); });
 const totals = () => { $('[data-qty-value]').textContent = String(state.qty); $('[data-total]').textContent = money(state.qty * product.price); $<HTMLButtonElement>('[data-qty="-1"]').disabled = state.qty <= 1; $<HTMLButtonElement>('[data-qty="1"]').disabled = state.qty >= MAX; };
 async function chooseFinish(id: string) {
-  state.finish = id; $('[data-finish-name]').textContent = product.finishes.find((f) => f.id === id)!.label; finishPicture(); if (!engine) return; const { FINISH } = await import('./scene/engine.ts'), f = FINISH[id];
+  state.finish = id; const label = product.finishes.find((f) => f.id === id)!.label; $('[data-finish-name]').textContent = label; $('[data-final-finish]').textContent = `${product.name} in ${label.toLowerCase()}, ${money(product.price)}.`; finishPicture(); if (!engine) return; const { FINISH } = await import('./scene/engine.ts'), f = FINISH[id];
   for (const k of ['shell', 'trim'] as const) gsap.to(engine.finish[k], { r: f[k].r, g: f[k].g, b: f[k].b, duration: 0.6, ease: 'power2.inOut', data: 'scene', overwrite: true });
   if (!inside.matches('[aria-pressed=true]')) gsap.timeline({ defaults: { data: 'scene' } }).to(engine.hand, { yaw: yaw - 13, duration: 0.28, ease: 'power2.out' }).to(engine.hand, { yaw, duration: 0.55, ease: 'power2.inOut' });
 }
@@ -97,14 +100,21 @@ const first = window as unknown as { early?: EventListener; held?: HTMLFormEleme
 /* ---------- where we are on the page ---------- */
 const NAMES = ['film', 'atlas', 'inside', 'craft', 'closer', 'config', 'finale'] as const, stages = NAMES.map((n) => $(`[data-stage=${n}]`)), scroll = { y: 0 }; let spots: { top: number; span: number }[] = [], vh = 1, scrub: gsap.core.Tween | null = null;
 const measure = () => { vh = innerHeight; spots = stages.map((s) => ({ top: s.offsetTop, span: Math.max(1, s.offsetHeight - vh) })); $$('[data-at]').forEach((m) => { const s = m.closest('section')!; m.style.top = `${(s.offsetHeight - vh) * Number(m.dataset.at)}px`; }); };
-function where(y: number): Where { const h = spots.map((s) => clamp((y - s.top) / s.span)), g = spots.map((s) => clamp((y - s.top + vh) / vh)); return { film: h[0], toAtlas: g[1], atlas: h[1], toInside: g[2], inside: h[2], toCraft: g[3], craft: h[3], toCloser: g[4], closer: h[4], toConfig: g[5], config: h[5], toFinale: g[6], finale: h[6] }; }
+function where(y: number): Where { const h = spots.map((s) => clamp((y - s.top) / s.span)), g = spots.map((s) => clamp((y - s.top + vh) / vh)); return { film: h[0], toAtlas: g[1], atlas: h[1], toInside: g[2], inside: h[2], toCraft: g[3], craft: h[3], toCloser: g[4], closer: h[4], toConfig: g[5], config: h[5], toFinale: g[6] * 0.42 + clamp(h[6] / 0.15) * 0.58, finale: h[6] < 0.15 ? h[6] * 0.4 : 0.06 + ((h[6] - 0.15) / 0.85) * 0.94 }; }          // the case takes its time to lie down and open
 const ease3 = (t: number) => 1 - (1 - t) ** 3;
 const ranges = $$('[data-range]').map((el) => ({ el, of: (el.dataset.of ?? 'film') as 'film' | 'inside', r: el.dataset.range!.split(',').map(Number), lines: $$('.line > span', el), rest: $$('.text-link,.note > p:not(.big,.serif)', el) })), hero = $('[data-hero]'), end = $('[data-range-finale]'), endAt = end.dataset.rangeFinale!.split(',').map(Number), endLines = $$('.line > span', end), endRest = [...end.children].slice(1) as HTMLElement[], skip = $('[data-skip]'), foot = $('footer');
 function lines(ls: HTMLElement[], t: number, away: number) { ls.forEach((l, i) => { const k = ease3(clamp(t * 1.35 - i * 0.18)); l.style.transform = `translateY(${(1 - k) * 112 - away * 112}%)`; }); }
+/* the packing list: a name is crossed off, in thread, when its things have landed */
+const names = $$('[data-list] li'), list = $('[data-list]'); let done = -1;
+function tick_(w: Where) {
+  const on = clamp((w.toFinale - 0.72) / 0.2) * (1 - clamp((w.finale - 0.70) / 0.05)); list.style.opacity = String(on); list.style.visibility = on > 0 ? 'visible' : 'hidden'; if (!on || !PACK) return;
+  const l = PACK.landed(w.finale), n = packing.list.filter((p) => p.items.every((k) => l[PACK!.ITEMS.findIndex((i) => i.key === k)])).length; if (n === done) return; done = n; names.forEach((x, i) => { x.classList.toggle('in', i < n); x.classList.toggle('now', i === n); });
+}
+let PACK: typeof import('./scene/pack.ts') | null = null;
 function words(w: Where) {
   const gone = clamp((w.film - 0.018) / 0.05); hero.style.opacity = String(1 - gone); hero.style.translate = `0 ${-gone * 24}px`; hero.style.visibility = gone >= 1 ? 'hidden' : 'visible'; hero.inert = gone >= 1;
   for (const { el, of, r: [a, b, c, d], lines: ls, rest } of ranges) { const at = w[of], t = clamp((at - a) / (b - a)), o = clamp((at - c) / (d - c || 1)) + (of === 'film' ? clamp(w.toAtlas * 3.2) : 0), on = t > 0 && o < 1; el.style.visibility = on ? 'visible' : 'hidden'; if (!on) continue; lines(ls, t, ease3(clamp(o))); rest.forEach((x) => { x.style.opacity = String(clamp(t * 2 - 1) * (1 - clamp(o * 2))); }); }
-  const t = clamp((w.finale - endAt[0]) / (endAt[1] - endAt[0])); end.style.visibility = t > 0 ? 'visible' : 'hidden'; if (t > 0) { lines(endLines, t, 0); endRest.forEach((x, i) => { const k = ease3(clamp(t * 1.6 - 0.45 - i * 0.12)); x.style.opacity = String(k); x.style.transform = `translateY(${(1 - k) * 18}px)`; }); }
+  tick_(w); const t = clamp((w.finale - endAt[0]) / (endAt[1] - endAt[0])); end.style.visibility = t > 0 ? 'visible' : 'hidden'; if (t > 0) { lines(endLines, t, 0); endRest.forEach((x, i) => { const k = ease3(clamp(t * 1.6 - 0.45 - i * 0.12)); x.style.opacity = String(k); x.style.transform = `translateY(${(1 - k) * 18}px)`; }); }
   stand(shot ? scrollY : scroll.y); const f = clamp((w.finale - 0.93) / 0.05); foot.style.opacity = String(f); foot.style.visibility = f > 0 ? 'visible' : 'hidden';
   const s = clamp((w.film - 0.05) / 0.04) * (1 - clamp((w.film - 0.86) / 0.04)); skip.style.opacity = String(s); skip.style.visibility = s > 0 ? 'visible' : 'hidden';
 }
@@ -150,7 +160,7 @@ async function boot() {
   scrub = gsap.to(scroll, { y: () => ScrollTrigger.maxScroll(window), ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: coarse ? 0.25 : 0.7, invalidateOnRefresh: true } });
   ScrollTrigger.addEventListener('refresh', () => { measure(); engine?.resize(); });
   words(where(scrollY));
-  try { const { createEngine } = await import('./scene/engine.ts'); engine = await createEngine($<HTMLCanvasElement>('#stage'), BASE, destinations.map((d) => photo(d.image)), destinations.map((d, i) => ({ title: d.title, line: d.subtitle, no: `0${i + 1}`, place: d.map })), { lite, still: query.has('shot') }); } catch (e) { console.warn('3D could not start, showing pictures instead.', e); return pictures(); }
+  try { const { createEngine } = await import('./scene/engine.ts'); PACK = await import('./scene/pack.ts'); engine = await createEngine($<HTMLCanvasElement>('#stage'), BASE, destinations.map((d) => photo(d.image)), destinations.map((d, i) => ({ title: d.title, line: d.subtitle, no: `0${i + 1}`, place: d.map })), packing.title, { lite, still: query.has('shot') }); } catch (e) { console.warn('3D could not start, showing pictures instead.', e); return pictures(); }
   $('#stage').addEventListener('webglcontextlost', (e) => { e.preventDefault(); gsap.ticker.remove(tick); pictures(); });
   if (shot) { await engine.loadRest(() => {}); await expose(); document.title = 'ready'; return; }
   let slow = 0, quick = 0, seen = 0;

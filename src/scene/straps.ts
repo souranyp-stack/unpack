@@ -20,10 +20,10 @@ export function createStraps(leather: THREE.Material, brass: THREE.Material, thr
     return {
       end: at[N],
       /** open: 0 buckled across, 1 thrown back over the rim. rise: how high it runs over what is packed. */
-      set(open: number, rise: number) {
+      set(open: number, rise: number, dip: number) {
         const run = Math.max(0.004, rise - 0.050), L = tail ? TAIL : run + 0.024 + WALL - 0.016, ds = L / N; let x = WALL, z = FLOOR + 0.030 + (tail ? THICK * 0.6 : 0);
         for (let i = 0; i <= N; i++) {
-          const s = i * ds, shut = lerp(PI / 2, PI, smooth(run, run + 0.036, s)) + 0.10 * (smooth(run + 0.03, L, s) - 0.5) * smooth(run, run + 0.05, s) + (tail ? 0.09 * smooth(L - 0.05, L, s) : 0);
+          const s = i * ds, shut = lerp(PI / 2, PI, smooth(run, run + 0.036, s)) + (0.10 * (smooth(run + 0.03, L, s) - 0.5) + dip * (1 - 1.7 * smooth(L * 0.62, L, s))) * smooth(run, run + 0.05, s) + (tail ? 0.09 * smooth(L - 0.05, L, s) : 0);
           const back = lerp(lerp(PI / 2, -0.10, smooth(0.052, 0.086, s)), -PI / 2 + 0.10, smooth(0.088, 0.150, s)) + 0.05 * Math.sin(s * 60) * smooth(0.12, 0.2, s);
           const k = clamp(open * 1.35 - (1 - s / L) * 0.35), a = lerp(shut, back, k), p = at[i]; p.x = x; p.z = z; p.a = a; x += Math.cos(a) * ds; z += Math.sin(a) * ds;
           const tip = tail ? Math.sqrt(clamp((L - s) / 0.013, 0.02, 1)) : 1;
@@ -50,9 +50,9 @@ export function createStraps(leather: THREE.Material, brass: THREE.Material, thr
   return {
     group,
     /** close: 0 thrown open … 1 buckled, for each strap in turn. */
-    set(close: [number, number], rise: number) {
-      const key = [...close, rise].map((v) => v.toFixed(4)).join(); if (key === last) return false; last = key;
-      sets.forEach((s, i) => { const o = 1 - close[i]; s.a.set(o, rise); s.b.set(o, rise + THICK * 1.2); const e = s.a.end; s.k.position.set(-e.x, s.y, e.z); s.k.rotation.set(0, -(PI - e.a), 0); });
+    set(close: [number, number], rise: number, dip = 0) {
+      const key = [...close, rise, dip].map((v) => v.toFixed(4)).join(); if (key === last) return false; last = key;
+      sets.forEach((s, i) => { const o = 1 - close[i]; s.a.set(o, rise, dip); s.b.set(o, rise + THICK * 1.2, dip); const e = s.a.end; s.k.position.set(-e.x, s.y, e.z); s.k.rotation.set(0, -(PI - e.a), 0); });
       return true;
     },
   };

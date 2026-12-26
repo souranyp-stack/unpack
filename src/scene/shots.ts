@@ -1,6 +1,6 @@
 /* Every shot in the film, written as keyframes on the opening's progress (0..1, the brief's storyboard).
    Move a camera here; nothing else needs to change. Units are 10 cm, y = 0 is the top of the stone. */
-import { lerp, mech, out3, smooth, track, track3 } from './tracks.ts';
+import { lerp, mech, smooth, track, track3 } from './tracks.ts';
 import type { Pose } from './cabin.ts';
 import type { Growth } from './world.ts';
 
@@ -9,7 +9,7 @@ export type Shot = {
   fov: number; wide: number;                         // wide: the least horizontal angle, so tall screens still see the subject
   x: number; y: number;                              // where the subject sits: -1..1 across, -1..1 up
   env: number; turn: number; sun: number; blur: number; focus: number; exposure: number; shade: number; fade: number; bloom: number; veil: [number, number, number];          // darker air: left, right, bottom
-  near?: number; lamp?: number; lampAt?: [number, number, number]; dust?: number;       // for shots within the case
+  near?: number; lamp?: number; lampAt?: [number, number, number]; dust?: number; close?: boolean;       // for shots within the case; close: sharp shadows around the open case
 };
 export const NONE: Growth = { rock: 0, sea: 0, town: 0, plants: 0, inside: 0 };
 export const KEY = -1.05;                            // the studio's light turned so the front shell sees the big window
@@ -75,11 +75,3 @@ export const MACROS: Record<string, Shot> = {
 
 /* ---- make it yours ---- */
 export const config = (yaw: number, open: number): Shot => studio({ pose: { yaw: yaw, lie: 0, lid: open * 0.92, latch: Math.min(1, open * 3), explode: 0, handle: 0 }, eye: [-2.9, 2.5, lerp(20.6, 23.0, open)], at: [CASE_X, 3.05, 0], x: lerp(-0.30, -0.24, open), wide: lerp(18, 25, open), focus: 18, env: lerp(1, 1.9, open), sun: lerp(0.5, 3.2, open), turn: KEY + 0.5 * open });
-
-/* ---- your next departure: the coast goes back in, the lid comes down, the case stands up ---- */
-export function finale(f: number): Shot {
-  const back = film(0.64), g: Growth = { plants: 1 - smooth(0.06, 0.22, f), town: 1 - smooth(0.09, 0.27, f), sea: 1 - smooth(0.17, 0.34, f), rock: 1 - mech(0.20, 0.42, f), inside: 0 };
-  const lid = 1 - mech(0.36, 0.56, f), latch = 1 - mech(0.565, 0.635, f), up = mech(0.66, 0.88, f), t = smooth(0.30, 0.86, f);
-  const end = studio({ pose: { yaw: -34, lie: 0, lid: 0, latch: 0, explode: 0, handle: 0 }, eye: [-2.4, 3.3, 24.0], at: [CASE_X, 4.35, 0], x: 0.44, wide: 23, focus: 18 });
-  const s = mix(back, end, t); s.pose = { yaw: lerp(-90, -34, smooth(0.72, 0.96, f)), lie: 1 - up, lid, latch, explode: 0, handle: out3(0.87, 0.99, f) * 0.72 }; s.grow = g; s.x = 0.44 * up; s.eye[0] = lerp(lerp(back.eye[0], 1.6, t), end.eye[0], up); s.at[0] = lerp(back.at[0], CASE_X, up); s.blur = lerp(2.4, 0, smooth(0.1, 0.5, f)); s.shade = 0.35 * smooth(0.5, 0.8, f); return s;
-}

@@ -29,5 +29,20 @@
     { "id": "latch", "title": "Machined latch", "text": "A smoother finish than the shell. Each flap sits inside its own raised frame." },
     { "id": "lining", "title": "Woven textile", "text": "A plain weave in charcoal, finished with piping and a line of pale stitches." },
     { "id": "seal", "title": "Frame and seal", "text": "Two rails meet over a soft gasket. This is the edge that closes the case." }
-  ]
+  ],
+  "packing": {
+    "title": "The art of packing",
+    "list": [
+      { "title": "Sneakers", "items": ["SHOE_L", "SHOE_R"] },
+      { "title": "Denim", "items": ["JEANS"] },
+      { "title": "Knit", "items": ["KNIT"] },
+      { "title": "Linen shirt", "items": ["SHIRT"] },
+      { "title": "Socks", "items": ["SOCKS"] },
+      { "title": "Belt", "items": ["BELT"] },
+      { "title": "Washbag", "items": ["WASHBAG"] },
+      { "title": "Camera", "items": ["CAMERA"] },
+      { "title": "Passport", "items": ["PASSPORT"] },
+      { "title": "Sunglasses", "items": ["GLASSES"] }
+    ]
+  }
 }

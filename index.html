@@ -119,22 +119,24 @@
       </div>
     </section>
 
-    <section class="departure" id="departure" data-stage="finale" aria-labelledby="departure-title">
+    <section class="departure" id="packing" data-stage="finale" aria-labelledby="packing-title">
       <div class="hold">
-        <img class="poster" data-poster="closing" alt="The Cabin 01 closed and standing, its handle raised, ready to go">
-        <div class="hero end" data-range-finale="0.74,0.87">
-          <h2 id="departure-title" tabindex="-1"><span class="line"><span>Your next</span></span><span class="line"><span>departure.</span></span></h2>
-          <p class="lead">It all goes back in. Take it with you.</p>
-          <div class="actions"><a class="button solid" href="#collection">Shop Cabin 01</a><a class="button line-button" href="#arrival">Travel again</a></div>
+        <img class="poster" data-poster="packing" alt="The open suitcase, packed: sneakers, folded clothes, a washbag, a camera and sunglasses, with a map and a passport in the lid">
+        <h2 class="unseen" id="packing-title" tabindex="-1">The art of packing.</h2>
+        <ol class="list" data-list aria-label="Packing list"></ol>
+        <div class="hero end" data-range-finale="0.875,0.985">
+          <h2 id="departure-title" tabindex="-1"><span class="line"><span>Packed.</span></span><span class="line"><span>Now go.</span></span></h2>
+          <p class="lead">Everything has its place. <span data-final-finish></span></p>
+          <div class="actions"><button class="button solid" type="button" data-final-add>Add Cabin 01 to bag</button><a class="button line-button" href="#arrival">Travel again</a></div>
         </div>
       </div>
+      <span class="mark" id="departure" data-at="0.995"></span>
     </section>
   </main>
 
   <footer>
-    <span class="wordmark">UNPACK</span>
-    <p data-notice></p>
     <nav aria-label="Footer"><a href="#experience">Experience</a><a href="#destinations">Destinations</a><a href="#craft">Craft</a><a href="#collection">Collection</a></nav>
+    <p data-notice></p>
   </footer>
 
   <dialog class="bag" data-bag aria-labelledby="bag-title">

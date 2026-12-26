@@ -4,10 +4,11 @@ import { gsap } from 'gsap';
 import { createAtlas, type Atlas, type Cover } from './atlas.ts';
 import { loadCabin, type Cabin } from './cabin.ts';
 import { createDust, inside } from './inside.ts';
+import { buckled, createPack, pack, type Pack } from './pack.ts';
 import { bakeEnv, studioScene } from './light.ts';
 import { Mirror } from './mirror.ts';
 import { createPost } from './post.ts';
-import { config, craft, film, finale, MACROS, mix, PARTS, type Shot } from './shots.ts';
+import { config, craft, film, MACROS, mix, PARTS, type Shot } from './shots.ts';
 import { createStraps } from './straps.ts';
 import { createSlab } from './slab.ts';
 import { SUN } from './sky.ts';
@@ -23,7 +24,7 @@ export const FINISH: Record<string, { shell: THREE.Color; trim: THREE.Color }> =
 };
 const PM = new THREE.Vector3(), mark = (n: string) => performance.mark(`up:${n}`);
 
-export async function createEngine(canvas: HTMLCanvasElement, base: string, photos: string[], covers: Cover[], opt: { lite: boolean; still: boolean }) {
+export async function createEngine(canvas: HTMLCanvasElement, base: string, photos: string[], covers: Cover[], title: string, opt: { lite: boolean; still: boolean }) {
   mark('start'); const r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
   r.toneMapping = THREE.AgXToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.setClearColor(0x000000, 1); r.info.autoReset = false;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0.0030, 0.0033, 0.0036); scene.environment = bakeEnv(r, studioScene());
@@ -39,7 +40,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     fold: 0, spin: 0, tiltX: 0, tiltY: 0, develop: 1, dip: 1, dirty: true,
   };
   const finish = { shell: FINISH.graphite.shell.clone(), trim: FINISH.graphite.trim.clone() };
-  let world: World | null = null, atlas: Atlas | null = null, worldIn = 0, ready = false, warming = false, W = 1, H = 1, scale = 1, sig = '', last = '', time = 0, wake = 0;
+  let world: World | null = null, atlas: Atlas | null = null, things: Pack | null = null, worldIn = 0, ready = false, warming = false, W = 1, H = 1, scale = 1, sig = '', last = '', time = 0, wake = 0;
   const base_ = { w: 1, h: 1, dpr: 1 };
 
   function resize() {
@@ -65,17 +66,20 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     if (w.toCraft <= 0) {                                   // the lights come up on the open case while the map is still in the air
       s = inside(w.inside); s.at[0] += hand.tiltX * 0.16; s.at[1] -= hand.tiltY * 0.10; const k = smooth(0.22, 0.95, w.toInside), t = mech(0.0, 1, w.toInside); s.env *= k; s.sun *= k; s.eye = [lerp(0.30, s.eye[0], t), lerp(3.35, s.eye[1], t), lerp(5.6, s.eye[2], t)]; s.at = [lerp(0.30, s.at[0], t), lerp(3.1, s.at[1], t), s.at[2]]; s.fov = lerp(30, s.fov, t); s.wide = lerp(4, s.wide, t); s.exposure = lerp(1.12, s.exposure, k); s.blur *= smooth(0.6, 1, w.toInside); s.bloom = lerp(0.08, s.bloom, k); return s;
     }
-    if (w.toFinale > 0.5) { s = finale(w.finale); s.fade = smooth(0.5, 1, w.toFinale); return s; }
+    if (w.toFinale >= 1) return pack(w.finale);
     const c = craft(w.craft), near = smooth(0.30, 0.40, w.craft) * (1 - smooth(0.74, 0.82, w.craft)) * hand.part;
     if (near > 0.001) { const a = PARTS[hand.prevPart], b = PARTS[hand.partKey], t = hand.partMix, k = Math.sin(t * Math.PI) * 0.16 * (hand.prevPart === hand.partKey ? 0 : 1); const to = { ...c, eye: a.eye.map((v, i) => lerp(v, b.eye[i], t) + (c.eye[i] - v) * k) as Shot['eye'], at: a.at.map((v, i) => lerp(v, b.at[i], t)) as Shot['at'], fov: lerp(a.fov, b.fov, t) }; s = mix(c, to, near); s.veil = [0.93 * near, 0, 0]; } else s = c;
     if (w.toCloser > 0) { const a = MACROS[hand.macroPrev], b = MACROS[hand.macro], t = hand.macroMix, m = mix(a, b, t), away = Math.sin(t * Math.PI) * (hand.macro === hand.macroPrev ? 0 : 0.55); m.eye = m.eye.map((v, i) => v + (v - m.at[i]) * away) as Shot['eye']; m.focus *= 1 + away; m.x = -0.32; m.veil = [0, 0.93, 0]; m.turn += hand.lamp; s = mix(s, m, smooth(0.0, 1, w.toCloser)); s.pose.lie = mech(0.10, 0.85, w.toCloser); }
     if (w.toConfig > 0) { const g = config(hand.yaw, hand.open), t = smooth(0, 1, w.toConfig), l = s.pose.lie; g.veil = [0, 0.72, 0]; s = mix(s, g, t); s.pose.lie = l * (1 - mech(0.12, 0.88, w.toConfig)); s.pose.lid = Math.max(s.pose.lid * (1 - smooth(0, 0.2, w.toConfig)), g.pose.lid * smooth(0.9, 1, w.toConfig)); }
     const up = smooth(0.08, 0.92, w.toCraft); s.env *= up; s.sun *= up; s.eye[2] += (1 - out3(0, 1, w.toCraft)) * 3.2; s.turn -= (1 - up) * 0.9;          // out of the dark: the lid has just shut over us
-    s.fade = 1 - smooth(0.05, 0.5, w.toFinale); return s;
+    if (w.toFinale > 0) {                                   // the case tips over and opens; its things drift in around it
+      const t = w.toFinale, g = pack(0), l = s.pose, lie = mech(0.02, 0.44, t), open = mech(0.54, 0.96, t); s = mix(s, g, smooth(0, 0.86, t)); s.pose = { yaw: lerp(l.yaw, -90, smooth(0.02, 0.40, t)), lie, lid: Math.max(open, l.lid * (1 - smooth(0, 0.25, t))), latch: Math.max(mech(0.46, 0.55, t), l.latch * (1 - smooth(0, 0.25, t))), explode: 0, handle: 0 }; s.close = lie > 0.999;
+    }
+    return s;
   }
 
   const placeSun = (s: Shot) => {
-    const tight = s.grow.rock > 0.02, near = !!s.near, c = sun.shadow.camera, R = near ? 3.7 : tight ? 2.95 : 8.2, cx = tight || near ? 0 : -2.6, cy = near ? 1.7 : tight ? SEA : 2.5;
+    const tight = s.grow.rock > 0.02, near = !!s.near || !!s.close, c = sun.shadow.camera, R = near ? 3.9 : tight ? 2.95 : 8.2, cx = tight || near ? 0 : -2.6, cy = near ? 1.7 : tight ? SEA : 2.5;
     sun.target.position.set(cx, cy, 0); sun.position.copy(sun.target.position).addScaledVector(SUN, 14); sun.target.updateMatrixWorld();
     if (c.right !== R) { c.left = c.bottom = -R; c.right = c.top = R; c.near = 4; c.far = 26; c.updateProjectionMatrix(); sun.shadow.bias = near ? -0.0004 : tight ? -0.00025 : -0.0012; sun.shadow.normalBias = near ? 0.006 : tight ? 0.0022 : 0.034; }
     sun.intensity = s.sun;
@@ -85,13 +89,18 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     const inside = s.grow.inside > 0.5; cabin.stand.visible = slab.mesh.visible = !inside; scene.environmentIntensity = s.env * hand.light; scene.environmentRotation.y = s.turn - (1 - hand.light) * 1.5;
     cabin.pose(s.pose); cabin.ground(s.pose, s.lift); cabin.tilt.position.y += s.lift; cabin.shell.color.copy(finish.shell); cabin.trim.color.copy(finish.trim); placeSun(s); sun.intensity *= hand.light; lamp.intensity = s.lamp ?? 0; if (s.lampAt) lamp.position.fromArray(s.lampAt); dust.set(s.dust ?? 0, time, H * base_.dpr * scale);
     if (world) { const k = ready ? smooth(0, 1, worldIn) : warming ? 1 : 0; world.set({ rock: s.grow.rock * k, sea: s.grow.sea * k, town: s.grow.town * k, plants: s.grow.plants * k, inside: s.grow.inside }, time); }
-    aim(camera, s); scene.updateMatrixWorld(); placeMap();
+    aim(camera, s); scene.updateMatrixWorld(); placeMap(); placeThings(s);
     const g = s.grow, now = [...Object.values(s.pose), s.lift, g.rock * worldIn, g.town, g.plants, g.inside > 0.5].map((v) => (typeof v === 'number' ? v.toFixed(4) : v)).join(); if (now !== sig) { sig = now; r.shadowMap.needsUpdate = true; }
     if (!inside && !s.near && s.fade > 0.01) { const hide: THREE.Object3D[] = [slab.mesh]; if (world) hide.push(world.group, world.sea); r.setRenderTarget(null); if (r.shadowMap.needsUpdate) { r.setRenderTarget(target); r.clear(); r.render(scene, camera); } floor.render(r, scene, camera, 0, hide); slab.u.uGlow.value = 1; }
     if (world && world.sea.visible && s.fade > 0.01) world.reflect(scene, camera, inside ? world.small : [slab.mesh, ...world.small]);
     r.setRenderTarget(target); r.clear(); r.render(scene, camera);
   }
 
+  /* what goes into the case, and the straps that hold it */
+  function placeThings(s: Shot) {
+    const w = now_, f = w.finale, on = w.toFinale > 0, [a, b] = on ? buckled(f) : [1, 1], back = on ? 1 - smooth(0.80, 0.99, w.toFinale) : 1, full = on ? smooth(0.05, 0.10, f) : 0, rise = lerp(0.062, 0.1015, full);
+    if (straps.set(on ? [Math.max(a, back), Math.max(b, back)] : [1, 1], rise, 0.115 * full)) r.shadowMap.needsUpdate = true; if (!things) return; things.set(w.toFinale, f, camera, time, on ? s.pose.lid : 0); if (things.group.visible) r.shadowMap.needsUpdate = true;
+  }
   /* the folded map: from its wall, through the air, into the middle sleeve of the lid. After that it lives there */
   const SLOT = { x: 0.1948, y: -0.013 }, A4 = new THREE.Matrix4(), B4 = new THREE.Matrix4(), S4 = new THREE.Matrix4(), pa = new THREE.Vector3(), pb = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), sa = new THREE.Vector3(), sb = new THREE.Vector3(), X_ = new THREE.Vector3(0, 1, 0), Y_ = new THREE.Vector3(1, 0, 0), Z_ = new THREE.Vector3(0, 0, -1); let now_: Where = START;
   const slot = (o: THREE.Matrix4, up: number, off: number, thick: number) => o.makeBasis(X_, Y_, Z_).scale(sb.set(0.25, 0.25, 0.25 * thick)).setPosition(up, SLOT.y, off).premultiply(cabin.nodes.LID_LINING.matrixWorld);
@@ -122,10 +131,10 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   }
 
   /** On tall screens the words stand below the picture: the floor of the frame goes dark for them. */
-  const low = (w: Where) => 0.97 * smooth(0.35, 0.85, w.toCraft) * (1 - smooth(0.05, 0.4, w.toFinale));
+  const low = (w: Where) => 0.97 * smooth(0.35, 0.85, w.toCraft) * (1 - smooth(0.05, 0.4, w.toFinale)) + 0.97 * smooth(0.84, 0.94, w.finale);
   function frame(w: Where, dt: number, force = false) {
     if (world && ready && worldIn < 1) worldIn = Math.min(1, worldIn + dt / 1.1);
-    now_ = w; const inAtlas = w.toAtlas > 0 && w.toInside < 0.20 && !!atlas, moving = (w.film > 0.4 && w.toAtlas < 0.95) || (w.toFinale > 0.5 && w.finale < 0.45) || worldIn < 1 || (w.toInside > 0 && w.toCraft <= 0) || gsap.globalTimeline.getChildren(true, true, false).some((t) => t.isActive() && t.data === 'scene');
+    now_ = w; const inAtlas = w.toAtlas > 0 && w.toInside < 0.20 && !!atlas, moving = (w.film > 0.4 && w.toAtlas < 0.95) || (w.toFinale > 0 && w.finale < 0.72) || worldIn < 1 || (w.toInside > 0 && w.toCraft <= 0) || gsap.globalTimeline.getChildren(true, true, false).some((t) => t.isActive() && t.data === 'scene');
     const key = Object.values(w).map((v) => v.toFixed(5)).join(); if (key !== last || moving || hand.dirty || force) wake = 3; else wake--;
     if (wake < 0) return false; last = key; hand.dirty = false; time += Math.min(dt, 0.05); r.info.reset();
     if (atlas && w.toInside >= 0.20 && w.toInside < 1) drawAtlas(w, false); else if (atlas && w.toInside >= 1) atlas.set({ fold: 1, rest: 0, develop: 1, live: 0, paper: 1, relief: 0 });
@@ -139,16 +148,17 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     world = await loadWorld(base, opt.lite, r); mark('coast loaded'); scene.add(world.group, world.sea, world.sky.mesh); 
     // compile every shader while nobody is waiting for it, so the first scroll does not stutter
     world.set({ rock: 1, sea: 1, town: 1, plants: 1, inside: 0.6 }, 0); await r.compileAsync(scene, camera); mark('coast shaders'); progress();
-    atlas = await createAtlas(photos, covers, post.A.texture); mark('atlas'); scene.add(atlas.twin); atlas.mesh.updateMatrixWorld(); await r.compileAsync(atlas.scene, sheetCam);
+    atlas = await createAtlas(photos, covers, post.A.texture); mark('atlas'); scene.add(atlas.twin); things = await createPack(base, cabin, title); scene.add(things.group); mark('things to pack'); atlas.mesh.updateMatrixWorld(); await r.compileAsync(atlas.scene, sheetCam);
     // draw each piece once, a frame apart: the graphics driver does its slow first-time work in small bites instead of one long freeze
     const breathe = () => new Promise<void>((ok) => (opt.still ? ok() : setTimeout(ok, 24))), kids = [...world.group.children]; warming = true;
     for (const p of atlas.pictures) { r.initTexture(p.t); r.initTexture(p.h); r.initTexture(p.c); await breathe(); }
     for (const k of kids) { world.group.clear(); world.group.add(k); for (const at of [0.95, 0.6]) { warming = true; draw3d(film(at), post.A); warming = false; hand.dirty = true; await breathe(); } }
-    world.group.clear(); world.group.add(...kids); ready = true; worldIn = opt.still ? 1 : 0; hand.dirty = true; sig = ''; mark('warm frames'); progress();
+    world.group.clear(); world.group.add(...kids);
+    for (const f of [0, 0.62]) { now_ = { ...START, film: 1, toAtlas: 1, atlas: 1, toInside: 1, inside: 1, toCraft: 1, craft: 1, toCloser: 1, closer: 1, toConfig: 1, config: 1, toFinale: 1, finale: f }; draw3d(pack(f), post.A); await breathe(); } now_ = START; ready = true; worldIn = opt.still ? 1 : 0; hand.dirty = true; sig = ''; mark('warm frames'); progress();
   }
   resize(); await r.compileAsync(scene, camera); mark('first shaders');
   return {
-    r, hand, finish, frame, resize, loadRest, scene, camera, cabin, get world() { return world; }, get atlas() { return atlas; }, shotAt,
+    r, hand, finish, frame, resize, loadRest, scene, camera, cabin, get world() { return world; }, get atlas() { return atlas; }, get things() { return things; }, shotAt,
     get scale() { return scale; }, setScale(v: number) { scale = clamp(v, opt.lite ? 0.5 : 0.62, 1); apply(); },
     /** Where a named joint is on screen, in CSS pixels. */
     project(n: keyof Cabin['nodes'], o: [number, number, number] = [0, 0, 0]) { cabin.nodes[n].localToWorld(PM.fromArray(o)); PM.project(camera); return { x: (PM.x * 0.5 + 0.5) * W, y: (-PM.y * 0.5 + 0.5) * H }; },
