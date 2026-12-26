@@ -30,20 +30,20 @@ export type SheetState = { fold: number; rest: number; develop: number; live: nu
 export async function createAtlas(urls: string[], covers: Cover[], live: THREE.Texture) {
   await Promise.all(['600 38px "Manrope Variable"', '500 84px "Manrope Variable"', '400 27px "Inter Variable"'].map((f) => document.fonts.load(f))).catch(() => {});
   const pics = await Promise.all(urls.map(async (url, i) => { const im = new Image(); im.src = url; await im.decode(); const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return { t, h: await relief(im), c: cover(covers[i]) }; }));
-  const paper = createPaper(ASPECT), U = { tPic: { value: pics[0].t }, tH: { value: pics[0].h }, tCover: { value: pics[0].c as THREE.Texture }, tLive: { value: live }, tShape: { value: paper.tex }, uMid: { value: paper.centre }, uFold: { value: 0 }, uDev: { value: 1 }, uLive: { value: 1 }, uPaper: { value: 0 }, uRel: { value: 0 }, uAsp: { value: ASPECT }, uScreen: { value: ASPECT }, uTime: { value: 0 }, uGain: { value: 1 } };
+  const paper = createPaper(ASPECT), U = { tPic: { value: pics[0].t }, tH: { value: pics[0].h }, tCover: { value: pics[0].c as THREE.Texture }, tLive: { value: live }, tShape: { value: paper.tex }, uMid: { value: paper.centre }, uFold: { value: 0 }, uDev: { value: 1 }, uLive: { value: 1 }, uPaper: { value: 0 }, uRel: { value: 0 }, uAsp: { value: ASPECT }, uScreen: { value: ASPECT }, uTime: { value: 0 }, uGain: { value: 1 }, uTo: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3(0, 0, 0.5 / Math.tan(Math.PI / 12)) } };
   const mat = new THREE.ShaderMaterial({
     side: THREE.DoubleSide, uniforms: U,
-    vertexShader: `uniform float uRel;uniform sampler2D tH;uniform highp sampler2D tShape;uniform vec4 uMid;varying vec2 vUv,vDark;varying vec3 vP,vN,vTu,vTv;varying float vRow;
+    vertexShader: `uniform float uRel;uniform sampler2D tH;uniform highp sampler2D tShape;uniform vec4 uMid;uniform mat4 uTo;varying vec2 vUv,vDark;varying vec3 vP,vN,vTu,vTv;varying float vRow;
       void main(){vUv=uv;ivec2 k=ivec2(position.xy);vec4 c=texelFetch(tShape,ivec2(k.x,0),0),r=texelFetch(tShape,ivec2(k.y,1),0);
         float h=texture2D(tH,uv).r*uRel,z=c.y-uMid.y;                         // across first, then carried round the half fold
         vec3 n=vec3(c.z,c.w*r.z,c.w*r.w),p=vec3(c.x-uMid.x,r.x-uMid.z+z*r.z,r.y-uMid.w+z*r.w)+n*h;
         vDark=vec2(texelFetch(tShape,ivec2(k.x,2),0).r,texelFetch(tShape,ivec2(k.x,2),0).g);vRow=texelFetch(tShape,ivec2(k.y,3),0).r;
-        vN=normalize(mat3(modelMatrix)*n);vTu=normalize(mat3(modelMatrix)*vec3(c.w,-c.z*r.z,-c.z*r.w));vTv=normalize(mat3(modelMatrix)*vec3(0.,r.w,-r.z));
-        vec4 w=modelMatrix*vec4(p,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: `uniform sampler2D tPic,tH,tLive,tCover;uniform float uDev,uLive,uPaper,uFold,uRel,uAsp,uScreen,uTime,uGain;varying vec2 vUv,vDark;varying vec3 vP,vN,vTu,vTv;varying float vRow;${NOISE}
+        mat3 R=mat3(uTo*modelMatrix);vN=normalize(R*n);vTu=normalize(R*vec3(c.w,-c.z*r.z,-c.z*r.w));vTv=normalize(R*vec3(0.,r.w,-r.z));
+        vec4 w=modelMatrix*vec4(p,1.);vP=(uTo*w).xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader: `uniform sampler2D tPic,tH,tLive,tCover;uniform float uDev,uLive,uPaper,uFold,uRel,uAsp,uScreen,uTime,uGain;uniform vec3 uEye;varying vec2 vUv,vDark;varying vec3 vP,vN,vTu,vTv;varying float vRow;${NOISE}
       float line(float v,float w){float f=fract(v),d=fwidth(v);return 1.-smoothstep(w*d,(w+1.)*d,min(f,1.-f));}
       void main(){
-        vec3 N=normalize(vN),V=normalize(cameraPosition-vP);bool front=dot(N,V)>0.;
+        vec3 N=normalize(vN),V=normalize(uEye-vP);bool front=dot(N,V)>0.;
         float fib=fbm2(vUv*vec2(uAsp,1.)*190.)*.6+fbm2(vUv*vec2(uAsp*30.,520.))*.4,h=texture2D(tH,vUv).r;vec3 c;
         if(front){
           // the map: ivory lines on graphite stock, every fifth one in brass
@@ -74,6 +74,8 @@ export async function createAtlas(urls: string[], covers: Cover[], live: THREE.T
         gl_FragColor=vec4(mix(c,q,uPaper)*uGain,1.);}`,
   });
   const mesh = new THREE.Mesh(paper.geo, mat); mesh.frustumCulled = false; paper.set(0, 0);
+  const twin = new THREE.Mesh(paper.geo, mat); twin.frustumCulled = false; twin.matrixAutoUpdate = false; twin.visible = false;          // the same sheet, for the suitcase's scene
+  const none = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); none.needsUpdate = true;
   // a dark wall a hand's width behind the sheet, so the paper throws a shadow and is not lost in nothing
   const W = { uOn: { value: 0 }, uAt: { value: new THREE.Vector4() }, uTilt: { value: 0 } }, wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 5), new THREE.ShaderMaterial({ uniforms: W, depthWrite: false, vertexShader: 'varying vec3 p;void main(){vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader: `uniform float uOn;uniform vec4 uAt;varying vec3 p;${NOISE}
@@ -82,8 +84,10 @@ export async function createAtlas(urls: string[], covers: Cover[], live: THREE.T
         float s=box(q-vec2(.055,-.075),uAt.zw*.5,.10);c*=1.-.86*s;gl_FragColor=vec4(mix(vec3(.0030,.0033,.0036),c,uOn),1.);}` })); wall.position.z = -0.34; wall.renderOrder = -1;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0.0030, 0.0033, 0.0036); scene.add(wall, mesh);
   return {
-    scene, mesh, aspect: ASPECT, U, pictures: pics,
+    scene, mesh, twin, aspect: ASPECT, U, pictures: pics,
     show(i: number) { U.tPic.value = pics[i].t; U.tH.value = pics[i].h; U.tCover.value = pics[i].c; },
+    /** A picture cannot be drawn onto itself: let go of the live view while the sheet is in it. */
+    detach(on: boolean) { U.tLive.value = on ? none : live; },
     /** Put the pool of light and the shadow behind the sheet. */
     light(x: number, y: number, k: number, on: number) { W.uAt.value.set(x, y, paper.size.x * k, paper.size.y * k); W.uOn.value = on; },
     set(s: SheetState) { paper.set(s.fold, s.rest); U.uFold.value = s.fold; U.uDev.value = s.develop; U.uLive.value = s.live; U.uPaper.value = s.paper; U.uRel.value = s.relief; },

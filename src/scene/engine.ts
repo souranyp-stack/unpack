@@ -3,17 +3,19 @@ import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { createAtlas, type Atlas, type Cover } from './atlas.ts';
 import { loadCabin, type Cabin } from './cabin.ts';
+import { createDust, inside } from './inside.ts';
 import { bakeEnv, studioScene } from './light.ts';
 import { Mirror } from './mirror.ts';
 import { createPost } from './post.ts';
 import { config, craft, film, finale, MACROS, mix, PARTS, type Shot } from './shots.ts';
+import { createStraps } from './straps.ts';
 import { createSlab } from './slab.ts';
 import { SUN } from './sky.ts';
-import { clamp, lerp, mech, smooth } from './tracks.ts';
+import { clamp, lerp, mech, out3, smooth } from './tracks.ts';
 import { loadWorld, SEA, type World } from './world.ts';
 
-export type Where = { film: number; toAtlas: number; atlas: number; toCraft: number; craft: number; toCloser: number; closer: number; toConfig: number; config: number; toFinale: number; finale: number };
-export const START: Where = { film: 0, toAtlas: 0, atlas: 0, toCraft: 0, craft: 0, toCloser: 0, closer: 0, toConfig: 0, config: 0, toFinale: 0, finale: 0 };
+export type Where = { film: number; toAtlas: number; atlas: number; toInside: number; inside: number; toCraft: number; craft: number; toCloser: number; closer: number; toConfig: number; config: number; toFinale: number; finale: number };
+export const START: Where = { film: 0, toAtlas: 0, atlas: 0, toInside: 0, inside: 0, toCraft: 0, craft: 0, toCloser: 0, closer: 0, toConfig: 0, config: 0, toFinale: 0, finale: 0 };
 export const FINISH: Record<string, { shell: THREE.Color; trim: THREE.Color }> = {
   graphite: { shell: new THREE.Color(0.112, 0.116, 0.122), trim: new THREE.Color(0.50, 0.49, 0.47) },
   titanium: { shell: new THREE.Color(0.66, 0.655, 0.64), trim: new THREE.Color(0.60, 0.595, 0.58) },
@@ -29,6 +31,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   const sun = new THREE.DirectionalLight(new THREE.Color(1.0, 0.80, 0.56), 0.5); sun.castShadow = true; sun.shadow.mapSize.setScalar(opt.lite ? 2048 : 4096); sun.shadow.radius = 2.2; scene.add(sun, sun.target);
   const floor = new Mirror(opt.lite ? 256 : 768), cabin = await loadCabin(`${base}models/cabin.glb`, base), _a = mark('suitcase'), slab = await createSlab(base, { tex: floor.target.texture, matrix: floor.matrix }, cabin.foot);
   void _a; mark('stone'); scene.add(cabin.stand, slab.mesh);
+  const straps = createStraps(cabin.mats['Cognac leather'], cabin.mats['Brushed brass'], (() => { const m = cabin.mats['Linen thread'].clone(); m.vertexColors = false; return m; })()), dust = createDust(opt.lite ? 140 : 320), lamp = new THREE.PointLight('#ffc48a', 0, 6, 1.6); cabin.nodes.BASE_LINING.add(straps.group); straps.set([1, 1], 0.062); scene.add(dust.mesh, lamp);
 
   /* what visitors change by hand. Tweens move these; the frame reads them */
   const hand = {
@@ -50,74 +53,93 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     const a = W / H, tall = portrait(); c.aspect = a;
     c.fov = Math.max(tall ? s.fov * (1 + 0.95 * Math.abs(s.x)) : s.fov, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(s.wide) / 2) / a)));
     c.position.fromArray(s.eye); c.up.set(0, 1, 0); c.lookAt(s.at[0], s.at[1], s.at[2]);
-    const near = lerp(0.3, 0.012, clamp(s.grow.inside + smooth(6, 3, s.eye[2]) * (s.grow.rock > 0.9 ? 1 : 0))); c.near = near; c.far = 170; c.updateProjectionMatrix();
+    const near = s.near ?? lerp(0.3, 0.012, clamp(s.grow.inside + smooth(6, 3, s.eye[2]) * (s.grow.rock > 0.9 ? 1 : 0))); c.near = near; c.far = 170; c.updateProjectionMatrix();
     // slide the whole picture so the subject sits beside the words, without turning the camera
     const x = tall ? s.x * 0.0 : s.x, y = tall ? s.y + Math.abs(s.x) * 0.62 : s.y; c.projectionMatrix.elements[8] -= x; c.projectionMatrix.elements[9] -= y; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.updateMatrixWorld();
   }
 
   /* the whole page, as one list of shots */
   function shotAt(w: Where): Shot {
-    if (w.toCraft <= 0.5) return film(w.film);
+    if (w.toInside <= 0) return film(w.film);
     let s: Shot;
+    if (w.toCraft <= 0) {                                   // the lights come up on the open case while the map is still in the air
+      s = inside(w.inside); s.at[0] += hand.tiltX * 0.16; s.at[1] -= hand.tiltY * 0.10; const k = smooth(0.22, 0.95, w.toInside), t = mech(0.0, 1, w.toInside); s.env *= k; s.sun *= k; s.eye = [lerp(0.30, s.eye[0], t), lerp(3.35, s.eye[1], t), lerp(5.6, s.eye[2], t)]; s.at = [lerp(0.30, s.at[0], t), lerp(3.1, s.at[1], t), s.at[2]]; s.fov = lerp(30, s.fov, t); s.wide = lerp(4, s.wide, t); s.exposure = lerp(1.12, s.exposure, k); s.blur *= smooth(0.6, 1, w.toInside); s.bloom = lerp(0.08, s.bloom, k); return s;
+    }
     if (w.toFinale > 0.5) { s = finale(w.finale); s.fade = smooth(0.5, 1, w.toFinale); return s; }
     const c = craft(w.craft), near = smooth(0.30, 0.40, w.craft) * (1 - smooth(0.74, 0.82, w.craft)) * hand.part;
     if (near > 0.001) { const a = PARTS[hand.prevPart], b = PARTS[hand.partKey], t = hand.partMix, k = Math.sin(t * Math.PI) * 0.16 * (hand.prevPart === hand.partKey ? 0 : 1); const to = { ...c, eye: a.eye.map((v, i) => lerp(v, b.eye[i], t) + (c.eye[i] - v) * k) as Shot['eye'], at: a.at.map((v, i) => lerp(v, b.at[i], t)) as Shot['at'], fov: lerp(a.fov, b.fov, t) }; s = mix(c, to, near); s.veil = [0.93 * near, 0, 0]; } else s = c;
     if (w.toCloser > 0) { const a = MACROS[hand.macroPrev], b = MACROS[hand.macro], t = hand.macroMix, m = mix(a, b, t), away = Math.sin(t * Math.PI) * (hand.macro === hand.macroPrev ? 0 : 0.55); m.eye = m.eye.map((v, i) => v + (v - m.at[i]) * away) as Shot['eye']; m.focus *= 1 + away; m.x = -0.32; m.veil = [0, 0.93, 0]; m.turn += hand.lamp; s = mix(s, m, smooth(0.0, 1, w.toCloser)); s.pose.lie = mech(0.10, 0.85, w.toCloser); }
     if (w.toConfig > 0) { const g = config(hand.yaw, hand.open), t = smooth(0, 1, w.toConfig), l = s.pose.lie; g.veil = [0, 0.72, 0]; s = mix(s, g, t); s.pose.lie = l * (1 - mech(0.12, 0.88, w.toConfig)); s.pose.lid = Math.max(s.pose.lid * (1 - smooth(0, 0.2, w.toConfig)), g.pose.lid * smooth(0.9, 1, w.toConfig)); }
-    s.fade = smooth(0.5, 0.95, w.toCraft) * (1 - smooth(0.05, 0.5, w.toFinale)); return s;
+    const up = smooth(0.08, 0.92, w.toCraft); s.env *= up; s.sun *= up; s.eye[2] += (1 - out3(0, 1, w.toCraft)) * 3.2; s.turn -= (1 - up) * 0.9;          // out of the dark: the lid has just shut over us
+    s.fade = 1 - smooth(0.05, 0.5, w.toFinale); return s;
   }
 
   const placeSun = (s: Shot) => {
-    const tight = s.grow.rock > 0.02, c = sun.shadow.camera, R = tight ? 2.95 : 8.2, cx = tight ? 0 : -2.6, cy = tight ? SEA : 2.5;
+    const tight = s.grow.rock > 0.02, near = !!s.near, c = sun.shadow.camera, R = near ? 3.7 : tight ? 2.95 : 8.2, cx = tight || near ? 0 : -2.6, cy = near ? 1.7 : tight ? SEA : 2.5;
     sun.target.position.set(cx, cy, 0); sun.position.copy(sun.target.position).addScaledVector(SUN, 14); sun.target.updateMatrixWorld();
-    if (c.right !== R) { c.left = c.bottom = -R; c.right = c.top = R; c.near = 4; c.far = 26; c.updateProjectionMatrix(); sun.shadow.bias = tight ? -0.00025 : -0.0012; sun.shadow.normalBias = tight ? 0.0022 : 0.034; }
+    if (c.right !== R) { c.left = c.bottom = -R; c.right = c.top = R; c.near = 4; c.far = 26; c.updateProjectionMatrix(); sun.shadow.bias = near ? -0.0004 : tight ? -0.00025 : -0.0012; sun.shadow.normalBias = near ? 0.006 : tight ? 0.0022 : 0.034; }
     sun.intensity = s.sun;
   };
 
   function draw3d(s: Shot, target: THREE.WebGLRenderTarget) {
     const inside = s.grow.inside > 0.5; cabin.stand.visible = slab.mesh.visible = !inside; scene.environmentIntensity = s.env * hand.light; scene.environmentRotation.y = s.turn - (1 - hand.light) * 1.5;
-    cabin.pose(s.pose); cabin.ground(s.pose, s.lift); cabin.tilt.position.y += s.lift; cabin.shell.color.copy(finish.shell); cabin.trim.color.copy(finish.trim); placeSun(s); sun.intensity *= hand.light;
+    cabin.pose(s.pose); cabin.ground(s.pose, s.lift); cabin.tilt.position.y += s.lift; cabin.shell.color.copy(finish.shell); cabin.trim.color.copy(finish.trim); placeSun(s); sun.intensity *= hand.light; lamp.intensity = s.lamp ?? 0; if (s.lampAt) lamp.position.fromArray(s.lampAt); dust.set(s.dust ?? 0, time, H * base_.dpr * scale);
     if (world) { const k = ready ? smooth(0, 1, worldIn) : warming ? 1 : 0; world.set({ rock: s.grow.rock * k, sea: s.grow.sea * k, town: s.grow.town * k, plants: s.grow.plants * k, inside: s.grow.inside }, time); }
-    aim(camera, s); scene.updateMatrixWorld();
+    aim(camera, s); scene.updateMatrixWorld(); placeMap();
     const g = s.grow, now = [...Object.values(s.pose), s.lift, g.rock * worldIn, g.town, g.plants, g.inside > 0.5].map((v) => (typeof v === 'number' ? v.toFixed(4) : v)).join(); if (now !== sig) { sig = now; r.shadowMap.needsUpdate = true; }
-    if (!inside && s.fade > 0.01) { const hide: THREE.Object3D[] = [slab.mesh]; if (world) hide.push(world.group, world.sea); r.setRenderTarget(null); if (r.shadowMap.needsUpdate) { r.setRenderTarget(target); r.clear(); r.render(scene, camera); } floor.render(r, scene, camera, 0, hide); slab.u.uGlow.value = 1; }
+    if (!inside && !s.near && s.fade > 0.01) { const hide: THREE.Object3D[] = [slab.mesh]; if (world) hide.push(world.group, world.sea); r.setRenderTarget(null); if (r.shadowMap.needsUpdate) { r.setRenderTarget(target); r.clear(); r.render(scene, camera); } floor.render(r, scene, camera, 0, hide); slab.u.uGlow.value = 1; }
     if (world && world.sea.visible && s.fade > 0.01) world.reflect(scene, camera, inside ? world.small : [slab.mesh, ...world.small]);
     r.setRenderTarget(target); r.clear(); r.render(scene, camera);
   }
 
-  function drawAtlas(w: Where): boolean {
-    if (!atlas) return false; const a = W / H, tall = portrait(), t = mech(0.06, 1, w.toAtlas), leave = smooth(0, 0.55, w.toCraft), S = atlas.aspect;
+  /* the folded map: from its wall, through the air, into the middle sleeve of the lid. After that it lives there */
+  const SLOT = { x: 0.1948, y: -0.013 }, A4 = new THREE.Matrix4(), B4 = new THREE.Matrix4(), S4 = new THREE.Matrix4(), pa = new THREE.Vector3(), pb = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), sa = new THREE.Vector3(), sb = new THREE.Vector3(), X_ = new THREE.Vector3(0, 1, 0), Y_ = new THREE.Vector3(1, 0, 0), Z_ = new THREE.Vector3(0, 0, -1); let now_: Where = START;
+  const slot = (o: THREE.Matrix4, up: number, off: number, thick: number) => o.makeBasis(X_, Y_, Z_).scale(sb.set(0.25, 0.25, 0.25 * thick)).setPosition(up, SLOT.y, off).premultiply(cabin.nodes.LID_LINING.matrixWorld);
+  function placeMap() {
+    if (!atlas) return; const w = now_, m = atlas.twin; m.visible = w.toInside > 0 && w.finale < 2; if (!m.visible) return;
+    const drop = mech(0.02, 0.115, w.inside), tuck = smooth(0.02, 0.055, w.inside), fly = mech(0.30, 1, w.toInside);
+    slot(B4, lerp(0.262, 0.139, drop), lerp(0.018, 0.0520, tuck), lerp(1, 0.20, smooth(0.6, 1, w.toInside))); m.matrix.copy(B4);
+    if (fly < 1) {                                          // held in front of the lens exactly where it was on its wall, then let go
+      S4.makeScale(1.55, 1.55, 1.55); atlas.mesh.updateMatrix(); A4.copy(camera.matrixWorld).multiply(S4).multiply(sheetCam.matrixWorldInverse); atlas.U.uTo.value.copy(A4).invert(); A4.multiply(atlas.mesh.matrix);
+      A4.decompose(pa, qa, sa); B4.decompose(pb, qb, sb); pa.lerp(pb, fly); pa.y += Math.sin(fly * Math.PI) * 0.35; m.matrix.compose(pa, qa.slerp(qb, smooth(0.1, 0.9, fly)), sa.lerp(sb, fly));
+    } else { S4.makeScale(1.55, 1.55, 1.55); atlas.U.uTo.value.copy(camera.matrixWorld).multiply(S4).multiply(sheetCam.matrixWorldInverse).invert(); }
+    m.matrixWorld.copy(m.matrix); atlas.U.uGain.value = lerp(1, clamp((scene.environmentIntensity * 0.5 + sun.intensity * 0.10)), smooth(0.5, 1, w.toInside));
+  }
+  function drawAtlas(w: Where, show = true): boolean {
+    if (!atlas) return false; const a = W / H, tall = portrait(), t = mech(0.06, 1, w.toAtlas), leave = smooth(0, 0.55, w.toInside), S = atlas.aspect;
     sheetCam.aspect = a; sheetCam.fov = 30; sheetCam.updateProjectionMatrix(); const d = 0.5 / Math.tan(THREE.MathUtils.degToRad(15)); sheetCam.position.set(0, 0, d); sheetCam.updateMatrixWorld();
     const cover = a > S ? a / S : 1, m = atlas.mesh, size = tall ? (a * 0.94) / S : Math.min(0.80, (a * (H <= 480 ? 0.44 : 0.565)) / S), ex = tall ? 0 : a * 0.5 - (S * size) / 2 - a * 0.045, ey = tall ? 0.135 : 0.005;
     const k = lerp(cover, size, t); m.scale.setScalar(k); const lean = Math.sin(t * Math.PI) * 0.10;
-    m.position.set(lerp(0, -ex, t), lerp(0, ey, t) - leave * 0.10, leave * -0.5); m.rotation.set(lerp(0, tall ? -0.16 : -0.20, t) - lean + leave * 0.3, lerp(0, tall ? 0 : 0.17, t), lerp(0, tall ? 0 : -0.012, t));
-    atlas.U.uScreen.value = a; const live = 1 - smooth(tall ? 0.02 : 0.22, tall ? 0.30 : 0.92, w.toAtlas), fold = Math.max(hand.fold, mech(0, 0.62, w.toCraft)), p = smooth(0.35, 1, fold);
+    m.position.set(lerp(0, -ex, t), lerp(0, ey, t), 0); m.rotation.set(lerp(0, tall ? -0.16 : -0.20, t) - lean, lerp(0, tall ? 0 : 0.17, t), lerp(0, tall ? 0 : -0.012, t));
+    atlas.U.uScreen.value = a; const live = 1 - smooth(tall ? 0.02 : 0.22, tall ? 0.30 : 0.92, w.toAtlas), fold = Math.max(hand.fold, clamp(w.toInside / 0.50)), p = smooth(0.35, 1, fold);
     // a map that has been opened never lies flat again; it also swells once as it lifts off the lens
     const rest = 0.085 * smooth(0.02, 0.35, w.toAtlas) + 0.16 * Math.sin(smooth(0, 1, w.toAtlas) * Math.PI);
-    m.rotation.y += hand.spin * Math.PI * 2 + hand.tiltX * 0.10 * t * (1 - p * 0.4); m.rotation.x += hand.tiltY * 0.07 * t; m.position.z += Math.sin(hand.spin * Math.PI * 2) * 0.02 + Math.sin(p * Math.PI) * 0.05;
+    m.position.x *= 1 - leave * 0.55; m.rotation.y += hand.spin * Math.PI * 2 + hand.tiltX * 0.10 * t * (1 - p * 0.4); m.rotation.x += hand.tiltY * 0.07 * t; m.position.z += Math.sin(hand.spin * Math.PI * 2) * 0.02 + Math.sin(p * Math.PI) * 0.05;
     m.scale.multiplyScalar(1 + 0.62 * p * t);          // come closer as it gets smaller
-    atlas.set({ fold, rest, develop: hand.develop, live, paper: smooth(0.0, 0.40, w.toAtlas), relief: 0.060 * (1 - hand.develop) * (1 - smooth(0, 0.3, hand.fold)) + 0.010 * t * (1 - fold) }); atlas.light(m.position.x, m.position.y, m.scale.x, smooth(0.35, 0.95, w.toAtlas));
+    atlas.set({ fold, rest, develop: hand.develop, live, paper: smooth(0.0, 0.40, w.toAtlas), relief: 0.060 * (1 - hand.develop) * (1 - smooth(0, 0.3, hand.fold)) + 0.010 * t * (1 - fold) }); atlas.light(m.position.x, m.position.y, m.scale.x, smooth(0.35, 0.95, w.toAtlas) * (1 - smooth(0, 0.20, w.toInside))); atlas.U.uTo.value.identity(); atlas.U.uGain.value = 1; m.updateMatrix(); if (!show) return true;
     r.setRenderTarget(post.B); r.clear(); r.render(atlas.scene, sheetCam);
-    post.finish(post.B, sheetCam, { focus: 1, blur: 0, fade: hand.dip * (1 - smooth(0.22, 0.5, w.toCraft)), bloom: 0.08, exposure: lerp(1.02, 1.12, t), vignette: 0.3 * (1 - t), time, shade: lerp(0.42, 0, smooth(0, 0.3, w.toAtlas)) }); return true;
+    post.finish(post.B, sheetCam, { focus: 1, blur: 0, fade: hand.dip, bloom: 0.08, exposure: lerp(1.02, 1.12, t), vignette: 0.3 * (1 - t), time, shade: lerp(0.42, 0, smooth(0, 0.3, w.toAtlas)) }); return true;
   }
 
   /** On tall screens the words stand below the picture: the floor of the frame goes dark for them. */
   const low = (w: Where) => 0.97 * smooth(0.35, 0.85, w.toCraft) * (1 - smooth(0.05, 0.4, w.toFinale));
   function frame(w: Where, dt: number, force = false) {
     if (world && ready && worldIn < 1) worldIn = Math.min(1, worldIn + dt / 1.1);
-    const inAtlas = w.toAtlas > 0 && w.toCraft < 0.5 && !!atlas, moving = (w.film > 0.4 && w.toAtlas < 0.95) || (w.toFinale > 0.5 && w.finale < 0.45) || worldIn < 1 || gsap.globalTimeline.getChildren(true, true, false).some((t) => t.isActive() && t.data === 'scene');
+    now_ = w; const inAtlas = w.toAtlas > 0 && w.toInside < 0.20 && !!atlas, moving = (w.film > 0.4 && w.toAtlas < 0.95) || (w.toFinale > 0.5 && w.finale < 0.45) || worldIn < 1 || (w.toInside > 0 && w.toCraft <= 0) || gsap.globalTimeline.getChildren(true, true, false).some((t) => t.isActive() && t.data === 'scene');
     const key = Object.values(w).map((v) => v.toFixed(5)).join(); if (key !== last || moving || hand.dirty || force) wake = 3; else wake--;
     if (wake < 0) return false; last = key; hand.dirty = false; time += Math.min(dt, 0.05); r.info.reset();
+    if (atlas && w.toInside >= 0.20 && w.toInside < 1) drawAtlas(w, false); else if (atlas && w.toInside >= 1) atlas.set({ fold: 1, rest: 0, develop: 1, live: 0, paper: 1, relief: 0 });
+    atlas?.detach(w.toInside > 0);
     if (inAtlas) { const live = w.toAtlas < 0.95; if (live) draw3d(film(1), post.A); drawAtlas(w); return true; }
     const s = shotAt(w); draw3d(s, post.A);
-    const d = s.blur > 0 ? s.focus : 10; post.finish(post.A, camera, { focus: d, blur: s.blur * (portrait() ? 0.4 : 1), fade: s.fade * hand.dip, bloom: s.bloom, exposure: s.exposure, vignette: 0.34, time, shade: portrait() ? s.shade * 0.5 : s.shade, veil: portrait() ? [0, 0, low(w)] : s.veil }); return true;
+    const d = s.blur > 0 ? s.focus : 10; post.finish(post.A, camera, { focus: d, blur: s.blur * (portrait() ? 0.4 : 1), fade: s.fade * hand.dip, bloom: s.bloom, exposure: s.exposure, vignette: 0.34 * (w.toInside > 0 ? smooth(0.2, 1, w.toInside) : 1), time, shade: portrait() ? s.shade * 0.5 : s.shade, veil: portrait() ? [0, 0, low(w)] : s.veil }); return true;
   }
 
   async function loadRest(progress: () => void) {
     world = await loadWorld(base, opt.lite, r); mark('coast loaded'); scene.add(world.group, world.sea, world.sky.mesh); 
     // compile every shader while nobody is waiting for it, so the first scroll does not stutter
     world.set({ rock: 1, sea: 1, town: 1, plants: 1, inside: 0.6 }, 0); await r.compileAsync(scene, camera); mark('coast shaders'); progress();
-    atlas = await createAtlas(photos, covers, post.A.texture); mark('atlas'); atlas.mesh.updateMatrixWorld(); await r.compileAsync(atlas.scene, sheetCam);
+    atlas = await createAtlas(photos, covers, post.A.texture); mark('atlas'); scene.add(atlas.twin); atlas.mesh.updateMatrixWorld(); await r.compileAsync(atlas.scene, sheetCam);
     // draw each piece once, a frame apart: the graphics driver does its slow first-time work in small bites instead of one long freeze
     const breathe = () => new Promise<void>((ok) => (opt.still ? ok() : setTimeout(ok, 24))), kids = [...world.group.children]; warming = true;
     for (const p of atlas.pictures) { r.initTexture(p.t); r.initTexture(p.h); r.initTexture(p.c); await breathe(); }

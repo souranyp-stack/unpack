@@ -39,8 +39,8 @@ function choosePlace(i: number, focus = false) {
     .to(h, { spin: 0.5, duration: 0.40 * (1 - Math.max(0, h.spin) * 2), ease: 'power2.in' }, '-=0.10').add(() => { at.show(i); shown = i; }).to(h, { spin: 1, duration: 0.58, ease: 'power3.out' })
     .add('open', '-=0.16').to(h, { fold: 0, duration: 1.55, ease: 'sine.inOut' }, 'open').to(h, { develop: 1, duration: 1.2, ease: 'power1.inOut' }, 'open+=1.0').add(() => { h.spin = 0; });
 }
-/** The sheet leans a little toward the pointer, as if held. */
-if (!coarse && !still) addEventListener('pointermove', (e) => { if (!engine) return; const w = where(scroll.y); if (w.toAtlas < 0.6 || w.toCraft > 0.6) return; gsap.to(engine.hand, { tiltX: (e.clientX / innerWidth - 0.5) * 2, tiltY: (e.clientY / innerHeight - 0.5) * 2, duration: 1.1, ease: 'power3.out', data: 'scene', overwrite: 'auto' }); }, { passive: true });
+/** The sheet leans a little toward the pointer, as if held; within the case it turns your head. */
+if (!coarse && !still) addEventListener('pointermove', (e) => { if (!engine) return; const w = where(scroll.y); if (w.toAtlas < 0.6 || w.toCraft > 0) return; gsap.to(engine.hand, { tiltX: (e.clientX / innerWidth - 0.5) * 2, tiltY: (e.clientY / innerHeight - 0.5) * 2, duration: 1.1, ease: 'power3.out', data: 'scene', overwrite: 'auto' }); }, { passive: true });
 tabs.forEach((t, i) => t.addEventListener('click', () => choosePlace(i))); $('[data-place-prev]').addEventListener('click', () => choosePlace(state.place - 1)); $('[data-place-next]').addEventListener('click', () => choosePlace(state.place + 1));
 const arrows = (e: KeyboardEvent) => ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 })[e.key];
 $('[data-places]').addEventListener('keydown', (e) => { const d = arrows(e); if (d) { e.preventDefault(); choosePlace(state.place + d, true); } });
@@ -95,15 +95,15 @@ choosePlace(0); chooseMaterial('shell', false, true); chooseFinish('graphite'); 
 const first = window as unknown as { early?: EventListener; held?: HTMLFormElement }; if (first.early) removeEventListener('submit', first.early); first.held?.requestSubmit();          // an order pressed while this script was still loading
 
 /* ---------- where we are on the page ---------- */
-const NAMES = ['film', 'atlas', 'craft', 'closer', 'config', 'finale'] as const, stages = NAMES.map((n) => $(`[data-stage=${n}]`)), scroll = { y: 0 }; let spots: { top: number; span: number }[] = [], vh = 1, scrub: gsap.core.Tween | null = null;
+const NAMES = ['film', 'atlas', 'inside', 'craft', 'closer', 'config', 'finale'] as const, stages = NAMES.map((n) => $(`[data-stage=${n}]`)), scroll = { y: 0 }; let spots: { top: number; span: number }[] = [], vh = 1, scrub: gsap.core.Tween | null = null;
 const measure = () => { vh = innerHeight; spots = stages.map((s) => ({ top: s.offsetTop, span: Math.max(1, s.offsetHeight - vh) })); $$('[data-at]').forEach((m) => { const s = m.closest('section')!; m.style.top = `${(s.offsetHeight - vh) * Number(m.dataset.at)}px`; }); };
-function where(y: number): Where { const h = spots.map((s) => clamp((y - s.top) / s.span)), g = spots.map((s) => clamp((y - s.top + vh) / vh)); return { film: h[0], toAtlas: g[1], atlas: h[1], toCraft: g[2], craft: h[2], toCloser: g[3], closer: h[3], toConfig: g[4], config: h[4], toFinale: g[5], finale: h[5] }; }
+function where(y: number): Where { const h = spots.map((s) => clamp((y - s.top) / s.span)), g = spots.map((s) => clamp((y - s.top + vh) / vh)); return { film: h[0], toAtlas: g[1], atlas: h[1], toInside: g[2], inside: h[2], toCraft: g[3], craft: h[3], toCloser: g[4], closer: h[4], toConfig: g[5], config: h[5], toFinale: g[6], finale: h[6] }; }
 const ease3 = (t: number) => 1 - (1 - t) ** 3;
-const ranges = $$('[data-range]').map((el) => ({ el, r: el.dataset.range!.split(',').map(Number), lines: $$('.line > span', el), rest: $$('.text-link', el) })), hero = $('[data-hero]'), end = $('[data-range-finale]'), endAt = end.dataset.rangeFinale!.split(',').map(Number), endLines = $$('.line > span', end), endRest = [...end.children].slice(1) as HTMLElement[], skip = $('[data-skip]'), foot = $('footer');
+const ranges = $$('[data-range]').map((el) => ({ el, of: (el.dataset.of ?? 'film') as 'film' | 'inside', r: el.dataset.range!.split(',').map(Number), lines: $$('.line > span', el), rest: $$('.text-link,.note > p:not(.big,.serif)', el) })), hero = $('[data-hero]'), end = $('[data-range-finale]'), endAt = end.dataset.rangeFinale!.split(',').map(Number), endLines = $$('.line > span', end), endRest = [...end.children].slice(1) as HTMLElement[], skip = $('[data-skip]'), foot = $('footer');
 function lines(ls: HTMLElement[], t: number, away: number) { ls.forEach((l, i) => { const k = ease3(clamp(t * 1.35 - i * 0.18)); l.style.transform = `translateY(${(1 - k) * 112 - away * 112}%)`; }); }
 function words(w: Where) {
   const gone = clamp((w.film - 0.018) / 0.05); hero.style.opacity = String(1 - gone); hero.style.translate = `0 ${-gone * 24}px`; hero.style.visibility = gone >= 1 ? 'hidden' : 'visible'; hero.inert = gone >= 1;
-  for (const { el, r: [a, b, c, d], lines: ls, rest } of ranges) { const t = clamp((w.film - a) / (b - a)), o = clamp((w.film - c) / (d - c || 1)) + clamp(w.toAtlas * 3.2), on = t > 0 && o < 1; el.style.visibility = on ? 'visible' : 'hidden'; if (!on) continue; lines(ls, t, ease3(clamp(o))); rest.forEach((x) => { x.style.opacity = String(clamp(t * 2 - 1) * (1 - clamp(o * 2))); }); }
+  for (const { el, of, r: [a, b, c, d], lines: ls, rest } of ranges) { const at = w[of], t = clamp((at - a) / (b - a)), o = clamp((at - c) / (d - c || 1)) + (of === 'film' ? clamp(w.toAtlas * 3.2) : 0), on = t > 0 && o < 1; el.style.visibility = on ? 'visible' : 'hidden'; if (!on) continue; lines(ls, t, ease3(clamp(o))); rest.forEach((x) => { x.style.opacity = String(clamp(t * 2 - 1) * (1 - clamp(o * 2))); }); }
   const t = clamp((w.finale - endAt[0]) / (endAt[1] - endAt[0])); end.style.visibility = t > 0 ? 'visible' : 'hidden'; if (t > 0) { lines(endLines, t, 0); endRest.forEach((x, i) => { const k = ease3(clamp(t * 1.6 - 0.45 - i * 0.12)); x.style.opacity = String(k); x.style.transform = `translateY(${(1 - k) * 18}px)`; }); }
   stand(shot ? scrollY : scroll.y); const f = clamp((w.finale - 0.93) / 0.05); foot.style.opacity = String(f); foot.style.visibility = f > 0 ? 'visible' : 'hidden';
   const s = clamp((w.film - 0.05) / 0.04) * (1 - clamp((w.film - 0.86) / 0.04)); skip.style.opacity = String(s); skip.style.visibility = s > 0 ? 'visible' : 'hidden';
@@ -111,7 +111,7 @@ function words(w: Where) {
 /* ---------- panels: each set of words arrives once its scene has, and is gone before the next one starts ---------- */
 type Panel = { hold: HTMLElement; stage: number; lines: Element[]; items: Element[]; on: boolean; tl?: gsap.core.Timeline }; let panels: Panel[] = []; const shot = query.has('shot');
 function setPanels() {
-  panels = stages.slice(1, -1).map((s, k) => { const hold = $('.hold', s), h = $('h2', hold), split = SplitText.create(h, { type: 'lines', mask: 'lines', linesClass: 'split' }); const items = [...$('.panel', hold).children].filter((x) => x !== h).flatMap((x) => (x.matches('.places,.materials,.parts') ? [...x.children] : [x])); return { hold, stage: k + 1, lines: split.lines, items: [...items, ...$$('.viewer-tools > *', hold)], on: false }; });
+  panels = stages.map((s, k) => ({ s, k })).filter(({ s }) => $('.panel', s)).map(({ s, k }) => { const hold = $('.hold', s), h = $('h2', hold), split = SplitText.create(h, { type: 'lines', mask: 'lines', linesClass: 'split' }); const items = [...$('.panel', hold).children].filter((x) => x !== h).flatMap((x) => (x.matches('.places,.materials,.parts') ? [...x.children] : [x])); return { hold, stage: k, lines: split.lines, items: [...items, ...$$('.viewer-tools > *', hold)], on: false }; });
   for (const p of panels) { gsap.set(p.lines, { yPercent: 112 }); gsap.set(p.items, { opacity: 0, y: 26 }); } root.classList.add('set');
 }
 function show(p: Panel, on: boolean, down: boolean) {
@@ -128,7 +128,7 @@ function stand(y: number) {
 document.addEventListener('focusin', (e) => { if (still || !engine) return; const hold = (e.target as Element).closest?.('.hold'), p = panels.find((x) => x.hold === hold); if (p && !p.on) { scrollTo({ top: spots[p.stage].top, behavior: 'instant' }); settle(); } });
 
 const navs = $$('[data-nav]'); let current = '';
-function mark(w: Where) { const n = w.toFinale > 0.6 ? '' : w.toConfig > 0.5 ? 'collection' : w.toCraft > 0.5 ? 'craft' : w.film > 0.03 ? 'experience' : ''; if (n === current) return; current = n; navs.forEach((a) => (a.dataset.nav === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); }
+function mark(w: Where) { const n = w.toFinale > 0.6 ? '' : w.toConfig > 0.5 ? 'collection' : w.toCraft > 0.5 ? 'craft' : w.toInside > 0.5 ? 'inside' : w.film > 0.03 ? 'experience' : ''; if (n === current) return; current = n; navs.forEach((a) => (a.dataset.nav === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); }
 
 /* ---------- anchors: far jumps dim the lights instead of racing through every scene ---------- */
 /** Put the scene exactly where the page is, without the smoothing in between. */

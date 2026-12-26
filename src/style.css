@@ -51,9 +51,9 @@ main, footer { position: relative; z-index: 1; }
 /* ---- sections: each one is only a length of scroll. Its words stand still over the one stage, so no edge ever passes by ---- */
 section[data-stage] { position: relative; }
 .hold { position: fixed; inset: 0; pointer-events: none; }
-.hold.on > *, .film .hold > * { pointer-events: auto; } .hold > .leader { pointer-events: none !important; }
-html.js:not(.still, .set) section:not(.film) .hold { opacity: 0; }
-.film { height: 520vh; } .atlas { height: 210vh; } .craft { height: 290vh; } .closer { height: 150vh; } .collection { height: 140vh; } .departure { height: 330vh; }
+.hold.on > *, .film .hold > *, .inside .hold > * { pointer-events: auto; } .hold > .leader { pointer-events: none !important; }
+html.js:not(.still, .set) section:not(.film, .inside) .hold { opacity: 0; }
+.film { height: 520vh; } .atlas { height: 210vh; } .inside { height: 620vh; } .craft { height: 290vh; } .closer { height: 150vh; } .collection { height: 140vh; } .departure { height: 330vh; }
 .mark { position: absolute; left: 0; width: 1px; height: 1px; }
 .poster, [data-still-only] { display: none; }
 .line { display: block; overflow: clip; overflow-clip-margin: .02em; padding-bottom: .1em; margin-bottom: -.1em; } .line > span { display: block; will-change: transform; }
@@ -65,6 +65,8 @@ html.js:not(.still, .set) section:not(.film) .hold { opacity: 0; }
 .arrive { max-width: none; } .arrive .line { padding-right: .08em; }
 .caption .serif, figcaption.serif { font: italic 400 clamp(52px, 6.4vw, 96px)/1 var(--serif); letter-spacing: -.015em; white-space: nowrap; }
 .caption .text-link { font: 400 17px/1.4 var(--text); letter-spacing: 0; margin-top: 12px; }
+.note { position: absolute; left: var(--gutter); bottom: 72px; width: min(40vw, 520px); visibility: hidden; } .note h2, .note .big { font: 500 clamp(40px, 4.6vw, 68px)/1.02 var(--display); letter-spacing: -.034em; } .note h2 { font-size: clamp(56px, 7.2vw, 112px); } .note p:not(.big, .serif) { margin-top: 18px; color: var(--ivory); max-width: 25em; }
+.note.last { width: max-content; } .note .serif { padding-right: .1em; font: italic 400 clamp(52px, 6.4vw, 96px)/1 var(--serif); letter-spacing: -.015em; white-space: nowrap; }
 .skip-film { position: absolute; right: var(--gutter); bottom: 66px; padding: 12px 0; font-size: 15px; text-decoration: none; color: var(--ivory); transition: opacity .3s; } .skip-film::after { transform: none; opacity: .45; } .skip-film:hover::after { opacity: 1; }
 
 .panel { position: absolute; top: 50%; transform: translateY(-50%); width: min(30vw, 400px); z-index: 2; padding-top: 34px; }
@@ -165,11 +167,11 @@ footer p { color: var(--muted); } footer nav { display: flex; flex-wrap: wrap; g
 }
 
 /* ---- without motion, or without 3D: the same page as pictures that sit still ---- */
-.still #stage, .still .drag, .still .viewer, .still .leader, .still .skip-film, .still [data-live-only], .still .film .caption { display: none; }
+.still #stage, .still .drag, .still .viewer, .still .leader, .still .skip-film, .still [data-live-only], .still .film .caption, .still .note ~ .note { display: none; }
 .still section[data-stage] { height: auto; } .still .hold { position: relative; inset: auto; pointer-events: auto; height: auto; min-height: min(100svh, 900px); display: grid; align-items: center; overflow: clip; }
 .still .poster { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .still footer { position: relative; visibility: visible; opacity: 1; padding-top: 44px; }
-.still .hero, .still .panel, .still .viewer-tools { position: relative; inset: auto; left: auto; right: auto; top: auto; transform: none; margin: 120px var(--gutter); } .still .panel.right { justify-self: end; } .still .end { visibility: visible; } .still .viewer-tools { position: absolute; left: 0; bottom: 0; margin: 40px var(--gutter); }
+.still .note { visibility: visible; } .still .hero, .still .panel, .still .note, .still .viewer-tools { position: relative; inset: auto; left: auto; right: auto; top: auto; transform: none; margin: 120px var(--gutter); } .still .panel.right { justify-self: end; } .still .end { visibility: visible; } .still .viewer-tools { position: absolute; left: 0; bottom: 0; margin: 40px var(--gutter); }
 /* where the subject sits in each picture, for screens that crop it */
 .still [data-poster=hero], .still [data-poster=closing] { object-position: 82% 50%; } .still [data-poster=craft] { object-position: 70% 50%; } .still [data-poster-finish] { object-position: 24% 50%; } .still [data-poster-material] { object-position: 20% 50%; }
 .still [data-still-only] { display: grid; gap: 2px; } .still .stills figure { position: relative; } .still .stills img { display: block; width: 100%; height: min(100svh, 56.25vw); object-fit: cover; } .still figcaption { position: absolute; left: var(--gutter); bottom: 48px; font: 500 clamp(30px, 3.2vw, 46px)/1.1 var(--display); letter-spacing: -.028em; text-shadow: 0 1px 30px rgb(0 0 0 / .5); }
