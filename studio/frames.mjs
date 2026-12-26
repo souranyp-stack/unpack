@@ -14,7 +14,7 @@ for (const a of at) {
     engine.frame(w, 0.016, true); engine.frame(w, 0.016, true);
   }, { stage, t: +t, js: js.join(':') });
   if (!o.ui) await p.addStyleTag({ content: 'main,header{opacity:0}' });
-  const f = `shots/f/${stage}-${t}.png`; writeFileSync(f, await p.screenshot()); files.push(f);
+  const f = `shots/f/${process.pid}-${files.length}.png`; writeFileSync(f, await p.screenshot()); files.push(f);
 }
 if (log.length) console.log([...new Set(log.map((l) => l.slice(0, 600)))].slice(0, 4).join('\n')); await b.close();
 if (files.length === 1) execFileSync('cp', [files[0], out]); else execFileSync('bash', ['studio/sheet.sh', out, String(o.cols), String(o.tile), ...files]); console.log(out);

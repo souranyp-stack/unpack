@@ -27,7 +27,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0.0030, 0.0033, 0.0036); scene.environment = bakeEnv(r, studioScene());
   mark('studio light'); const camera = new THREE.PerspectiveCamera(24, 1.6, 0.3, 160), sheetCam = new THREE.PerspectiveCamera(30, 1.6, 0.05, 40), post = createPost(r);
   const sun = new THREE.DirectionalLight(new THREE.Color(1.0, 0.80, 0.56), 0.5); sun.castShadow = true; sun.shadow.mapSize.setScalar(opt.lite ? 2048 : 4096); sun.shadow.radius = 2.2; scene.add(sun, sun.target);
-  const floor = new Mirror(opt.lite ? 256 : 768), cabin = await loadCabin(`${base}models/cabin.glb`), _a = mark('suitcase'), slab = await createSlab(base, { tex: floor.target.texture, matrix: floor.matrix }, cabin.foot);
+  const floor = new Mirror(opt.lite ? 256 : 768), cabin = await loadCabin(`${base}models/cabin.glb`, base), _a = mark('suitcase'), slab = await createSlab(base, { tex: floor.target.texture, matrix: floor.matrix }, cabin.foot);
   void _a; mark('stone'); scene.add(cabin.stand, slab.mesh);
 
   /* what visitors change by hand. Tweens move these; the frame reads them */

@@ -5,7 +5,7 @@ const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true
 r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.AgXToneMapping; r.toneMappingExposure = 1.5; r.shadowMap.enabled = true;
 const s = new THREE.Scene(); s.background = new THREE.Color('#0A0B0C'); s.environment = bakeEnv(r, studioScene());
 const c = new THREE.PerspectiveCamera(28, innerWidth / innerHeight, 0.05, 100);
-const cabin = await loadCabin('/models/cabin.glb'); s.add(cabin.stand);
+const cabin = await loadCabin('/models/cabin.glb', '/'); s.add(cabin.stand);
 const f = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#070708', roughness: 0.55 })); f.receiveShadow = true; s.add(f);
 const k = new THREE.DirectionalLight('#fff1dd', 0.8); k.position.set(-6, 9, 5); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); k.shadow.camera.left = k.shadow.camera.bottom = -7; k.shadow.camera.right = k.shadow.camera.top = 7; k.shadow.bias = -0.0004; k.shadow.normalBias = 0.01; s.add(k);
 (window as never as Record<string, unknown>).look = (p: object, eye: number[], at: number[], fov = 28, env = 1) => { cabin.pose({ ...REST, ...p }); c.position.fromArray(eye); c.lookAt(at[0], at[1], at[2]); c.fov = fov; c.updateProjectionMatrix(); s.environmentIntensity = env; r.render(s, c); };

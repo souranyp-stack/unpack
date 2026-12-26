@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { brushed, weave } from './maps.ts';
+import { brushed } from './maps.ts';
 
 export const UNIT = 10;                                   // the model is in metres, the world in 10 cm units
 const D2R = Math.PI / 180;
@@ -11,24 +11,31 @@ export const REST: Pose = { yaw: -36, lie: 0, lid: 0, latch: 0, explode: 0, hand
 
 export type Cabin = Awaited<ReturnType<typeof loadCabin>>;
 
-export async function loadCabin(url: string) {
+export async function loadCabin(url: string, base: string) {
+  const T = new THREE.TextureLoader(), cloth = async (n: string) => { const [c, b] = await Promise.all([T.loadAsync(`${base}tex/${n}-c.webp`), T.loadAsync(`${base}tex/${n}-n.webp`)]); c.colorSpace = THREE.SRGBColorSpace; for (const t of [c, b]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 12; } return { c, b }; };
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(url);
+  const [gltf, hide, wool] = await Promise.all([loader.loadAsync(url), cloth('leather'), cloth('wool')]);
   const root = gltf.scene.getObjectByName('UNPACK_CABIN_ROOT')!;
-  const grain = brushed(), cloth = weave();
-  const mm = (t: THREE.Texture, metres: number) => { const c = t.clone(); c.repeat.setScalar(1 / metres); c.needsUpdate = true; return c; };
+  const grain = brushed(), UV_SPAN = 4;
+  const mm = (t: THREE.Texture, metres: number) => { const c = t.clone(); c.repeat.setScalar(UV_SPAN / metres); c.needsUpdate = true; return c; };
   const metal = (color: THREE.ColorRepresentation, rough: number, bump: number, tile = 0.085) => new THREE.MeshPhysicalMaterial({
     color, metalness: 1, roughness: rough, roughnessMap: mm(grain.rough, tile), normalMap: mm(grain.normal, tile), normalScale: new THREE.Vector2(bump * 0.4, bump), anisotropy: 0.62, anisotropyRotation: 0,
   });
+  const T1 = (r: number, g: number, b: number) => new THREE.Color(r, g, b);
   const mats: Record<string, THREE.MeshPhysicalMaterial | THREE.MeshStandardMaterial> = {
-    'Graphite anodized alloy': metal(new THREE.Color(0.185, 0.190, 0.196), 0.40, 0.30),
-    'Satin titanium edge': metal(new THREE.Color(0.50, 0.49, 0.47), 0.30, 0.12, 0.05),
-    'Turned alloy': new THREE.MeshStandardMaterial({ color: '#8f9194', metalness: 1, roughness: 0.34 }),
-    'Carbon polymer': new THREE.MeshPhysicalMaterial({ color: '#0b0c0d', roughness: 0.52, clearcoat: 0.12, clearcoatRoughness: 0.5 }),
-    'Charcoal textile': new THREE.MeshPhysicalMaterial({ color: '#4a4b4d', map: mm(cloth.color, 0.030), normalMap: mm(cloth.normal, 0.030), roughness: 0.95, sheen: 0.55, sheenRoughness: 0.55, sheenColor: new THREE.Color('#5b5d61') }),
+    'Graphite anodized alloy': metal(T1(0.112, 0.116, 0.122), 0.40, 0.30),
+    'Satin titanium edge': metal(T1(0.53, 0.52, 0.50), 0.25, 0.06, 0.05),
+    'Turned alloy': new THREE.MeshStandardMaterial({ color: '#a9abad', metalness: 1, roughness: 0.24 }),
+    'Carbon polymer': new THREE.MeshPhysicalMaterial({ color: '#0b0c0d', roughness: 0.50, clearcoat: 0.12, clearcoatRoughness: 0.5 }),
     'Wheel rubber': new THREE.MeshStandardMaterial({ color: '#0c0c0d', roughness: 0.78 }),
+    // the photographs are grey: the colour below is the dye
+    'Wool lining': new THREE.MeshPhysicalMaterial({ color: T1(0.150, 0.156, 0.172), map: mm(wool.c, 0.135), normalMap: mm(wool.b, 0.135), normalScale: new THREE.Vector2(1.3, 1.3), roughness: 0.94, sheen: 0.6, sheenRoughness: 0.5, sheenColor: T1(0.16, 0.165, 0.18) }),
+    'Cognac leather': new THREE.MeshPhysicalMaterial({ color: T1(5.9, 2.30, 0.88), map: mm(hide.c, 0.13), normalMap: mm(hide.b, 0.13), normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.46, clearcoat: 0.16, clearcoatRoughness: 0.42 }),
+    'Brushed brass': new THREE.MeshPhysicalMaterial({ color: T1(0.80, 0.55, 0.27), metalness: 1, roughness: 0.27 }),
+    'Linen thread': new THREE.MeshStandardMaterial({ color: T1(0.62, 0.50, 0.36), roughness: 0.75 }),
   };
   (mats['Satin titanium edge'] as THREE.MeshPhysicalMaterial).anisotropy = 0;          // it turns tight corners, where a brushed direction shows facets
+  for (const m of Object.values(mats)) m.vertexColors = true;                           // the baked soft shadow
   root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.material = mats[(m.material as THREE.Material).name] ?? m.material; m.castShadow = m.receiveShadow = true; });
 
   const node = (n: string) => root.getObjectByName(n)!;
@@ -38,7 +45,7 @@ export async function loadCabin(url: string) {
 
   // gas struts between base and lid, solved every frame so they always meet both ends
   const struts = [-1, 1].map((s) => {
-    const g = new THREE.Group(), a = new THREE.Mesh(new THREE.CylinderGeometry(0.0030, 0.0030, 1, 14), mats['Carbon polymer']), b = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 1, 12), mats['Satin titanium edge']);
+    const plain = (k: string) => { const m = mats[k].clone(); m.vertexColors = false; return m; }, g = new THREE.Group(), a = new THREE.Mesh(new THREE.CylinderGeometry(0.0030, 0.0030, 1, 14), plain('Carbon polymer')), b = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 1, 12), plain('Turned alloy'));
     a.castShadow = b.castShadow = true; g.add(a, b); root.add(g);
     return { g, a, b, base: new THREE.Vector3(-0.060, s * 0.2595, 0.101), lid: new THREE.Vector3(0.075, s * 0.2595, 0.030) };
   });
@@ -77,7 +84,8 @@ export async function loadCabin(url: string) {
     const l = p.latch * 82 * D2R;
     N.LATCH_TOP.rotation.y = -l; N.LATCH_FOOT.rotation.y = -l;
 
-    const show = e < 0.02;
+    const show = e < 0.02, open_ = p.lid > 0.002 || e > 0.002; N.LID_LINING.visible = N.BASE_LINING.visible = open_;          // nobody sees the inside of a shut case
+    
     for (const s of struts) {
       s.g.visible = show && p.lid > 0.004; if (!s.g.visible) continue;
       a.copy(s.base); b.copy(s.lid).applyAxisAngle(up, -open).add(home.LID_HINGE);
