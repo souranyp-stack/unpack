@@ -76,7 +76,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     if (w.toConfig > 0) { const g = config(hand.yaw, hand.open), t = smooth(0, 1, w.toConfig), l = s.pose.lie; g.veil = [0, 0.72, 0]; s = mix(s, g, t); s.pose.lie = l * (1 - mech(0.12, 0.88, w.toConfig)); s.pose.lid = Math.max(s.pose.lid * (1 - smooth(0, 0.2, w.toConfig)), g.pose.lid * smooth(0.9, 1, w.toConfig)); }
     const up = smooth(0.08, 0.92, w.toCraft); s.env *= up; s.sun *= up; s.eye[2] += (1 - out3(0, 1, w.toCraft)) * 3.2; s.turn -= (1 - up) * 0.9;          // out of the dark: the lid has just shut over us
     if (w.toFinale > 0) {                                   // the case tips over and opens; its things drift in around it
-      const t = w.toFinale, g = pack(0), l = s.pose, lie = mech(0.02, 0.44, t), open = mech(0.54, 0.96, t); s = mix(s, g, smooth(0, 0.86, t)); s.pose = { yaw: lerp(l.yaw, -90, smooth(0.02, 0.40, t)), lie, lid: Math.max(open, l.lid * (1 - smooth(0, 0.25, t))), latch: Math.max(mech(0.46, 0.55, t), l.latch * (1 - smooth(0, 0.25, t))), explode: 0, handle: 0 }; s.close = lie > 0.999;
+      const t = w.toFinale, g = pack(w.finale), l = s.pose, lie = mech(0.02, 0.44, t), open = mech(0.54, 0.96, t); s = mix(s, g, smooth(0, 0.86, t)); s.pose = { yaw: lerp(l.yaw, -90, smooth(0.02, 0.40, t)), lie, lid: Math.max(open, l.lid * (1 - smooth(0, 0.25, t))), latch: Math.max(mech(0.46, 0.55, t), l.latch * (1 - smooth(0, 0.25, t))), explode: 0, handle: 0 }; s.close = lie > 0.999;
     }
     return s;
   }
@@ -102,6 +102,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     if (world) { const k = ready ? smooth(0, 1, worldIn) : warming ? 1 : 0; world.set({ rock: s.grow.rock * k, sea: s.grow.sea * k, town: s.grow.town * k, plants: s.grow.plants * k, inside: s.grow.inside }, time); }
     aim(camera, s); if (land) scene.environment = land.set(now_.away, s.pose.z ?? 0, time, camera); placeSun(s); sun.intensity *= hand.light; scene.updateMatrixWorld(); placeMap(); placeThings(s);
     const g = s.grow, now = [...Object.values(s.pose), s.lift, g.rock * worldIn, g.town, g.plants, g.inside > 0.5].map((v) => (typeof v === 'number' ? v.toFixed(4) : v)).join(); if (now !== sig) { sig = now; r.shadowMap.needsUpdate = true; }
+    if (s.near) slab.u.uGlow.value = clamp(scene.environmentIntensity);          // the mirror rests while we are in the case: its last picture dims with the light
     if (slab.mesh.visible && !s.near && s.fade > 0.01) { const hide: THREE.Object3D[] = [slab.mesh, ...fine]; if (s.pose.lid > 0) hide.push(cabin.nodes.BASE_LINING); if (things?.group.visible) { const f = now_.finale, l = landed(f); things.things.forEach((t, i) => l[i] && hide.push(t.g)); } if (world) hide.push(world.group, world.sea); r.setRenderTarget(null); if (r.shadowMap.needsUpdate) { r.setRenderTarget(target); r.render(scene, nobody); } floor.render(r, scene, camera, 0, hide); slab.u.uGlow.value = 1; }
     if (world && world.sea.visible && s.fade > 0.01) world.reflect(scene, camera, inside ? world.small : [slab.mesh, ...world.small]);
     r.setRenderTarget(target); r.clear(); r.render(scene, camera);
