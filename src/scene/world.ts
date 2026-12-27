@@ -1,6 +1,7 @@
 /* The coast. One set of meshes is both the miniature in the suitcase and the place the camera flies into:
    nothing is swapped, only the camera's size changes. Four numbers grow it: rock, sea, town, plants. */
 import * as THREE from 'three';
+import { baker } from './light.ts';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { noiseTex } from './maps.ts';
@@ -52,7 +53,7 @@ ${SKY}`;
   const sky = createSky();
   const envScene = new THREE.Scene(), envSky = createSky(); envSky.u.uIn.value = 1; envScene.add(envSky.mesh);
   { const g = new THREE.Mesh(new THREE.CircleGeometry(60, 40).rotateX(-Math.PI / 2).translate(0, -3, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.10, 0.13, 0.14) })); envScene.add(g); }
-  const pm = new THREE.PMREMGenerator(r), env = pm.fromScene(envScene, 0.006, 0.1, 100).texture; pm.dispose();
+  const env = baker(r).fromScene(envScene, 0.006, 0.1, 100).texture;
   const std = (o: THREE.MeshStandardMaterialParameters) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, envMap: env, ...o }); lit.push(m); return m; };
   const lit: THREE.MeshStandardMaterial[] = [];
 

@@ -7,3 +7,5 @@ export async function to(page: Page, stage: string, t: number) {
   await expect.poll(() => page.evaluate((y) => Math.max(Math.abs((window as any).__up.scroll.y - scrollY), Math.abs(scrollY - y) - 1), y), { timeout: 8000 }).toBeLessThan(0.05);          // a twentieth of a pixel: the scroll tween rounds
 }
 export const pose = (page: Page) => page.evaluate(() => { const { engine, where, scroll } = (window as any).__up, s = engine.shotAt(where(scroll.y)); return JSON.parse(JSON.stringify({ pose: s.pose, grow: s.grow, eye: s.eye.map((v: number) => +v.toFixed(3)) })); });
+/** The same scene, to a thousandth: `to` may stop a twentieth of a pixel apart, which moves values by about 0.00003. */
+export function same(a: any, b: any, at = ''): void { if (typeof b === 'number') expect(Math.abs(a - b), `${at}: ${a} and ${b}`).toBeLessThan(0.001); else if (b && typeof b === 'object') { expect(Object.keys(a), at).toEqual(Object.keys(b)); for (const k of Object.keys(b)) same(a[k], b[k], `${at} ${k}`); } else expect(a, at).toEqual(b); }

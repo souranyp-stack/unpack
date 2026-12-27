@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { pose, to, visit } from './helpers.ts';
+import { pose, same, to, visit } from './helpers.ts';
 
 test('the film runs forward, and scrolling back rebuilds every state', async ({ page }) => {
   const bad = await visit(page), stops = [0, 0.1, 0.19, 0.3, 0.45, 0.6, 0.77, 0.9, 1], down: unknown[] = [];
   await to(page, 'film', 0.05); await expect.poll(() => page.evaluate(() => { const h = (window as any).__up.engine.hand; return h.gone + h.grip + Math.abs(h.rock); }), { timeout: 8000 }).toBe(0);          // the entrance, hurried along, is over
   for (const t of stops) { await to(page, 'film', t); down.push(await pose(page)); }
-  for (const t of [...stops].reverse()) { await to(page, 'film', t); expect(await pose(page), `film at ${t}`).toEqual(down[stops.indexOf(t)]); }
+  for (const t of [...stops].reverse()) { await to(page, 'film', t); same(await pose(page), down[stops.indexOf(t)], `film at ${t}`); }
   expect((down[2] as any).pose.latch).toBeGreaterThan(0.3); expect((down[4] as any).pose.lid).toBe(1); expect((down[5] as any).grow.town).toBeGreaterThan(0.95); expect((down[8] as any).grow.inside).toBe(1);
   expect(bad).toEqual([]);
 });

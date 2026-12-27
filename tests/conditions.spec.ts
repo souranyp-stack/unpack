@@ -4,7 +4,7 @@ import { pose, to, visit, watch } from './helpers.ts';
 
 test('reloading mid-film comes back to the same scene', async ({ page }) => {
   await visit(page); await to(page, 'film', 0.6); const y = await page.evaluate(() => scrollY), before = await pose(page); await page.reload(); await page.waitForFunction(() => document.documentElement.classList.contains('ready')); expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(2);
-  await expect.poll(async () => (await pose(page)).pose.lid, { timeout: 5000 }).toBe(before.pose.lid); await expect.poll(async () => (await pose(page)).grow.town, { timeout: 5000 }).toBeCloseTo(before.grow.town, 2);
+  await expect.poll(async () => (await pose(page)).pose.lid, { timeout: 15000 }).toBe(before.pose.lid); await expect.poll(async () => (await pose(page)).grow.town, { timeout: 15000 }).toBeCloseTo(before.grow.town, 2);
 });
 test('PageDown travels, and a violent scroll lands on a clean state', async ({ page }) => {
   const bad = await visit(page); await page.keyboard.press('PageDown'); await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(500);

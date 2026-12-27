@@ -23,6 +23,7 @@ export function studioScene() {
   }
   return s;
 }
-export function bakeEnv(r: THREE.WebGLRenderer, scene: THREE.Scene, blur = 0.012) {
-  const g = new THREE.PMREMGenerator(r), t = g.fromScene(scene, blur, 0.1, 60, { size: 512 }).texture; g.dispose(); return t;
-}
+/** One light baker for the whole page: its three shaders are built once and kept, not built and thrown away for every bake. */
+const bakers = new WeakMap<THREE.WebGLRenderer, THREE.PMREMGenerator>();
+export function baker(r: THREE.WebGLRenderer) { let g = bakers.get(r); if (!g) bakers.set(r, (g = new THREE.PMREMGenerator(r))); return g; }
+export const bakeEnv = (r: THREE.WebGLRenderer, scene: THREE.Scene, blur = 0.012) => baker(r).fromScene(scene, blur, 0.1, 60, { size: 512 }).texture;
