@@ -66,7 +66,7 @@ function tunnel(x: number, y: number, z: number) {
   const mouth = 0.022 * sm(0.18, 0.5, Math.abs(x - 0.86)), r = 0.142 + mouth;
   return Math.hypot(d / r, Math.max(0, y - 0.02) / (0.245 + mouth)) * r - r;                                  // a pointed, wave-cut arch
 }
-const ROCKS: [number, number, number, number][] = [[1.55, 1.12, 0.10, 0.055], [1.78, 0.98, 0.065, 0.03], [1.42, 1.28, 0.05, 0.012], [-1.45, 0.98, 0.085, 0.04], [-1.28, 0.80, 0.05, 0.015], [-1.62, 1.22, 0.06, 0.03], [2.25, -0.25, 0.10, 0.07], [2.42, -0.10, 0.06, 0.025], [0.32, 0.86, 0.055, 0.02], [0.40, 1.08, 0.085, 0.045], [0.05, 0.16, 0.045, 0.015], [1.75, 0.10, 0.06, 0.03]];
+const ROCKS: [number, number, number, number][] = [[1.55, 1.12, 0.10, 0.055], [1.78, 0.98, 0.065, 0.03], [1.42, 1.28, 0.05, 0.012], [-1.45, 0.98, 0.085, 0.04], [-1.28, 0.80, 0.05, 0.015], [-1.62, 1.22, 0.06, 0.03], [2.25, -0.25, 0.10, 0.07], [2.42, -0.10, 0.06, 0.025], [0.32, 0.86, 0.055, 0.02], [0.40, 1.08, 0.085, 0.045], [1.75, 0.10, 0.06, 0.03]];
 const seabed = (d: number) => -0.035 - 0.52 * (1 - Math.exp(d * 1.7));                                       // d < 0 out at sea
 const beach = (x: number, z: number) => sm(0.62, 0.28, Math.hypot((x + 0.72) * 0.85, (z - 0.05) * 1.25));
 const box = (x: number, z: number) => { const qx = Math.abs(x) - CASE.x + CASE.r, qz = Math.abs(z) - CASE.z + CASE.r; return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - CASE.r; };
@@ -140,7 +140,11 @@ else {
     const low = new Map<number, number>(), n = new Map<number, number>(); for (let i = 0; i < up.length; i++) { const t = top_(i); low.set(t, Math.min(low.get(t) ?? 9, raw.P[i * 3 + 1])); n.set(t, (n.get(t) ?? 0) + 1); } const stays = (t: number) => low.get(t)! < -0.012 && n.get(t)! > 90; raw.I = raw.I.filter((_, i) => stays(top_(raw.I[i - (i % 3)]))); log(`${[...low.keys()].filter((t) => !stays(t)).length} loose crumbs removed`);
   } await MeshoptSimplifier.ready;
   // what the camera comes close to keeps its detail, the back and the sea bed give theirs up
-  const [keep] = MeshoptSimplifier.simplify(raw.I, raw.P, 3, (quick ? 60000 : 240000) * 3, 0.0024, []);
+  // the camera passes close to the rock on its way in, so that stretch keeps three times the detail; the two parts share a locked seam
+  const PATH = [[2.02, 0.49, 2.35], [1.73, 0.26, 1.44], [1.43, 0.14, 0.87], [1.17, 0.11, 0.65], [0.93, 0.10, 0.54], [0.68, 0.10, 0.46], [0.47, 0.10, 0.44], [0.21, 0.10, 0.48]].map((p) => new V(p[0], p[1], p[2])), leg = new THREE.Line3(), cp = new V(), here = new V();
+  const nearCam = (i: number) => { here.fromArray(raw.P, raw.I[i] * 3); for (let k = 1; k < PATH.length; k++) if (leg.set(PATH[k - 1], PATH[k]).closestPointToPoint(here, true, cp).distanceTo(here) < 0.24) return true; return false; };
+  const close: number[] = [], wide: number[] = []; for (let i = 0; i < raw.I.length; i += 3) (nearCam(i) ? close : wide).push(raw.I[i], raw.I[i + 1], raw.I[i + 2]);
+  const cut = (I: number[], share: number, err: number) => MeshoptSimplifier.simplify(new Uint32Array(I), raw.P, 3, Math.round(share / 3) * 3, err, ['LockBorder'])[0], k1 = cut(close, close.length * (quick ? 0.4 : 0.95), 0.0003), k2 = cut(wide, (quick ? 60000 : 235000) * 3 - k1.length, 0.0026), keep = new Uint32Array(k1.length + k2.length); keep.set(k1); keep.set(k2, k1.length); log(`rock near the camera ${k1.length / 3} of ${close.length / 3}, the rest ${k2.length / 3}`);
   const map = new Map<number, number>(), p: number[] = [], ix: number[] = []; for (const v of keep) { let n = map.get(v); if (n === undefined) { n = p.length / 3; map.set(v, n); p.push(raw.P[v * 3], raw.P[v * 3 + 1], raw.P[v * 3 + 2]); } ix.push(n); } rock.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); rock.setIndex(new THREE.BufferAttribute(new Uint32Array(ix), 1));
   if (KEEP) writeFileSync(KEEP, Buffer.concat([Buffer.from(new Uint32Array([p.length]).buffer), Buffer.from(new Float32Array(p).buffer), Buffer.from(new Uint32Array(ix).buffer)]));
 }
@@ -205,9 +209,9 @@ void VILLA; void CHURCH;
 const plant = (kind: string, x: number, z: number, s: number, tint = R(), sink = 0) => { const g = ground(x, z); if (g.y < 0.045 || box(x, z) > -0.07) return false; grow[kind].push([x, g.y - sink * s, z, s, R() * 6.283, tint, clamp(phaseAt(x, z) + 0.12)].map((v) => +v.toFixed(4))); return true; };
 { // cypresses in groups, as people plant them
   for (const [cx, cz, n, sp] of [[-1.46, -0.10, 4, 0.10], [-0.62, -0.32, 3, 0.07], [0.36, -0.30, 4, 0.09], [1.02, -0.30, 4, 0.10], [0.48, -0.52, 3, 0.08], [-1.95, -0.28, 5, 0.14], [-1.12, -0.58, 3, 0.08], [-0.2, -0.80, 4, 0.10], [-2.2, 0.42, 3, 0.10], [0.75, -0.85, 4, 0.13], [-1.6, -0.98, 5, 0.16], [-0.75, -1.3, 5, 0.16], [0.4, -1.36, 5, 0.16], [1.45, -0.75, 4, 0.12], [-2.3, -1.1, 4, 0.16]] as number[][]) { let k = 0, tries = 0; while (k < n && tries++ < 60) { const x = cx + (R() - 0.5) * sp * 2.4, z = cz + (R() - 0.5) * sp * 1.6; if (!clear(x, z, 0.014) || ground(x, z).n.y < 0.6) continue; if (plant('CYPRESS', x, z, 0.125 + R() * 0.085)) k++; } }
-  let c = 0, tries = 0; while (c < 30 && tries++ < 2000) { const x = lerp(-2.5, 1.9, R()), z = lerp(-1.6, 1.2, R()), g = ground(x, z); if (coast(x, z) < 0.09 || g.n.y < 0.75 || !clear(x, z, 0.05) || grow.PINE.some((p) => Math.hypot(p[0] - x, p[2] - z) < 0.2)) continue; if (plant('PINE', x, z, 0.11 + R() * 0.06)) c++; }
+  let c = 0, tries = 0; while (c < 30 && tries++ < 2000) { const x = lerp(-2.5, 1.9, R()), z = lerp(-1.6, 1.2, R()), g = ground(x, z); if (coast(x, z) < 0.09 || g.n.y < 0.75 || !clear(x, z, 0.05) || Math.hypot(x - CHURCH.x, z - CHURCH.z) < 0.30 || grow.PINE.some((p) => Math.hypot(p[0] - x, p[2] - z) < 0.2)) continue; if (plant('PINE', x, z, 0.11 + R() * 0.06)) c++; }
   c = tries = 0; while (c < 210 && tries++ < 9000) { const x = lerp(-2.55, 2.5, R()), z = lerp(-1.65, 1.4, R()), g = ground(x, z); if (coast(x, z) < 0.05 || g.n.y < 0.7 || !clear(x, z, 0.022) || grow.OLIVE.some((p) => Math.hypot(p[0] - x, p[2] - z) < 0.055)) continue; if (plant('OLIVE', x, z, 0.048 + R() * 0.036)) c++; }
-  c = tries = 0; const N = 2300; while (c < N && tries++ < 90000) { const x = lerp(-2.6, 2.6, R()), z = lerp(-1.72, 1.6, R()), co = coast(x, z), g = ground(x, z); if (co < -0.05 || g.y < 0.055) continue; const steep = g.n.y < 0.55, rim = !steep && co > 0.01 && co < 0.13 && g.y > 0.1; if (steep && (g.n.y < 0.2 || R() < 0.6)) continue; if (n3(x * 3.1, 4, z * 3.1) + n3(x * 9, 8, z * 9) * 0.5 < (steep ? 0.0 : rim ? -0.9 : -0.42)) continue; if (!clear(x, z, 0.010)) continue; const flower = inVillage(x, z) > 0.5 && R() < 0.09; if (plant(flower ? 'BLOOM' : 'SHRUB', x, z, (steep ? 0.020 : rim ? 0.030 : 0.022) + R() ** 2 * (flower ? 0.012 : 0.040), R(), 0.02)) c++; }
+  c = tries = 0; const N = 2300; while (c < N && tries++ < 90000) { const x = lerp(-2.6, 2.6, R()), z = lerp(-1.72, 1.6, R()), co = coast(x, z), g = ground(x, z); if (co < -0.05 || g.y < 0.055) continue; const steep = g.n.y < 0.55, rim = !steep && co > 0.01 && co < 0.13 && g.y > 0.1; if (steep && (g.n.y < 0.2 || R() < 0.6)) continue; if (n3(x * 3.1, 4, z * 3.1) + n3(x * 9, 8, z * 9) * 0.5 < (steep ? 0.0 : rim ? -0.9 : -0.42)) continue; if (!clear(x, z, 0.010)) continue; const flower = !steep && !rim && inVillage(x, z) > 0.5 && R() < 0.09; if (plant(flower ? 'BLOOM' : 'SHRUB', x, z, (steep ? 0.020 : rim ? 0.030 : 0.022) + R() ** 2 * (flower ? 0.012 : 0.040), R(), 0.02)) c++; }
   log(Object.entries(grow).map(([k, v]) => `${v.length} ${k.toLowerCase()}`).join(', '));
 }
 
@@ -244,8 +248,9 @@ const boat: Part[] = []; {
   rock.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(rock.attributes.position.count * 2), 2)); log('light baked');
 }
 
-/* ---------- sea depth, read from the finished rock ---------- */
+/* ---------- sea depth, read from the finished rock; the deep part is smoothed so its edge never draws a line ---------- */
 const DW = 256, DH = 176, depth = new Uint8Array(DW * DH); for (let j = 0; j < DH; j++) for (let i = 0; i < DW; i++) { const x = ((i + 0.5) / DW * 2 - 1) * 2.75, z = ((j + 0.5) / DH * 2 - 1) * 1.89; let y = 0.012; const cx = clamp(x, -CASE.x + 0.03, CASE.x - 0.03), cz = clamp(z, -CASE.z + 0.03, CASE.z - 0.03); while (y > -0.56 && density(cx, y, cz, false) > 0) y -= 0.008; depth[j * DW + i] = Math.round(clamp(-y / 0.56) * 255); }
+for (let pass = 0; pass < 3; pass++) { const d = Float32Array.from(depth), K = 4; for (let j = 0; j < DH; j++) for (let i = 0; i < DW; i++) { let s = 0, n = 0; for (let b = -K; b <= K; b++) for (let a = -K; a <= K; a++) if (i + a >= 0 && i + a < DW && j + b >= 0 && j + b < DH) { s += d[(j + b) * DW + i + a]; n++; } const o = d[j * DW + i]; depth[j * DW + i] = Math.round(lerp(o, s / n, sm(4, 40, o))); } }
 
 /* ---------- the land beyond the suitcase, only seen once we are inside ---------- */
 export const far = (() => {

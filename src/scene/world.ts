@@ -30,14 +30,19 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
 
   /* ----- shared shader pieces ----- */
   const VHEAD = 'uniform float uRise,uTown,uPlants,uTime,uIn;varying vec3 vL,vNW,vTag,vW,vB;';
-  const FHEAD = `uniform float uIn,uTime,uFloor;uniform vec3 sunDir;uniform sampler2D tNoise;varying vec3 vL,vNW,vTag,vW,vB;${SKY}`;
-  const HAZE = `{vec3 hv=vW-cameraPosition;float hd=length(hv);vec3 hk=(1.-exp(-max(0.,hd-1.3)*vec3(.050,.066,.092)*(.55+.45*exp(-max(0.,vW.y-1.)*.55))))*uIn;outgoingLight=mix(outgoingLight,haze(hv/hd,sunDir),clamp(hk,0.,.97));}`;
+  const FHEAD = `uniform float uIn,uTime,uFloor;uniform vec3 sunDir;uniform sampler2D tNoise;varying vec3 vL,vNW,vTag,vW,vB;
+#define AOV clamp(vTag.x,0.,1.)
+#define BNC clamp(vB,0.,1.)
+${SKY}`;
+  const HAZE = `{outgoingLight=clamp(outgoingLight,0.,8.);vec3 hv=vW-cameraPosition;float hd=length(hv);vec3 hk=(1.-exp(-max(0.,hd-1.3)*vec3(.050,.066,.092)*(.55+.45*exp(-max(0.,vW.y-1.)*.55))))*uIn;outgoingLight=mix(outgoingLight,haze(hv/hd,sunDir),clamp(hk,0.,.97));}`;
   const CLIP = 'if(vW.y<uFloor&&uIn<.5)discard;';
   // sky light falls off in corners; the sun comes back off the stone around (baked with the model)
-  const AO = '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=mix(vTag.x*vTag.x,.10+.90*vTag.x*vTag.x,uIn);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vB*vec3(2.5,2.15,1.8)*mix(.55,1.,uIn);reflectedLight.indirectSpecular*=vTag.x*vTag.x;reflectedLight.directDiffuse*=smoothstep(.02,.30,vTag.x)*mix(vec3(1.),vec3(1.42,1.27,1.08),uIn);reflectedLight.directSpecular*=smoothstep(.02,.30,vTag.x);';
+  // (clamped: thin triangles overshoot at multisampled edges, which left bright and black specks)
+  const AO = '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=mix(AOV*AOV,.10+.90*AOV*AOV,uIn);reflectedLight.indirectDiffuse+=diffuseColor.rgb*BNC*vec3(2.5,2.15,1.8)*mix(.55,1.,uIn);reflectedLight.indirectSpecular*=AOV*AOV;reflectedLight.directDiffuse*=smoothstep(.02,.30,vTag.x)*mix(vec3(1.),vec3(1.42,1.27,1.08),uIn);reflectedLight.directSpecular*=smoothstep(.02,.30,vTag.x);';
   const wire = (m: THREE.Material, edit: (s: Shader) => void, key: string) => { m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); edit(s as unknown as Shader); }; m.customProgramCacheKey = () => key; return m; };
 
-  const RISE_ROCK = `#include <begin_vertex>\nvL=transformed;vB=_bounce;vTag=color;transformed.y+=uRise;`;
+  // until the houses stand, the ground they will cover is not in their shade
+  const RISE_ROCK = `#include <begin_vertex>\nvL=transformed;vB=_bounce;vTag=color;vTag.x=mix(max(color.r,.52),color.r,smoothstep(.15,.95,uTown));transformed.y+=uRise;`;
   const RISE_TOWN = `#include <begin_vertex>\nvL=transformed;vB=_bounce;vU=vec2(uv.x*64.,uv.y*64.);vTag=color;{float e=clamp((uTown*1.42-color.b)/.42,0.,1.);e=1.-pow(1.-e,3.);transformed.y+=uRise-(1.-e)*.42;}`;
   const varyW = '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;';
   const head = (s: Shader, body: string, attr = 'attribute vec3 color,_bounce;varying vec2 vU;') => { s.vertexShader = `${attr}${VHEAD}\n${s.vertexShader}`.replace('#include <begin_vertex>', body).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvNW=objectNormal;').replace('#include <project_vertex>', varyW); };
@@ -77,7 +82,7 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
         float sand=(1.-smoothstep(.030,.058,hgt+(nf.r-.5)*.022))*smoothstep(.72,.92,n0.y)*smoothstep(.78,.40,length(vec2(vL.x+.72,vL.z-.05)*vec2(.85,1.25)));
         float moss=smoothstep(.34,.60,n0.y+(ng.b-.5)*.7+(nf.g-.5)*.5)*(1.-up)*smoothstep(.06,.16,hgt);
         vec3 alb=mix(stone,scrub*1.25+soil*.12,moss*.62);alb=mix(alb,ground,up*smoothstep(.05,.10,hgt));{vec4 sg=texture2D(tNoise,vL.xz*31.);float wrack=smoothstep(.55,.75,sg.b*.6+ng.g*.4)*smoothstep(.012,.0,abs(hgt-.024-(nf.r-.5)*.012));alb=mix(alb,vec3(.60,.50,.365)*(.72+.22*nf.b+.16*ng.a+.18*sg.a)*mix(1.,.42,wrack)*mix(1.,.72,smoothstep(.62,.8,sg.r*.5+ng.b*.5)),sand);}gN=normalize(mix(gN,normalize(vNW)+(vec3(nf.g+ng.a*.7,.5,ng.g+texture2D(tNoise,vL.xz*24.).g*.8)-vec3(.85,.5,.9))*.26,sand*.95));
-        float wet=1.-smoothstep(.004,.034+.020*nf.r,hgt);alb*=mix(vec3(1.),vec3(.36,.32,.27),wet*.88);alb=mix(alb,vec3(.13,.115,.065)*(.5+g2),wet*(1.-sand)*.45*nf.g);
+        float wet=1.-smoothstep(.004,.034+.020*nf.r,hgt);alb*=mix(vec3(1.),vec3(.52,.47,.42),sand*(1.-smoothstep(.007,.017,hgt+(ng.r-.5)*.006)));alb*=mix(vec3(1.),vec3(.36,.32,.27),wet*.88);alb=mix(alb,vec3(.13,.115,.065)*(.5+g2),wet*(1.-sand)*.45*nf.g);
         diffuseColor.rgb=alb;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.93,.42,wet*.8);')
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);')
@@ -185,6 +190,7 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
         float caus=pow(1.-abs(texture2D(tNoise,vW.xz*4.2+sl*.5+uTime*.012).g*2.-1.),6.)*exp(-wD*16.);
         diffuseColor.rgb=bed*absb*(1.+caus*.9)+body;
         float sh=texture2D(tNoise,vW.xz*7.+uTime*.02).a;wFoam=smoothstep(.020+.012*sin(uTime*.9+vW.x*7.),.0,wD+(sh-.5)*.022)*step(edge,0.)*.75*smoothstep(.35,.6,sh);
+        {float lap=.009+.0045*sin(uTime*.45+vW.x*4.+sh*3.);wFoam=max(wFoam,smoothstep(.0075,.0015,abs(wD-lap))*smoothstep(.25,.55,texture2D(tNoise,vW.xz*19.+uTime*.01).b)*.85*step(edge,0.));}
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.80,.78),wFoam);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.10,.8,wFoam);')
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(wN,0.)).xyz);')
