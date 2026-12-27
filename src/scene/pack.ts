@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import type { Cabin } from './cabin.ts';
-import { CASE_X, mix, studio, type Shot } from './shots.ts';
-import { clamp, lerp, mech, out3, smooth, track, track3 } from './tracks.ts';
+import { studio, type Shot } from './shots.ts';
+import { clamp, mech, out3, smooth, track, track3 } from './tracks.ts';
 
 const D = Math.PI / 180, FROM = 0.105, STEP = 0.0435, TAKES = 0.150;
 type Item = { key: string; at: [number, number, number]; turn: number; wide: [number, number]; tall: [number, number]; pose: [number, number, number]; soft: number; scale?: number; lid?: boolean; flip?: boolean };
@@ -33,12 +33,11 @@ const EYE = track3([[0, [0, 6.5, 12.4]], [0.10, [0, 6.6, 12.2]], [0.36, [-0.5, 8
 const AT = track3([[0, [0, 2.0, -0.7]], [0.10, [0, 1.95, -0.7]], [0.36, [-0.1, 1.15, -0.5]], [0.58, [0.15, 1.10, -0.5]], [0.68, [0.1, 1.2, -0.4]], [0.76, [0, 1.6, -0.3]], [0.85, [0, 1.6, 0]]]);
 const FOV = track([[0, 32], [0.36, 31], [0.58, 31], [0.76, 28], [0.85, 27]]);
 export function pack(f: number): Shot {
-  const lid = 1 - mech(0.695, 0.800, f), latch = 1 - mech(0.795, 0.835, f), up = mech(0.835, 0.945, f), t = smooth(0.80, 0.955, f);
-  const s = studio({ pose: { yaw: -90, lie: 1, lid, latch, explode: 0, handle: 0 }, eye: EYE(f), at: AT(f), fov: FOV(f), wide: 34, env: 1.35, turn: 0.30, sun: 3.7, exposure: 1.28, focus: 13, bloom: 0.12, close: f < 0.80 });
-  if (f <= 0.80) return s;
-  const end = studio({ pose: { yaw: -34, lie: 0, lid: 0, latch: 0, explode: 0, handle: 0 }, eye: [-2.4, 3.3, 24.0], at: [CASE_X, 4.35, 0], x: 0.44, wide: 23, tall: 0.10, focus: 18, shade: 0.35 });
-  const o = mix(s, end, t); o.pose = { yaw: lerp(-90, -34, smooth(0.87, 0.975, f)), lie: 1 - up, lid, latch, explode: 0, handle: out3(0.935, 0.992, f) * 0.72 }; o.close = false; o.x = 0.44 * up; o.at[0] = lerp(s.at[0], CASE_X, up); o.eye[0] = lerp(s.eye[0], end.eye[0], up); return o;
+  const lid = 1 - mech(0.695, 0.800, f), latch = 1 - mech(0.795, 0.835, f);
+  return studio({ pose: { yaw: -90, lie: 1, lid, latch, explode: 0, handle: 0 }, eye: EYE(f), at: AT(f), fov: FOV(f), wide: 34, env: 1.35, turn: 0.30, sun: 3.7, exposure: 1.28, focus: 13, bloom: 0.12, close: f < 0.80 });
 }
+/** Where packing ends: shut and locked. What comes next is in away.ts. */
+export const LOCKED = 0.845;
 
 /** A picture drawn with code: the passport's gold print, and the horn-like shell of the glasses. */
 function print(w: number, h: number, draw: (x: CanvasRenderingContext2D) => void, srgb = false) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')!); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; }
