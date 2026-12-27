@@ -1,7 +1,6 @@
 /* The suitcase: one model, one set of joints. Every section poses this same object. */
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { model } from './model.ts';
 import { brushed } from './maps.ts';
 
 export const UNIT = 10;                                   // the model is in metres, the world in 10 cm units
@@ -13,8 +12,7 @@ export type Cabin = Awaited<ReturnType<typeof loadCabin>>;
 
 export async function loadCabin(url: string, base: string) {
   const T = new THREE.TextureLoader(), cloth = async (n: string) => { const [c, b] = await Promise.all([T.loadAsync(`${base}tex/${n}-c.webp`), T.loadAsync(`${base}tex/${n}-n.webp`)]); c.colorSpace = THREE.SRGBColorSpace; for (const t of [c, b]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 12; } return { c, b }; };
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const [gltf, hide, wool] = await Promise.all([loader.loadAsync(url), cloth('leather'), cloth('wool')]);
+  const [gltf, hide, wool] = await Promise.all([model(url), cloth('leather'), cloth('wool')]);
   const root = gltf.scene.getObjectByName('UNPACK_CABIN_ROOT')!;
   const grain = brushed(), UV_SPAN = 4;
   const mm = (t: THREE.Texture, metres: number) => { const c = t.clone(); c.repeat.setScalar(UV_SPAN / metres); c.needsUpdate = true; return c; };

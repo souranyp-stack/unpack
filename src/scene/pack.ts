@@ -1,8 +1,7 @@
 /* The Art of Packing. Everything hangs in order around the open case, then goes to its own place, one after another.
    Seats are in the world's units (10 cm) with the case lying open; hanging places are parts of the frame, so any screen shows them all. */
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { model } from './model.ts';
 import type { Cabin } from './cabin.ts';
 import { studio, type Shot } from './shots.ts';
 import { clamp, mech, out3, smooth, track, track3 } from './tracks.ts';
@@ -49,9 +48,9 @@ const gold = () => print(704, 1000, (x) => {
 const shell = () => print(512, 512, (x) => { x.fillStyle = '#1b0d06'; x.fillRect(0, 0, 512, 512); let s = 3; const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; x.filter = 'blur(9px)'; for (let i = 0; i < 90; i++) { x.fillStyle = ['#8a4414', '#6b2f0c', '#a65e22', '#2a1207'][i % 4]; x.globalAlpha = 0.55; x.beginPath(); x.ellipse(r() * 512, r() * 512, 14 + r() * 46, 8 + r() * 22, r() * 3, 0, 7); x.fill(); } }, true);
 
 export async function createPack(base: string, cabin: Cabin, texts: string) {
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), T = new THREE.TextureLoader(), UV = 4, M = cabin.mats;
+  const T = new THREE.TextureLoader(), UV = 4, M = cabin.mats;
   const cloth = async (n: string, size: number) => { const l = await Promise.all(['c', 'n'].map((k) => T.loadAsync(`${base}tex/${n}-${k}.webp`))); l[0].colorSpace = THREE.SRGBColorSpace; for (const t of l) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 12; t.repeat.setScalar(UV / size); } return l; };
-  const [bag, shoe, cam, linen, wool, denim] = await Promise.all([loader.loadAsync(`${base}models/pack.glb`), loader.loadAsync(`${base}models/shoe.glb`), loader.loadAsync(`${base}models/camera.glb`), cloth('linen', 0.20), cloth('knit', 0.115), cloth('denim', 0.17)]);
+  const [bag, shoe, cam, linen, wool, denim] = await Promise.all([model(`${base}models/pack.glb`), model(`${base}models/shoe.glb`), model(`${base}models/camera.glb`), cloth('linen', 0.20), cloth('knit', 0.115), cloth('denim', 0.17)]);
   const C = (r: number, g: number, b: number) => new THREE.Color(r, g, b), fabric = ([map, normalMap]: THREE.Texture[], color: THREE.Color, k: number, sheen: number) => new THREE.MeshPhysicalMaterial({ map, normalMap, color, normalScale: new THREE.Vector2(k, k), roughness: 0.92, sheen, sheenRoughness: 0.55, sheenColor: color.clone().multiplyScalar(0.35) }), leather = M['Cognac leather'] as THREE.MeshPhysicalMaterial;
   const hide = (color: THREE.Color, rough: number) => { const m = leather.clone(); m.color.copy(color); m.roughness = rough; return m; }, plain = (color: THREE.ColorRepresentation, roughness: number, more: THREE.MeshPhysicalMaterialParameters = {}) => new THREE.MeshPhysicalMaterial({ color, roughness, ...more });
   const mats: Record<string, THREE.Material> = {

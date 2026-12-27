@@ -1,15 +1,15 @@
 # UNPACK
 
-A dark, cinematic, scroll-driven landing page for a fictional suitcase, The Cabin 01. The case rolls in, lies down, turns its latches and opens; a Mediterranean coast rises inside it and the camera flies through a sea arch to its village. The view folds into a paper map where visitors choose a destination. After a ride through the inside of the case, its parts and the shop, everything is packed, the case locks and tilts onto its wheels, and it rolls through the unfolded map into the place that was chosen.
+A dark, cinematic, scroll-driven landing page for a fictional suitcase, The Cabin 01. The case rolls in and waits a finger open, with light leaking out. It lies down, turns its latches and opens; a Mediterranean coast rises inside it and the camera flies through a sea arch to its village. Night falls there as you scroll, or as you drag the sun, and the camera backs out to find the open case glowing like a lantern. The view folds into a paper map where visitors choose a destination. After a ride through the inside of the case, its parts and the shop, everything is packed, the case locks and tilts onto its wheels, and it rolls through the unfolded map into the place that was chosen.
 
 ```bash
 npm install
 npm run dev      # http://localhost:5310
 npm run build    # static site in dist/
-npm test         # 34 browser tests against the build (run the build first; needs Google Chrome)
+npm test         # 37 browser tests against the build (run the build first; needs Google Chrome)
 ```
 
-`dist/` is plain static files with no calls to other servers. It is silent. Switch on gzip or Brotli for `.glb` files at your host: a full visit then downloads about 24 MB instead of 32.5 MB.
+`dist/` is plain static files with no calls to other servers. It is silent. The build squeezes the 3D models by itself (`vite.config.ts`), and the page unpacks them, so nothing has to be set up at your host.
 
 ## Make it yours
 
@@ -21,6 +21,10 @@ npm test         # 34 browser tests against the build (run the build first; need
 | The metal colour of each finish | `FINISH` in `src/scene/engine.ts` |
 | Camera path of the opening film | the tracks at the top of `src/scene/shots.ts` |
 | Camera for each part, close-up and the shop | `PARTS`, `MACROS` and `config` in `src/scene/shots.ts` |
+| The evening: its camera, and how fast night falls | `dusk` and `hourAt` in `src/scene/shots.ts` |
+| Sunset, moon and air colours, and the clock | `src/scene/hour.ts` |
+| How many windows and lanterns are lit | `PANE` in `src/scene/world.ts`, `src/scene/lamps.ts` |
+| How far the case stands open at the top | `AJAR` in `src/scene/engine.ts` |
 | The ride inside the case | `src/scene/inside.ts` |
 | What is packed, in which order and where it goes | `ITEMS` in `src/scene/pack.ts`; the list's words are `packing` in `src/content.json` |
 | The entrance | `enter()` in `src/scene/engine.ts`, `arrive()` in `src/scene/shots.ts` |
@@ -28,7 +32,7 @@ npm test         # 34 browser tests against the build (run the build first; need
 | The footer and the zip that opens it | `<footer>` in `index.html`, `src/ui/lining.ts`; its colours are at `footer` in `src/style.css` |
 | The zip on the right edge | `src/ui/zip.ts`, and `CHAPTERS` in `src/main.ts` |
 | Studio lights | `SOFTBOXES` in `src/scene/light.ts` |
-| How long each section scrolls | the `height` of `.film`, `.atlas`, `.craft`... in `src/style.css` |
+| How long each section scrolls | the `height` of `.film`, `.nightfall`, `.atlas`, `.craft`... in `src/style.css` |
 
 After changing the case, a finish, the light or a camera, run the dev server and then `node studio/stills.mjs a`, `b` and `c`. They redraw the pictures used by the version without motion and by the bag.
 

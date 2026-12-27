@@ -10,7 +10,7 @@ test('PageDown travels, and a violent scroll lands on a clean state', async ({ p
   const bad = await visit(page); await page.keyboard.press('PageDown'); await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(500);
   for (let i = 0; i < 14; i++) { await page.mouse.wheel(0, i % 2 ? -9000 : 16000); await page.waitForTimeout(60); }
   let last = -1; await expect.poll(async () => { const y = await page.evaluate(() => scrollY), same = y === last; last = y; return same; }, { intervals: [400] }).toBe(true);          // let the wheel run out first
-  await to(page, 'film', 0); const p = await pose(page); expect([p.pose.lid, p.pose.latch, p.pose.lie, p.grow.rock]).toEqual([0, 0, 0, 0]); expect(bad).toEqual([]);
+  await to(page, 'film', 0); const p = await pose(page); expect([p.pose.lie, p.grow.rock]).toEqual([0, 0]); await expect.poll(async () => (await pose(page)).pose.lid, { timeout: 8000 }).toBeCloseTo(0.0528, 3); expect(bad).toEqual([]);          // at the top it waits a finger open
 });
 test('a swipe scrolls the film on a phone, even across the 3D viewer', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), page = await ctx.newPage(); await visit(page); const cdp = await ctx.newCDPSession(page);

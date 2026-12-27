@@ -2,8 +2,7 @@
    nothing is swapped, only the camera's size changes. Four numbers grow it: rock, sea, town, plants. */
 import * as THREE from 'three';
 import { baker } from './light.ts';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { bytes as fetched, model } from './model.ts';
 import { noiseTex } from './maps.ts';
 import { Mirror } from './mirror.ts';
 import { HOUR, setHour } from './hour.ts';
@@ -21,8 +20,8 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
   const T = new THREE.TextureLoader(), aniso = Math.min(8, r.capabilities.getMaxAnisotropy());
   const tex = async (n: string, srgb = false) => { const t = await T.loadAsync(`${base}tex/${n}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   const [gltf, data, cliffC, cliffN, boulderC, boulderN, stoneC, stoneN, rubbleC, rubbleN, plasterC, plasterN, leafC, leafA, seaN] = await Promise.all([
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${base}models/coast.glb`),
-    fetch(`${base}models/coast.json`).then((x) => x.json()) as Promise<{ depth: { w: number; h: number; x: number; z: number; max: number; data: string }; grow: Record<string, number[][]> }>,
+    model(`${base}models/coast.glb`),
+    fetched(`${base}models/coast.json`).then((b) => JSON.parse(new TextDecoder().decode(b))) as Promise<{ depth: { w: number; h: number; x: number; z: number; max: number; data: string }; grow: Record<string, number[][]> }>,
     tex('cliff-c', true), tex('cliff-n'), tex('boulder-c', true), tex('boulder-n'), tex('stone-c', true), tex('stone-n'), tex('rubble-c', true), tex('rubble-n'), tex('plaster-c', true), tex('plaster-n'), tex('leaf-c', true), tex('leaf-a'), tex('sea-n'),
   ]);
   const noise = noiseTex();

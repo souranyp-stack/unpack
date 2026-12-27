@@ -2,8 +2,7 @@
    Beyond: the place itself, its photograph far away and real ground, walls, plants and stones under the wheels.
    One of the three is loaded, the one the visitor chose; the others only if they change their mind. */
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { model } from './model.ts';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bakeEnv } from './light.ts';
@@ -114,7 +113,6 @@ export async function createAway(base: string, r: THREE.WebGLRenderer, studioEnv
   const petal = () => { const g = new THREE.SphereGeometry(1, 7, 4, 0, Math.PI * 2, 0, 0.9).scale(0.8, 0.5, 1.1).translate(0, -0.45, 0); g.computeVertexNormals(); return g; };
 
   type Land = { group: THREE.Group; env: THREE.Texture; stands: THREE.Vector3[]; fade: [number, number]; move?: (time: number, z: number) => void };
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   /** Light from the photograph itself: the sky above, the ground below, and the same picture mirrored behind. */
   function sky(i: number, id: string, turn: number) {
     const P = PLACES[id], s = new THREE.Scene(), ball = new THREE.Mesh(new THREE.SphereGeometry(20, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { t: { value: pics[i].t }, h: { value: P.hor }, sun: { value: SUN }, k: { value: new THREE.Vector3(...P.sun) } }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -122,7 +120,7 @@ export async function createAway(base: string, r: THREE.WebGLRenderer, studioEnv
   }
 
   async function mediterranean(env: THREE.Texture): Promise<Land> {
-    const [stone, rubble, bits] = await Promise.all([load('terrace'), load('rubble'), loader.loadAsync(`${base}models/place-mediterranean.glb`)]), g = new THREE.Group(), rnd = seeded(7), END = -50, L = -15.2, R = 8.2;
+    const [stone, rubble, bits] = await Promise.all([load('terrace'), load('rubble'), model(`${base}models/place-mediterranean.glb`)]), g = new THREE.Group(), rnd = seeded(7), END = -50, L = -15.2, R = 8.2;
     const floor = laid(env, stone, 'terrace', 13, 'vec3(1.62,1.36,1.04)', 1.15, 'mix(.92,.58,smoothstep(.45,.9,hi))', { shade: GROUND, head: 'float hi_;', colour: 'float gr=dot(tx.rgb,vec3(.33));col=mix(vec3(gr)*vec3(1.72,1.44,1.10),col,.45);' });
     // the shader's roughness needs the height read just before it
     g.add(mesh(flat(L - 3, R + 3, DOOR.z + 0.5, END, 1, 1, () => 0), floor, false), mesh(new THREE.BoxGeometry(R - L + 6, 40, 1).translate((L + R) / 2, -20.02, END + 0.45), laid(env, rubble, 'rubble', 9, 'vec3(1.30,1.16,.98)', 1.2, '.92')));
@@ -142,7 +140,7 @@ export async function createAway(base: string, r: THREE.WebGLRenderer, studioEnv
   }
 
   async function alpine(env: THREE.Texture): Promise<Land> {
-    const [wood, bits] = await Promise.all([load('planks'), loader.loadAsync(`${base}models/place-alpine.glb`)]), g = new THREE.Group(), rnd = seeded(11), X0 = -10.6, X1 = 2.9, END = -49, boards: THREE.BufferGeometry[] = [], W = 1.42;
+    const [wood, bits] = await Promise.all([load('planks'), model(`${base}models/place-alpine.glb`)]), g = new THREE.Group(), rnd = seeded(11), X0 = -10.6, X1 = 2.9, END = -49, boards: THREE.BufferGeometry[] = [], W = 1.42;
     // boards across the way, each cut from its own piece of the photographed wood
     for (let z = DOOR.z + 0.6; z > END; z -= W + 0.09) { const l = X1 - X0 + rnd() * 0.5, b = new RoundedBoxGeometry(l, 0.42, W, 2, 0.055), p = b.attributes.position, n = b.attributes.normal, u = b.attributes.uv, col = Math.floor(rnd() * 5), off = rnd(), shade = 0.74 + rnd() * 0.42, c = new Float32Array(p.count * 3), flip = rnd() < 0.5 ? 1 : -1;
       for (let i = 0; i < p.count; i++) { const side = Math.abs(n.getY(i)) < 0.5; u.setXY(i, (col + 0.5 + (flip * (side ? p.getY(i) : p.getZ(i)) / W) * 0.90) / 5, p.getX(i) / 7.2 + off); const k = shade * (side ? 0.62 : 1); c.set([k, k * (0.99 + rnd() * 0.004), k], i * 3); }
@@ -161,7 +159,7 @@ export async function createAway(base: string, r: THREE.WebGLRenderer, studioEnv
   }
 
   async function kyoto(env: THREE.Texture): Promise<Land> {
-    const [path, gravel, moss, bits] = await Promise.all([load('path'), load('gravel'), load('moss'), loader.loadAsync(`${base}models/place-kyoto.glb`)]), g = new THREE.Group(), rnd = seeded(5);
+    const [path, gravel, moss, bits] = await Promise.all([load('path'), load('gravel'), load('moss'), model(`${base}models/place-kyoto.glb`)]), g = new THREE.Group(), rnd = seeded(5);
     const bend = (z: number) => CASE_X + 1.8 * smooth(-34, -62, z) + 0.7 * Math.sin(z * 0.11) * smooth(-6, -20, z), hill = (x: number, z: number) => { const s = Math.abs(x - bend(z)), k = smooth(7.0, 12.5, s); return k * (1.25 + 0.85 * Math.sin(x * 0.42 + z * 0.27) + 0.55 * Math.sin(z * 0.61 - x * 0.2)) * 0.8 + 0.14 * k * Math.sin(x * 2.1) * Math.sin(z * 1.8) - 0.10 * smooth(4.6, 5.2, s) * (1 - k); };
     const floor = laid(env, path, 'garden', 13, 'vec3(.80,.86,.92)', 1.0, 'bW', { shade: GROUND, uniforms: { tG: { value: gravel.c }, tGn: { value: gravel.n }, tM: { value: moss.c }, tMn: { value: moss.n } }, head: `uniform sampler2D tG,tGn,tM,tMn;float bend(float z){return ${CASE_X}+1.8*smoothstep(34.,62.,-z)+.7*sin(z*.11)*smoothstep(6.,20.,-z);}`,
       colour: `col=mix(vec3(dot(col,vec3(.33)))*vec3(.94,1.,1.07),col,.38)*.50;float s=abs(vB.x-bend(vB.z)),rg=(fbm2(vB.xz*.9)-.5)*1.5,isG=smoothstep(4.7,4.85,s+rg*.55+(1.-hi)*.35),isM=smoothstep(7.2,8.4,s+rg*1.4);

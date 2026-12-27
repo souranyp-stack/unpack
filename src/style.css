@@ -82,7 +82,8 @@ html.js:not(.still, .set) section:not(.film, .nightfall, .inside, .departure) .h
 .note::before { content: ''; position: absolute; z-index: -1; inset: -90px -140px -110px -160px; background: radial-gradient(closest-side, rgb(6 6 7 / .72), rgb(6 6 7 / .5) 45%, transparent); }
 .note.last { width: max-content; } .note .serif { padding-right: .1em; font: italic 400 clamp(52px, 6.4vw, 96px)/1 var(--serif); letter-spacing: -.015em; white-space: nowrap; }
 /* hold the sun: its path over the sea, with the sun itself as the handle */
-.sundial { position: absolute; right: calc(var(--gutter) + 28px); bottom: 60px; width: 264px; visibility: hidden; text-shadow: 0 1px 14px rgb(0 0 0 / .45); }
+.sundial { position: absolute; isolation: isolate; right: calc(var(--gutter) + 28px); bottom: 60px; width: 264px; visibility: hidden; text-shadow: 0 1px 14px rgb(0 0 0 / .45); }
+.sundial::before { content: ''; position: absolute; inset: -70px -90px -80px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgb(6 9 14 / .74), rgb(6 9 14 / .62) 45%, rgb(6 9 14 / .24) 75%, transparent); }
 .sundial label { display: flex; justify-content: space-between; font-size: 15px; } .sundial output { font-variant-numeric: tabular-nums; }
 .arc { position: relative; aspect-ratio: 240 / 76; margin-top: 12px; } .arc svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--ivory); stroke-width: 1.5; } .arc path:first-child { stroke-dasharray: 5 6; opacity: .75; } .arc path + path { opacity: .5; } .arc path { vector-effect: non-scaling-stroke; }
 .arc i { position: absolute; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: #ffd08a; box-shadow: 0 0 26px 6px rgb(255 170 80 / .65); transition: background .5s, box-shadow .5s, scale .3s var(--ease); }
