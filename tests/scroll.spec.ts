@@ -3,6 +3,7 @@ import { pose, to, visit } from './helpers.ts';
 
 test('the film runs forward, and scrolling back rebuilds every state', async ({ page }) => {
   const bad = await visit(page), stops = [0, 0.1, 0.19, 0.3, 0.45, 0.6, 0.77, 0.9, 1], down: unknown[] = [];
+  await to(page, 'film', 0.05); await expect.poll(() => page.evaluate(() => { const h = (window as any).__up.engine.hand; return h.gone + h.grip + Math.abs(h.rock); }), { timeout: 8000 }).toBe(0);          // the entrance, hurried along, is over
   for (const t of stops) { await to(page, 'film', t); down.push(await pose(page)); }
   for (const t of [...stops].reverse()) { await to(page, 'film', t); expect(await pose(page), `film at ${t}`).toEqual(down[stops.indexOf(t)]); }
   expect((down[2] as any).pose.latch).toBeGreaterThan(0.3); expect((down[4] as any).pose.lid).toBe(1); expect((down[5] as any).grow.town).toBeGreaterThan(0.95); expect((down[8] as any).grow.inside).toBe(1);
@@ -15,12 +16,12 @@ test('the ride goes down inside the case and comes out in the dark', async ({ pa
 });
 test('everything is packed in order, then straps, lid, latches and handle close the page', async ({ page }) => {
   const bad = await visit(page), things = () => page.evaluate(() => (window as any).__up.engine.things.things.filter((t: any) => !t.it.lid).map((t: any) => +t.g.position.distanceTo(t.seat).toFixed(2))), struck = () => page.locator('[data-list] li.in').count();
-  await page.waitForFunction(() => document.documentElement.classList.contains('packed'), null, { timeout: 20000 }); await to(page, 'finale', 0.18); await expect.poll(() => page.evaluate(() => (window as any).__up.engine.things.born)).toBe(1); expect(Math.min(...await things())).toBeGreaterThan(1); expect(await struck()).toBe(0); expect((await pose(page)).pose.lid).toBe(1);
-  await to(page, 'finale', 0.45); const mid = await struck(); expect(mid).toBeGreaterThan(2); expect(mid).toBeLessThan(9);
-  await to(page, 'finale', 0.735); expect(Math.max(...await things())).toBeLessThan(0.12); expect(await struck()).toBe(10);
-  await to(page, 'finale', 0.84); const c = await pose(page); expect(c.pose.lid).toBeLessThan(0.02);
+  await page.waitForFunction(() => document.documentElement.classList.contains('packed'), null, { timeout: 20000 }); await to(page, 'finale', 0.118); await expect.poll(() => page.evaluate(() => (window as any).__up.engine.things.born)).toBe(1); expect(Math.min(...await things())).toBeGreaterThan(1); expect(await struck()).toBe(0); expect((await pose(page)).pose.lid).toBe(1);
+  await to(page, 'finale', 0.294); const mid = await struck(); expect(mid).toBeGreaterThan(2); expect(mid).toBeLessThan(9);
+  await to(page, 'finale', 0.48); expect(Math.max(...await things())).toBeLessThan(0.12); expect(await struck()).toBe(10);
+  await to(page, 'finale', 0.55); const c = await pose(page); expect(c.pose.lid).toBeLessThan(0.02);
   await to(page, 'finale', 1); const d = await pose(page); expect([d.pose.latch, d.pose.lid, d.pose.lie].every((v: number) => Math.abs(v) < 1e-6)).toBe(true); expect(d.pose.handle).toBeGreaterThan(0.6); await expect(page.locator('.end')).toBeVisible();
-  await page.getByRole('button', { name: 'Add Cabin 01 to bag' }).click(); await expect(page.getByRole('dialog', { name: 'Your bag' })).toContainText('Graphite'); await page.keyboard.press('Escape'); await to(page, 'finale', 0.45); expect(await struck()).toBe(mid); expect(bad).toEqual([]);
+  await page.getByRole('button', { name: 'Add Cabin 01 to bag' }).click(); await expect(page.getByRole('dialog', { name: 'Your bag' })).toContainText('Graphite'); await page.keyboard.press('Escape'); await to(page, 'finale', 0.294); expect(await struck()).toBe(mid); expect(bad).toEqual([]);
 });
 test('the zip shows the way, takes you to a chapter and can be pulled', async ({ page }) => {
   const bad = await visit(page), zip = page.locator('.zip canvas'); await expect(page.locator('.zip')).toBeHidden(); await to(page, 'film', 0.3); await expect(page.locator('.zip')).toBeVisible();

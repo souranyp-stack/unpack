@@ -6,7 +6,7 @@ import { brushed } from './maps.ts';
 
 export const UNIT = 10;                                   // the model is in metres, the world in 10 cm units
 const D2R = Math.PI / 180;
-export type Pose = { yaw: number; lie: number; lid: number; latch: number; explode: number; handle: number };
+export type Pose = { yaw: number; lie: number; lid: number; latch: number; explode: number; handle: number; x?: number; z?: number; roll?: number; steer?: number; tip?: number; rock?: number };          // x, z: rolled this far from its place; roll: distance on the tyres; steer: where the casters point; tip: leaned back onto two wheels; rock: a small sway, all angles in degrees
 export const REST: Pose = { yaw: -36, lie: 0, lid: 0, latch: 0, explode: 0, handle: 0 };
 
 export type Cabin = Awaited<ReturnType<typeof loadCabin>>;
@@ -39,6 +39,7 @@ export async function loadCabin(url: string, base: string) {
   root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.material = mats[(m.material as THREE.Material).name] ?? m.material; m.castShadow = m.receiveShadow = true; m.userData.fine = m.material === mats['Linen thread']; });
 
   const node = (n: string) => root.getObjectByName(n)!;
+  const casters = ['WHEEL_BASE_L', 'WHEEL_BASE_R', 'WHEEL_LID_L', 'WHEEL_LID_R'].map((n) => ({ fork: node(`${n}_FORK`), tyre: node(`${n}_TYRE`) }));
   const names = ['LID_HINGE', 'LID_SHELL', 'LID_FRAME', 'LID_LINING', 'BASE_SHELL', 'BASE_FRAME', 'BASE_LINING', 'BASE_ROOMS', 'WHEEL_BASE_L', 'WHEEL_BASE_R', 'WHEEL_LID_L', 'WHEEL_LID_R', 'CARRY_SIDE', 'CARRY_TOP', 'HANDLE_RAILS', 'TELESCOPIC_HANDLE', 'LATCH_TOP', 'LATCH_FOOT'] as const;
   const N = Object.fromEntries(names.map((n) => [n, node(n)])) as Record<(typeof names)[number], THREE.Object3D>;
   const home = Object.fromEntries(names.map((n) => [n, N[n].position.clone()])) as Record<(typeof names)[number], THREE.Vector3>;
@@ -58,12 +59,17 @@ export async function loadCabin(url: string, base: string) {
   const touch: THREE.Vector4[] = [];
   for (const x of [-0.132, 0.132]) for (const z of [0.045, 0.185]) touch.push(new THREE.Vector4(x, -0.318, z, 0.0262));
   for (const x of [-0.165, 0.165]) for (const y of [-0.25, 0.25]) { touch.push(new THREE.Vector4(x, y, 0.0255, 0.0285)); touch.push(new THREE.Vector4(x, y, 0.2045, 0.0285)); }
+  const TYRE = 0.0262, PIVOT = new THREE.Vector3(0, -0.318, 0.045), qt = new THREE.Quaternion(), qr = new THREE.Quaternion(), side = new THREE.Vector3(1, 0, 0), pv = new THREE.Vector3(), shift = new THREE.Vector3();
   const q = new THREE.Quaternion(), qy = new THREE.Quaternion(), v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), fwd = new THREE.Vector3(0, 0, 1), mid = new THREE.Vector3(0, 0, 0.115), a = new THREE.Vector3(), b = new THREE.Vector3();
   const off = (n: (typeof names)[number], x: number, y: number, z: number) => N[n].position.set(home[n].x + x, home[n].y + y, home[n].z + z);
 
   function pose(p: Pose) {
     q.setFromAxisAngle(fwd, -90 * D2R * p.lie).multiply(qy.setFromAxisAngle(up, p.yaw * D2R));
+    // leaning back onto two wheels: it turns about their axle, which stays where it was on the ground
+    shift.set(0, 0, 0); if (p.tip || p.rock) { shift.copy(pv.copy(PIVOT).applyQuaternion(q)); if (p.rock) q.premultiply(qr.setFromAxisAngle(fwd, p.rock * D2R)); if (p.tip) q.multiply(qt.setFromAxisAngle(side, -p.tip * D2R)); shift.sub(pv.copy(PIVOT).applyQuaternion(q)); }
     tilt.quaternion.copy(q);
+    casters.forEach(({ fork, tyre }) => { fork.rotation.y = (p.steer ?? 0) * D2R; tyre.rotation.x = (p.roll ?? 0) / (TYRE * UNIT); });
+    stand.position.set(p.x ?? 0, 0, p.z ?? 0);
     // stand on whatever is lowest, so nothing floats or sinks while the case tips over
     let low = Infinity;
     for (const t of touch) low = Math.min(low, v.set(t.x, t.y, t.z).applyQuaternion(q).y - t.w);
@@ -71,6 +77,7 @@ export async function loadCabin(url: string, base: string) {
     // tip about the base edge: that edge keeps its place on the stone
     const phi = p.lie * 90 * D2R, cx = -2.75 + (-1.15 * Math.cos(phi) + 2.75 * Math.sin(phi));
     tilt.position.set(cx - v.x * UNIT, -low * UNIT, -v.z * UNIT);
+    if (p.tip || p.rock) { v.copy(mid).applyQuaternion(q); const m0 = pv.copy(mid).applyQuaternion(qr.setFromAxisAngle(fwd, -90 * D2R * p.lie).multiply(qy)); tilt.position.x = cx - m0.x * UNIT + shift.x * UNIT; tilt.position.z = -m0.z * UNIT + shift.z * UNIT; }
 
     const e = p.explode, open = p.lid * 105 * D2R;
     N.LID_HINGE.rotation.y = -open;
@@ -98,9 +105,9 @@ export async function loadCabin(url: string, base: string) {
   /* what the stone needs to know to darken under the case: footprint and the four tyres */
   const foot = { box: new THREE.Vector4(), on: new THREE.Vector2(), tyres: [0, 1, 2, 3].map(() => new THREE.Vector3()) };
   function ground(p: Pose, lift: number) {
-    const e = p.explode * 0.6; foot.box.set(tilt.position.x + v.copy(mid).applyQuaternion(q).x * UNIT, 0, Math.cos(p.yaw * D2R), Math.sin(p.yaw * D2R));
+    const e = p.explode * 0.6; foot.box.set(stand.position.x + tilt.position.x + v.copy(mid).applyQuaternion(q).x * UNIT, stand.position.z + tilt.position.z + v.z * UNIT, Math.cos(p.yaw * D2R), Math.sin(p.yaw * D2R));
     foot.on.set(Math.max(0, 1 - p.lie * 2.2) * (1 - e) / (1 + lift * 2), Math.max(0, p.lie - 0.72) / 0.28);
-    foot.tyres.forEach((t, i) => { const k = touch[i], far = k.z > 0.1 ? 0.170 : -0.105; v.set(k.x, k.y - p.explode * 0.085, k.z + p.explode * far).applyQuaternion(q).multiplyScalar(UNIT).add(tilt.position); t.set(v.x, v.z, Math.max(0, v.y - 0.262 + lift)); });
+    foot.tyres.forEach((t, i) => { const k = touch[i], far = k.z > 0.1 ? 0.170 : -0.105; v.set(k.x, k.y - p.explode * 0.085, k.z + p.explode * far).applyQuaternion(q).multiplyScalar(UNIT).add(tilt.position).add(stand.position); t.set(v.x, v.z, Math.max(0, v.y - 0.262 + lift)); });
   }
   pose(REST);
   return { foot, ground, stand, tilt, root, nodes: N, mats, shell: mats['Graphite anodized alloy'] as THREE.MeshPhysicalMaterial, trim: mats['Satin titanium edge'] as THREE.MeshPhysicalMaterial, pose };

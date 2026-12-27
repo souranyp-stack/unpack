@@ -16,18 +16,18 @@ export const KEY = -1.05;                            // the studio's light turne
 export const CASE_X = -3.9;                          // where the suitcase stands before it tips over
 
 const EYE = track3([
-  [0.00, [-2.45, 2.45, 19.4]], [0.10, [-0.6, 2.45, 15.4]], [0.165, [2.75, 1.95, 6.6]], [0.215, [2.72, 2.05, 6.2]], [0.30, [3.5, 4.4, 10.6]], [0.40, [3.9, 6.2, 14.4]],
+  [0.00, [-2.45, 2.55, 20.9]], [0.10, [-0.6, 2.45, 15.4]], [0.165, [2.75, 1.95, 6.6]], [0.215, [2.72, 2.05, 6.2]], [0.30, [3.5, 4.4, 10.6]], [0.40, [3.9, 6.2, 14.4]],
   [0.52, [3.45, 5.3, 12.6]], [0.64, [3.05, 4.25, 10.4]], [0.70, [2.62, 2.42, 5.3]], [0.735, [2.02, 1.42, 2.35]], [0.760, [1.46, 1.075, 0.90]], [0.785, [0.98, 1.035, 0.555]], [0.812, [0.50, 1.030, 0.435]],
   [0.860, [-0.02, 1.040, 0.600]], [0.915, [-0.22, 1.105, 0.960]], [0.965, [-0.16, 1.185, 1.260]], [1.00, [-0.14, 1.195, 1.300]],
 ]);
 const AT = track3([
-  [0.00, [CASE_X, 3.02, 0]], [0.10, [-1.7, 2.35, 0]], [0.165, [1.35, 1.20, 1.9]], [0.215, [1.30, 1.22, 1.9]], [0.30, [0.1, 1.9, -0.2]], [0.40, [0, 2.15, -0.3]],
+  [0.00, [CASE_X, 3.28, 0]], [0.10, [-1.7, 2.35, 0]], [0.165, [1.35, 1.20, 1.9]], [0.215, [1.30, 1.22, 1.9]], [0.30, [0.1, 1.9, -0.2]], [0.40, [0, 2.15, -0.3]],
   [0.52, [0, 1.85, -0.2]], [0.64, [0.05, 1.18, 0.0]], [0.70, [0.55, 1.08, 0.25]], [0.735, [0.80, 1.06, 0.45]], [0.760, [0.60, 1.055, 0.44]], [0.785, [0.10, 1.070, 0.34]], [0.812, [-0.60, 1.110, 0.02]],
   [0.860, [-0.88, 1.180, -0.36]], [0.915, [-0.58, 1.225, -0.50]], [0.965, [-0.24, 1.262, -0.52]], [1.00, [-0.21, 1.266, -0.52]],
 ]);
 const FOV = track([[0, 24], [0.10, 25], [0.165, 24], [0.215, 24], [0.40, 28], [0.64, 27], [0.72, 31], [0.785, 46], [0.86, 45], [1, 41]]);
 const WIDE = track([[0, 19], [0.10, 24], [0.165, 20], [0.215, 20], [0.40, 36], [0.64, 35], [0.72, 28], [0.785, 30], [1, 34]]);
-const FOCUS = track([[0, 17], [0.10, 13.6], [0.165, 5.0], [0.215, 4.6], [0.30, 10.6], [0.40, 14.4], [0.52, 13.0], [0.64, 11.3], [0.70, 5.9], [1, 3]]);
+const FOCUS = track([[0, 18.5], [0.10, 13.6], [0.165, 5.0], [0.215, 4.6], [0.30, 10.6], [0.40, 14.4], [0.52, 13.0], [0.64, 11.3], [0.70, 5.9], [1, 3]]);
 const BLUR = track([[0, 0], [0.10, 0.6], [0.165, 1.7], [0.215, 1.7], [0.30, 0.7], [0.46, 1.3], [0.56, 1.8], [0.64, 1.8], [0.71, 1.0], [0.745, 0], [1, 0]]);
 
 export function growth(p: number): Growth {
@@ -42,11 +42,17 @@ export function film(p: number): Shot {
     blur: BLUR(p), focus: FOCUS(p), exposure: lerp(1.35, 1.02, smooth(0.70, 0.80, p)), shade: 0.35 * (1 - smooth(0.05, 0.12, p)) + 0.42 * smooth(0.83, 0.92, p), fade: 1, bloom: lerp(0.10, 0.16, smooth(0.7, 0.8, p)), veil: [0, 0, 0],
   };
 }
+/** The case coasts in from the right on its own wheels. gone: how far it still has to roll; grip: how far its handle is up. */
+export const RUN = 7.8;
+export function arrive(s: Shot, p: number, gone: number, grip: number, rock: number): Shot {
+  const turn = (gone / RUN) ** 1.25 * 26, free = 1 - smooth(0.02, 0.12, p); s.pose.yaw -= turn * free; s.pose.x = gone; s.pose.roll = gone; s.pose.rock = rock * free; s.pose.handle = grip * 0.26 * free;
+  s.pose.steer = (90 - s.pose.yaw) * free; return s;          // the casters trail behind the way it came, and swing loose once it is off the ground
+}
 export const studio = (o: Partial<Shot> & { pose: Pose }): Shot => ({ lift: 0, grow: NONE, eye: [0, 0, 0], at: [0, 0, 0], fov: 24, wide: 20, x: 0, y: 0, env: 1, turn: KEY, sun: 0.5, blur: 0, focus: 17, exposure: 1.35, shade: 0, fade: 1, bloom: 0.1, veil: [0, 0, 0], ...o });
 export function mix(a: Shot, b: Shot, t: number): Shot {
   const o = { ...a, pose: { ...a.pose }, grow: { ...a.grow } } as Shot, n = (k: keyof Shot) => ((o[k] as number) = lerp(a[k] as number, b[k] as number, t));
   (['lift', 'fov', 'wide', 'x', 'y', 'env', 'turn', 'sun', 'blur', 'focus', 'exposure', 'shade', 'fade', 'bloom'] as const).forEach(n);
-  (Object.keys(o.pose) as (keyof Pose)[]).forEach((k) => (o.pose[k] = lerp(a.pose[k], b.pose[k], t))); (Object.keys(o.grow) as (keyof Growth)[]).forEach((k) => (o.grow[k] = lerp(a.grow[k], b.grow[k], t)));
+  (Object.keys({ ...a.pose, ...b.pose }) as (keyof Pose)[]).forEach((k) => (o.pose[k] = lerp(a.pose[k] ?? 0, b.pose[k] ?? 0, t))); (Object.keys(o.grow) as (keyof Growth)[]).forEach((k) => (o.grow[k] = lerp(a.grow[k], b.grow[k], t)));
   o.eye = a.eye.map((v, i) => lerp(v, b.eye[i], t)) as Shot['eye']; o.at = a.at.map((v, i) => lerp(v, b.at[i], t)) as Shot['at']; o.veil = a.veil.map((v, i) => lerp(v, b.veil[i], t)) as Shot['veil']; o.tall = lerp(a.tall ?? 0, b.tall ?? 0, t); return o;
 }
 
@@ -74,4 +80,4 @@ export const MACROS: Record<string, Shot> = {
 };
 
 /* ---- make it yours ---- */
-export const config = (yaw: number, open: number): Shot => studio({ pose: { yaw: yaw, lie: 0, lid: open * 0.92, latch: Math.min(1, open * 3), explode: 0, handle: 0 }, eye: [-2.9, 2.5, lerp(20.6, 23.0, open)], at: [CASE_X, 3.05, 0], x: lerp(-0.30, -0.24, open), wide: lerp(18, 25, open), tall: 0.15, focus: 18, env: lerp(1, 1.9, open), sun: lerp(0.5, 3.2, open), turn: KEY + 0.5 * open });
+export const config = (yaw: number, open: number): Shot => studio({ pose: { yaw: yaw, lie: 0, lid: open * 0.92, latch: Math.min(1, open * 3), explode: 0, handle: 0 }, eye: [-2.9, 2.6, lerp(21.8, 24.0, open)], at: [CASE_X, 3.25, 0], x: lerp(-0.30, -0.24, open), wide: lerp(18, 25, open), tall: 0.15, focus: 18, env: lerp(1, 1.9, open), sun: lerp(0.5, 3.2, open), turn: KEY + 0.5 * open });

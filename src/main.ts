@@ -20,6 +20,8 @@ const bag = createBag(still, BASE);
 $$('.button').forEach((b) => b.insertAdjacentHTML('beforeend', `<span class="latch" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="${b.matches('a') ? 'M2 8h11M9 4l4 4-4 4' : 'M8 3v10M3 8h10'}"/></svg><i></i></span>`));
 if (!coarse) document.addEventListener('pointermove', (e) => { const b = (e.target as Element).closest?.<HTMLElement>('.button,.swatches label'); if (b) { const r = b.getBoundingClientRect(); b.style.setProperty('--x', `${((e.clientX - r.left) / r.width) * 100}%`); } }, { passive: true });
 
+if (!coarse) $('#top').addEventListener('pointermove', (e) => { const t = $('#top'), r = t.getBoundingClientRect(); t.style.setProperty('--px', `${e.clientX - r.left}px`); t.style.setProperty('--py', `${e.clientY - r.top}px`); }, { passive: true });
+
 /* ---------- copy from content.json ---------- */
 const { product, destinations, parts, materials, packing } = content;
 $$('[data-notice]').forEach((n) => (n.textContent = product.notice)); $('[data-product-name]').textContent = product.name; $('[data-price]').textContent = money(product.price);
@@ -32,11 +34,22 @@ $('[data-list]').innerHTML = packing.list.map((p) => `<li>${p.title}</li>`).join
 
 /* ---------- 01 destinations: the sheet folds away and comes back as somewhere else ---------- */
 const tabs = $$<HTMLButtonElement>('[data-places] button'), placeText = $('[data-place-text]'), placePoster = $<HTMLImageElement>('[data-poster-destination]'); let folding: gsap.core.Timeline | null = null, shown = 0;
+/** The last picture names where the case is going, and lets you change your mind. */
+const closing = $<HTMLImageElement>('[data-poster-closing]'), others = $('[data-others]');
+function destination(i: number) {
+  $('[data-final-place]').textContent = `Next stop, ${destinations[i].stop}.`; others.innerHTML = destinations.map((d, k) => (k === i ? '' : `<button type="button" class="text-link" data-other="${k}">${d.title}</button>`)).join('');
+  if (still) { closing.src = still_(`closing-${destinations[i].id}`); closing.alt = `The Cabin 01 standing with its handle raised: ${destinations[i].alt.toLowerCase()}`; }
+}
+let leaving = false;
+others.addEventListener('click', async (e) => {
+  const b = (e.target as Element).closest<HTMLElement>('[data-other]'); if (!b || leaving) return; const i = Number(b.dataset.other), h = engine?.hand; if (!engine || !h) { choosePlace(i); others.querySelector('button')?.focus({ preventScroll: true }); return; }
+  leaving = true; try { const ready = engine.fetch(i); await gsap.to(h, { dip: 0, duration: 0.45, ease: 'power2.in', data: 'scene' }); await ready; choosePlace(i); folding?.progress(1); others.querySelector('button')?.focus({ preventScroll: true }); } catch (x) { console.warn('That destination could not load.', x); } gsap.to(h, { dip: 1, duration: 0.9, ease: 'power2.out', data: 'scene' }); leaving = false;
+});
 function choosePlace(i: number, focus = false) {
-  i = (i + tabs.length) % tabs.length; const d = destinations[i], same = i === state.place; state.place = i;
+  i = (i + tabs.length) % tabs.length; const d = destinations[i], same = i === state.place; state.place = i; destination(i);
   tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; }); if (focus) tabs[i].focus({ preventScroll: true }); tabs[i].parentElement!.scrollTo({ left: tabs[i].offsetLeft - 20, behavior: still ? 'auto' : 'smooth' });
-  $('#place-panel').setAttribute('aria-labelledby', tabs[i].id); placeText.innerHTML = `<strong>${d.subtitle}</strong><p>To pack: ${d.pack[0].toLowerCase()}${d.pack.slice(1)}</p>`; if (still) { placePoster.src = photo(d.image); placePoster.alt = d.alt; }
-  if (same || still) return; gsap.fromTo(placeText.children, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.075, ease: 'power3.out' });
+  $('#place-panel').setAttribute('aria-labelledby', tabs[i].id); placeText.innerHTML = `<strong>${d.subtitle}</strong><p>To pack: ${d.pack[0].toLowerCase()}${d.pack.slice(1)}</p>`; if (still) { placePoster.srcset = `${photo(d.image.replace('.webp', '-s.webp'))} 1280w, ${photo(d.image)} 3840w`; placePoster.sizes = '(max-width: 860px) 100vw, 56vw'; placePoster.src = photo(d.image); placePoster.alt = d.alt; }
+  engine?.choose(i); if (same || still) return; gsap.fromTo(placeText.children, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.075, ease: 'power3.out' });
   if (!engine?.atlas) return; const h = engine.hand, at = engine.atlas; folding?.kill();
   // drain the picture back to its map, fold it up, turn the packet over to a new cover, open it on the new ground, let the picture flood in
   const left = 1 - h.fold; folding = gsap.timeline({ defaults: { data: 'scene' } });
@@ -105,7 +118,8 @@ const first = window as unknown as { early?: EventListener; held?: HTMLFormEleme
 /* ---------- where we are on the page ---------- */
 const NAMES = ['film', 'atlas', 'inside', 'craft', 'closer', 'config', 'finale'] as const, stages = NAMES.map((n) => $(`[data-stage=${n}]`)), scroll = { y: 0 }; let spots: { top: number; span: number }[] = [], vh = 1, scrub: gsap.core.Tween | null = null;
 const measure = () => { vh = innerHeight; spots = stages.map((s) => ({ top: s.offsetTop, span: Math.max(1, s.offsetHeight - vh) })); $$('[data-at]').forEach((m) => { const s = m.closest('section')!; m.style.top = `${(s.offsetHeight - vh) * Number(m.dataset.at)}px`; }); };
-function where(y: number): Where { const h = spots.map((s) => clamp((y - s.top) / s.span)), g = spots.map((s) => clamp((y - s.top + vh) / vh)); return { film: h[0], toAtlas: g[1], atlas: h[1], toInside: g[2], inside: h[2], toCraft: g[3], craft: h[3], toCloser: g[4], closer: h[4], toConfig: g[5], config: h[5], toFinale: g[6] * 0.42 + clamp(h[6] / 0.15) * 0.58, finale: h[6] < 0.15 ? h[6] * 0.4 : 0.06 + ((h[6] - 0.15) / 0.85) * 0.94 }; }          // the case takes its time to lie down and open
+const PACKED = 0.562;                                      // how much of the last chapter is packing; the rest is the way out
+function where(y: number): Where { const h = spots.map((s) => clamp((y - s.top) / s.span)), g = spots.map((s) => clamp((y - s.top + vh) / vh)), k = Math.min(h[6] / PACKED, 1) * 0.8598; return { film: h[0], toAtlas: g[1], atlas: h[1], toInside: g[2], inside: h[2], toCraft: g[3], craft: h[3], toCloser: g[4], closer: h[4], toConfig: g[5], config: h[5], toFinale: g[6] * 0.42 + clamp(k / 0.15) * 0.58, finale: k < 0.15 ? k * 0.4 : 0.06 + ((k - 0.15) / 0.85) * 0.94, away: clamp((h[6] - PACKED) / (1 - PACKED)) }; }          // the case takes its time to lie down and open
 const ease3 = (t: number) => 1 - (1 - t) ** 3;
 const ranges = $$('[data-range]').map((el) => ({ el, of: (el.dataset.of ?? 'film') as 'film' | 'inside', r: el.dataset.range!.split(',').map(Number), lines: $$('.line > span', el), rest: $$('.text-link,.note > p:not(.big,.serif)', el) })), hero = $('[data-hero]'), end = $('[data-range-finale]'), endAt = end.dataset.rangeFinale!.split(',').map(Number), endLines = $$('.line > span', end), endRest = [...end.children].slice(1) as HTMLElement[], skip = $('[data-skip]'), foot = $('footer');
 function lines(ls: HTMLElement[], t: number, away: number) { ls.forEach((l, i) => { const k = ease3(clamp(t * 1.35 - i * 0.18)); l.style.transform = `translateY(${(1 - k) * 112 - away * 112}%)`; }); }
@@ -119,8 +133,8 @@ let PACK: typeof import('./scene/pack.ts') | null = null;
 function words(w: Where) {
   const gone = clamp((w.film - 0.018) / 0.05); hero.style.opacity = String(1 - gone); hero.style.translate = `0 ${-gone * 24}px`; hero.style.visibility = gone >= 1 ? 'hidden' : 'visible'; hero.inert = gone >= 1;
   for (const { el, of, r: [a, b, c, d], lines: ls, rest } of ranges) { const at = w[of], t = clamp((at - a) / (b - a)), o = clamp((at - c) / (d - c || 1)) + (of === 'film' ? clamp(w.toAtlas * 3.2) : 0), on = t > 0 && o < 1; el.style.visibility = on ? 'visible' : 'hidden'; if (!on) continue; lines(ls, t, ease3(clamp(o))); rest.forEach((x) => { x.style.opacity = String(clamp(t * 2 - 1) * (1 - clamp(o * 2))); }); }
-  tick_(w); const t = clamp((w.finale - endAt[0]) / (endAt[1] - endAt[0])); end.style.visibility = t > 0 ? 'visible' : 'hidden'; if (t > 0) { lines(endLines, t, 0); endRest.forEach((x, i) => { const k = ease3(clamp(t * 1.6 - 0.45 - i * 0.12)); x.style.opacity = String(k); x.style.transform = `translateY(${(1 - k) * 18}px)`; }); }
-  stand(shot ? scrollY : scroll.y); const f = clamp((w.finale - 0.93) / 0.05); foot.style.opacity = String(f); foot.style.visibility = f > 0 ? 'visible' : 'hidden';
+  tick_(w); const t = clamp((w.away - endAt[0]) / (endAt[1] - endAt[0])); end.style.visibility = t > 0 ? 'visible' : 'hidden'; if (t > 0) { lines(endLines, t, 0); endRest.forEach((x, i) => { const k = ease3(clamp(t * 1.6 - 0.45 - i * 0.12)); x.style.opacity = String(k); x.style.transform = `translateY(${(1 - k) * 18}px)`; }); }
+  stand(shot ? scrollY : scroll.y); const f = clamp((w.away - 0.93) / 0.05); foot.style.opacity = String(f); foot.style.visibility = f > 0 ? 'visible' : 'hidden';
   const s = clamp((w.film - 0.05) / 0.04) * (1 - clamp((w.film - 0.86) / 0.04)); skip.style.opacity = String(s); skip.style.visibility = s > 0 ? 'visible' : 'hidden';
 }
 /* ---------- panels: each set of words arrives once its scene has, and is gone before the next one starts ---------- */
@@ -181,7 +195,7 @@ async function boot() {
     const w = where(scroll.y); words(w); mark(w); zip?.set(scroll.y / ScrollTrigger.maxScroll(window), Math.min(0.05, ms / 1000)); craftSection.style.setProperty('--near', (engine!.hand.part * clamp((w.craft - 0.30) / 0.1) * (1 - clamp((w.craft - 0.74) / 0.08))).toFixed(3)); const drew = engine!.frame(w, ms / 1000); drawLeader(w); if (!drew || document.hidden || seen++ < 60 || ms > 200) return;
     if (ms > 21) { slow++; quick = 0; } else if (ms < 17.5) { quick++; slow = Math.max(0, slow - 0.5); } if (slow > 22 && engine!.scale > 0.63) { engine!.setScale(engine!.scale * 0.86); slow = 0; tries++; } else if (quick > 420 && engine!.scale < 1 && tries < 4) { engine!.setScale(engine!.scale * 1.12); quick = 0; }
   };
-  gsap.ticker.lagSmoothing(0); gsap.ticker.add(tick); freeze = (on) => (on ? gsap.ticker.remove(tick) : gsap.ticker.add(tick)); gsap.to(engine.hand, { light: 1, duration: 2.6, ease: 'power2.inOut', data: 'scene' });
+  gsap.ticker.lagSmoothing(0); gsap.ticker.add(tick); freeze = (on) => (on ? gsap.ticker.remove(tick) : gsap.ticker.add(tick)); gsap.to(engine.hand, { light: 1, duration: 2.2, ease: 'power2.inOut', data: 'scene' }); if (scrollY < 40 && !(location.hash && location.hash !== '#arrival')) engine.enter();
   try { await engine.loadRest(() => {}); } catch (e) { console.warn('The coast could not load, showing pictures instead.', e); gsap.ticker.remove(tick); return pictures(); }
   let still_at = 0, last_at = -1; const resting = () => { if (scrollY !== last_at) { last_at = scrollY; still_at = performance.now(); } return performance.now() - still_at > 450; }; engine.loadPack(resting).then(() => root.classList.add('packed')).catch((e) => console.warn('The things to pack could not load.', e));
   expose(); if (location.hash && location.hash !== '#arrival') go(location.hash, false); document.title === 'UNPACK: The Cabin 01' && root.classList.add('ready');

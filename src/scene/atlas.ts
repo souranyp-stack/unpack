@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createPaper, PANELS } from './paper.ts';
 import { NOISE } from './sky.ts';
 
-const ASPECT = 1672 / 941;
+const ASPECT = 16 / 9;
 /** Read a soft height field from a picture's own light and shade. */
 async function relief(img: HTMLImageElement) {
   const w = 256, h = 144, c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -29,8 +29,9 @@ export type SheetState = { fold: number; rest: number; develop: number; live: nu
 
 export async function createAtlas(urls: string[], covers: Cover[], live: THREE.Texture) {
   await Promise.all(['600 38px "Manrope Variable"', '500 84px "Manrope Variable"', '400 27px "Inter Variable"'].map((f) => document.fonts.load(f))).catch(() => {});
-  const pics = await Promise.all(urls.map(async (url, i) => { const im = new Image(); im.src = url; await im.decode(); const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return { t, h: await relief(im), c: cover(covers[i]) }; }));
-  const paper = createPaper(ASPECT), U = { tPic: { value: pics[0].t }, tH: { value: pics[0].h }, tCover: { value: pics[0].c as THREE.Texture }, tLive: { value: live }, tShape: { value: paper.tex }, uMid: { value: paper.centre }, uFold: { value: 0 }, uDev: { value: 1 }, uLive: { value: 1 }, uPaper: { value: 0 }, uRel: { value: 0 }, uAsp: { value: ASPECT }, uScreen: { value: ASPECT }, uTime: { value: 0 }, uGain: { value: 1 }, uTo: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3(0, 0, 0.5 / Math.tan(Math.PI / 12)) } };
+  const pics = await Promise.all(urls.map(async (url, i) => { const im = new Image(); im.src = url.replace('.webp', '-s.webp'); await im.decode();          // a small print first, the 4K one once the page is up
+     const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return { t, h: await relief(im), c: cover(covers[i]) }; }));
+  const paper = createPaper(ASPECT), U = { tPic: { value: pics[0].t }, tH: { value: pics[0].h }, tCover: { value: pics[0].c as THREE.Texture }, tLive: { value: live }, tShape: { value: paper.tex }, uMid: { value: paper.centre }, uFold: { value: 0 }, uDev: { value: 1 }, uLive: { value: 1 }, uPaper: { value: 0 }, uRel: { value: 0 }, uAsp: { value: ASPECT }, uScreen: { value: ASPECT }, uTime: { value: 0 }, uGain: { value: 1 }, uHole: { value: 0 }, uTo: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3(0, 0, 0.5 / Math.tan(Math.PI / 12)) } };
   const mat = new THREE.ShaderMaterial({
     side: THREE.DoubleSide, uniforms: U,
     vertexShader: `uniform float uRel;uniform sampler2D tH;uniform highp sampler2D tShape;uniform vec4 uMid;uniform mat4 uTo;varying vec2 vUv,vDark;varying vec3 vP,vN,vTu,vTv;varying float vRow;
@@ -40,7 +41,7 @@ export async function createAtlas(urls: string[], covers: Cover[], live: THREE.T
         vDark=vec2(texelFetch(tShape,ivec2(k.x,2),0).r,texelFetch(tShape,ivec2(k.x,2),0).g);vRow=texelFetch(tShape,ivec2(k.y,3),0).r;
         mat3 R=mat3(uTo*modelMatrix);vN=normalize(R*n);vTu=normalize(R*vec3(c.w,-c.z*r.z,-c.z*r.w));vTv=normalize(R*vec3(0.,r.w,-r.z));
         vec4 w=modelMatrix*vec4(p,1.);vP=(uTo*w).xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: `uniform sampler2D tPic,tH,tLive,tCover;uniform float uDev,uLive,uPaper,uFold,uRel,uAsp,uScreen,uTime,uGain;uniform vec3 uEye;varying vec2 vUv,vDark;varying vec3 vP,vN,vTu,vTv;varying float vRow;${NOISE}
+    fragmentShader: `uniform sampler2D tPic,tH,tLive,tCover;uniform float uDev,uLive,uPaper,uFold,uRel,uAsp,uScreen,uTime,uGain,uHole;uniform vec3 uEye;varying vec2 vUv,vDark;varying vec3 vP,vN,vTu,vTv;varying float vRow;${NOISE}
       float line(float v,float w){float f=fract(v),d=fwidth(v);return 1.-smoothstep(w*d,(w+1.)*d,min(f,1.-f));}
       void main(){
         vec3 N=normalize(vN),V=normalize(uEye-vP);bool front=dot(N,V)>0.;
@@ -54,7 +55,8 @@ export async function createAtlas(urls: string[], covers: Cover[], live: THREE.T
           // the picture floods in along its own contours, low ground first
           float t=uDev*1.16-.08,rv=smoothstep(h-.018,h+.018,t+(fib-.5)*.02);c=mix(map,pic,rv);float e=smoothstep(.045,.0,abs(h-t))*step(.001,uDev)*step(uDev,.999);c+=vec3(1.25,.78,.36)*e*.55;
           vec2 lu=vUv-.5;if(uScreen>uAsp)lu.y*=uScreen/uAsp;else lu.x*=uAsp/uScreen;lu=1.-abs(1.-abs(lu+.5));
-          float lt=uLive*1.16-.08,lv=uLive>=.999?1.:smoothstep(h-.02,h+.02,lt);vec3 lc=texture2D(tLive,lu).rgb;c=mix(c,lc,lv);float le=smoothstep(.04,.0,abs(h-lt))*step(.001,uLive)*step(uLive,.998);c+=vec3(1.25,.78,.36)*le*.5;
+          float lt=uLive*1.16-.08,lv=uLive>=.999?1.:smoothstep(h-.02,h+.02,lt);vec2 mh=min(vUv,1.-vUv)*vec2(uAsp,1.);bool inn=min(mh.x,mh.y)>.0125;if(uHole>.5&&inn&&lv>.5)discard;          // as a window: where the picture has opened there is no paper left
+          vec3 lc=texture2D(tLive,lu).rgb;if(uHole>.5)lc=c;c=mix(c,lc,lv);float le=smoothstep(.04,.0,abs(h-lt))*step(.001,uLive)*step(uLive,.998);c+=vec3(1.25,.78,.36)*le*.5;
           vec2 m=min(vUv,1.-vUv)*vec2(uAsp,1.);float bd=1.-smoothstep(.0125,.0137,min(m.x,m.y));c=mix(c,vec3(.50,.475,.43)*(.86+.24*fib),bd*uPaper);          // the bare edge of the print
         }else{
           c=vec3(.036,.0375,.040)*(.72+.56*fib);
@@ -84,8 +86,12 @@ export async function createAtlas(urls: string[], covers: Cover[], live: THREE.T
         float s=box(q-vec2(.055,-.075),uAt.zw*.5,.10);c*=1.-.86*s;gl_FragColor=vec4(mix(vec3(.0030,.0033,.0036),c,uOn),1.);}` })); wall.position.z = -0.34; wall.renderOrder = -1;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0.0030, 0.0033, 0.0036); scene.add(wall, mesh);
   return {
-    scene, mesh, twin, aspect: ASPECT, U, pictures: pics,
+    scene, mesh, twin, aspect: ASPECT, get tall() { return paper.size.y; }, U, pictures: pics,
     show(i: number) { U.tPic.value = pics[i].t; U.tH.value = pics[i].h; U.tCover.value = pics[i].c; },
+    /** Swap each small print for its 4K one, one at a time, starting with the one that is showing. */
+    async sharpen(r: THREE.WebGLRenderer, pause: () => Promise<void>) {
+      for (const [i, url] of urls.entries()) { const im = new Image(); im.src = url; try { await im.decode(); } catch { continue; } await pause(); const t = pics[i].t; t.dispose(); t.image = im; t.anisotropy = Math.min(16, r.capabilities.getMaxAnisotropy()); t.needsUpdate = true; r.initTexture(t); }
+    },
     /** A picture cannot be drawn onto itself: let go of the live view while the sheet is in it. */
     detach(on: boolean) { U.tLive.value = on ? none : live; },
     /** Put the pool of light and the shadow behind the sheet. */

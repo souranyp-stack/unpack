@@ -196,7 +196,7 @@ function half(isLid: boolean) {
   shell.push({ mat: SHELL, geo: sweep(shellProfile(), OUT, R, true) });
   shell.push({ mat: SHELL, geo: face(), bare: true });
   for (let i = 0; i < 11; i++) shell.push({ mat: SHELL, geo: flute(-0.19 + i * 0.038, i === 0 || i === 10 ? 0.112 : 0.142) });
-  if (isLid) { const m = new THREE.Matrix4().makeBasis(new V(-1, 0, 0), new V(0, 1, 0), new V(0, 0, -1)).setPosition(0, 0.2145, -D - 0.0020); shell.push({ mat: TRIM, geo: box(0.056, 0.0125, 0.0022, 0.0010, 0, 0.2145, -D - 0.0018, 4) }, ...wordmark(0.0052, 0.0004, BLACK).map((g) => ({ mat: g.mat, geo: move(g.geo, m.clone().multiply(T(0, 0, 0.0010))) }))); }
+  if (isLid) { const m = new THREE.Matrix4().makeBasis(new V(1, 0, 0), new V(0, 1, 0), new V(0, 0, -1)).setPosition(0, 0.2145, -D - 0.0020); shell.push({ mat: TRIM, geo: box(0.056, 0.0125, 0.0022, 0.0010, 0, 0.2145, -D - 0.0018, 4) }, ...wordmark(0.0056, 0.0005, BRS).map((g) => ({ mat: g.mat, geo: move(g.geo, m.clone().multiply(T(0, 0, 0.0010))) }))); }
   // the frame at the seam: an extruded rail with a machined line down its middle
   frame.push({ mat: TRIM, geo: sweep([{ d: 0.0105, z: -0.0006 }, { d: 0.0002, z: -0.0006 }, { d: -0.0010, z: -0.0009 }, { d: -0.0018, z: -0.0018 }, { d: -0.0018, z: -0.0034 }, { d: -0.0008, z: -0.0042 }, { d: -0.0008, z: -0.0046 }, { d: -0.0018, z: -0.0054 }, { d: -0.0018, z: -0.0076 }, { d: -0.0010, z: -0.0086 }, { d: 0.0010, z: -0.0090 }], OUT, R, true) });
   frame.push({ mat: TRIM, geo: sweep([{ d: 0.0105, z: -0.0006 }, { d: 0.0112, z: -0.0014 }, { d: 0.0112, z: -0.0080 }], OUT, R) });
@@ -224,21 +224,33 @@ function half(isLid: boolean) {
 const toBase = T(0, 0, D), toLid = T(-HINGE[0], -HINGE[1], 0).multiply(new THREE.Matrix4().makeScale(1, 1, -1));
 const place = (parts: Part[], m: THREE.Matrix4) => parts.map((p) => ({ ...p, geo: move(p.geo, m) }));
 
-/* ---------- wheels: a mount, a turning fork and two tyres with turned hubs ---------- */
-function pod(x: number, z: number): Part[] {
-  const p: Part[] = [], y0 = -L;
-  p.push({ mat: BLACK, geo: box(0.060, 0.020, 0.052, 0.009, x, y0 - 0.003, z) });
-  p.push({ mat: TRIM, geo: move(lathe([[0, 0], [0.0165, 0], [0.0175, 0.0008], [0.0175, 0.0032], [0, 0.0032]], 36), T(x, y0 - 0.0166, z)) });
-  const cy = y0 - 0.0430, r = 0.0262;
-  p.push({ mat: BLACK, geo: box(0.017, 0.034, 0.030, 0.007, x, y0 - 0.031, z) });
-  p.push({ mat: BLACK, geo: box(0.050, 0.011, 0.034, 0.005, x, y0 - 0.0195, z) });
+/* ---------- wheels: a fixed mount, a fork that swivels under it, and a pair of tyres that roll ---------- */
+const TRAIL = 0.0065, AXLE = 0.0430, TYRE = 0.0262;          // the axle sits a little behind the pivot, which is what makes a caster follow
+function pod(name: string, x: number, z: number, at: [number, number, number] = [0, 0, 0]): Branch {
+  const mount: Part[] = [], fork: Part[] = [], tyre: Part[] = [], y0 = -L, X = x + at[0], Z = z + at[2];
+  mount.push({ mat: BLACK, geo: box(0.060, 0.020, 0.052, 0.009, X, y0 - 0.003, Z) });
+  mount.push({ mat: TRIM, geo: move(lathe([[0, 0], [0.0165, 0], [0.0175, 0.0008], [0.0175, 0.0032], [0, 0.0032]], 36), T(X, y0 - 0.0166, Z)) });
+  // the fork, drawn around its own pin; it trails toward +z
+  const fy = y0 - 0.0166, fall = -(AXLE - 0.0166);
+  fork.push({ mat: BLACK, geo: box(0.050, 0.011, 0.036, 0.005, 0, -0.0035, TRAIL * 0.4) });
+  fork.push({ mat: BLACK, geo: box(0.0165, 0.036, 0.030, 0.007, 0, -0.0165, TRAIL * 0.8) });
+  fork.push({ mat: TRIM, geo: move(lathe([[0, -0.0010], [0.0085, -0.0010], [0.0095, 0], [0.0095, 0.0022], [0, 0.0022]], 32), T(0, -0.0012, 0)) });
+  const r = TYRE;
   for (const s of [-1, 1]) {
-    const m = T(x + s * 0.0165, cy, z).multiply(new THREE.Matrix4().makeRotationZ((-s * Math.PI) / 2));
-    p.push({ mat: RUBBER, geo: move(lathe([[0.0195, -0.0072], [r - 0.003, -0.0072], [r - 0.0009, -0.0062], [r, -0.0044], [r, -0.0026], [r - 0.0010, -0.0022], [r - 0.0010, -0.0014], [r, -0.0010], [r, 0.0010], [r - 0.0010, 0.0014], [r - 0.0010, 0.0022], [r, 0.0026], [r, 0.0044], [r - 0.0009, 0.0062], [r - 0.003, 0.0072], [0.0200, 0.0074], [0.0195, 0.0062]], 64), m) });
-    p.push({ mat: HUB, geo: move(lathe([[0.0196, 0.0056], [0.0188, 0.0064], [0.0176, 0.0060], [0.0168, 0.0052], [0.004, 0.0046], [0.0034, 0.0056], [0, 0.0058]], 64), m) });
-    p.push({ mat: BLACK, geo: move(lathe([[0, -0.0070], [0.0196, -0.0070]], 32), m) });
+    const m = T(s * 0.0165, 0, 0).multiply(new THREE.Matrix4().makeRotationZ((-s * Math.PI) / 2));
+    tyre.push({ mat: RUBBER, geo: move(lathe([[0.0195, -0.0072], [r - 0.003, -0.0072], [r - 0.0009, -0.0062], [r, -0.0044], [r, -0.0026], [r - 0.0010, -0.0022], [r - 0.0010, -0.0014], [r, -0.0010], [r, 0.0010], [r - 0.0010, 0.0014], [r - 0.0010, 0.0022], [r, 0.0026], [r, 0.0044], [r - 0.0009, 0.0062], [r - 0.003, 0.0072], [0.0200, 0.0074], [0.0195, 0.0062]], 64), m) });
+    // a turned rim, five spokes and their bolts: something for the eye to follow as it rolls
+    tyre.push({ mat: HUB, geo: move(lathe([[0.0196, 0.0056], [0.0188, 0.0066], [0.0176, 0.0066], [0.0166, 0.0052], [0.0164, 0.0018]], 64), m) });
+    tyre.push({ mat: BLACK, geo: move(lathe([[0.0170, 0.0020], [0, 0.0020]], 40), m) }, { mat: BLACK, geo: move(lathe([[0, -0.0070], [0.0196, -0.0070]], 32), m) });
+    tyre.push({ mat: HUB, geo: move(lathe([[0.0058, 0.0018], [0.0058, 0.0058], [0.0050, 0.0068], [0.0022, 0.0068], [0.0018, 0.0060], [0, 0.0060]], 40), m) });
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2, turn = new THREE.Matrix4().makeRotationX(a), sx = s * (0.0165 + 0.0040);
+      tyre.push({ mat: HUB, geo: move(box(0.0034, 0.0128, 0.0040, 0.0010, sx, 0.0112, 0, 2), turn) });
+      tyre.push({ mat: TRIM, geo: move(move(lathe([[0, 0.0007], [0.0009, 0.0007], [0.0012, 0.0004], [0.0012, -0.0004]], 14), T(s * (0.0165 + 0.0069), 0.0036, 0).multiply(new THREE.Matrix4().makeRotationZ((-s * Math.PI) / 2))), turn) });
+    }
+    for (let i = 0; i < 18; i++) tyre.push({ mat: RUBBER, geo: move(box(0.0006, 0.0026, 0.0011, 0.0002, s * (0.0165 + 0.0073), 0.0218, 0, 1), new THREE.Matrix4().makeRotationX((i / 18) * Math.PI * 2)) });          // moulded marks on the tyre's wall
   }
-  return p;
+  return { name, parts: mount, kids: [{ name: `${name}_FORK`, at: [X, fy, Z], parts: fork, kids: [{ name: `${name}_TYRE`, at: [0, fall, TRAIL], parts: tyre }] }] };
 }
 
 /* ---------- a latch: a recessed frame split at the seam, and a flap that turns on a barrel ---------- */
@@ -345,7 +357,7 @@ const root: Branch = {
       { name: 'BASE_SHELL', parts: [...place([...b.shell, ...b.guards], toBase), ...cup, ...shiftY(ring(-1), LY, toBase), ...shiftY(ring(-1), -LY, toBase), ...dials(0, 0.0968)] },
       { name: 'BASE_FRAME', parts: [...place(b.frame, toBase), ...hinges] },
       { name: 'BASE_LINING', parts: place(b.lining, toBase), kids: [{ name: 'BASE_ROOMS', at: [0, 0, D + BASE_FLOOR], parts: place(b.rooms, T(0, 0, -BASE_FLOOR)) }] },          // the dividers fold down onto the floor
-      { name: 'WHEEL_BASE_L', parts: pod(-0.132, 0.045) }, { name: 'WHEEL_BASE_R', parts: pod(0.132, 0.045) },
+      pod('WHEEL_BASE_L', -0.132, 0.045), pod('WHEEL_BASE_R', 0.132, 0.045),
       { name: 'CARRY_SIDE', parts: carry(new V(W - 0.001, 0, 0.066), new V(0, 1, 0), new V(1, 0, 0), 0.066, 0.0180) },
       { name: 'CARRY_TOP', parts: carry(new V(0, L - 0.0008, 0.070), new V(1, 0, 0), new V(0, 1, 0), 0.066, 0.0185) },
       { name: 'HANDLE_RAILS', parts: tel.rails },
@@ -355,7 +367,7 @@ const root: Branch = {
       { name: 'LID_SHELL', parts: [...place([...l.shell, ...l.guards], toLid), ...lidLeaf, ...[LY, -LY].flatMap((y) => shiftY([...ring(1), ...knuckles()], y, T(-HINGE[0], 0, 0)))] },
       { name: 'LID_FRAME', parts: place(l.frame, toLid) },
       { name: 'LID_LINING', parts: place(l.lining, toLid) },
-      { name: 'WHEEL_LID_L', parts: place(pod(-0.132, 0.185 - D), T(-HINGE[0], 0, 0)) }, { name: 'WHEEL_LID_R', parts: place(pod(0.132, 0.185 - D), T(-HINGE[0], 0, 0)) },
+      pod('WHEEL_LID_L', -0.132, 0.185 - D, [-HINGE[0], 0, 0]), pod('WHEEL_LID_R', 0.132, 0.185 - D, [-HINGE[0], 0, 0]),
       latch(LY, 'LATCH_TOP'), latch(-LY, 'LATCH_FOOT'),
     ] },
   ],
@@ -366,7 +378,7 @@ const mats = {
   [RUBBER]: { color: [0.012, 0.013, 0.015], metal: 0, rough: 0.82 },
   [LIN]: { color: [0.05, 0.05, 0.055], metal: 0, rough: 0.95 }, [LEA]: { color: [0.25, 0.10, 0.04], metal: 0, rough: 0.5 }, [BRS]: { color: [0.6, 0.42, 0.2], metal: 1, rough: 0.3 }, [THR]: { color: [0.6, 0.5, 0.4], metal: 0, rough: 0.8 },
 } as const;
-const flat = (b: Branch, at = new V()): { parts: Part[]; at: THREE.Vector3; receive: boolean }[] => { const o = at.clone().add(new V(...(b.at ?? [0, 0, 0]))); return [{ parts: b.parts ?? [], at: o, receive: b.name !== 'TELESCOPIC_HANDLE' }, ...(b.kids ?? []).flatMap((k) => flat(k, o))]; };
+const flat = (b: Branch, at = new V()): { parts: Part[]; at: THREE.Vector3; receive: boolean }[] => { const o = at.clone().add(new V(...(b.at ?? [0, 0, 0]))); return [{ parts: b.parts ?? [], at: o, receive: b.name !== 'TELESCOPIC_HANDLE' && !b.name.endsWith('_TYRE') }, ...(b.kids ?? []).flatMap((k) => flat(k, o))]; };
 for (const k of root.kids!) bakeAO(flat(k));
 for (const k of root.kids!) for (const g of flat(k)) for (const p of g.parts) { const U = p.geo.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) / UV_SPAN + 0.5, U.getY(i) / UV_SPAN + 0.5); }          // metres, squeezed into 0..1 so they pack small
 for (const k of root.kids!) for (const g of [k, ...(k.kids ?? [])]) { const by: Record<string, number> = {}; for (const p of g.parts ?? []) by[p.mat] = (by[p.mat] ?? 0) + p.geo.index!.count / 3; if (g.parts) console.log(g.name, Object.entries(by).map(([m, n]) => `${m.split(' ')[1]} ${Math.round(n / 1000)}k`).join(', ')); }
