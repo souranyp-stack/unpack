@@ -260,7 +260,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 114510,
+  "bytes": 118838,
   "status": "final"
  },
  {
@@ -276,7 +276,7 @@
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 237454,
+  "bytes": 329410,
   "status": "final"
  },
  {
@@ -300,7 +300,7 @@
   "source": "`npx tsx studio/coast.ts`",
   "licence": "Original, made for this template",
   "size": "",
-  "bytes": 3384860,
+  "bytes": 8230684,
   "status": "final"
  },
  {
@@ -308,7 +308,7 @@
   "source": "`npx tsx studio/coast.ts`",
   "licence": "Original, made for this template",
   "size": "",
-  "bytes": 108602,
+  "bytes": 317656,
   "status": "final"
  },
  {
@@ -385,18 +385,18 @@
  },
  {
   "path": "public/tex/cliff-c.webp",
-  "source": "https://polyhaven.com/a/marble_cliff_04 (colour), re-encoded",
+  "source": "https://polyhaven.com/a/marble_cliff_01 (colour), re-encoded",
   "licence": "CC0 1.0",
   "size": "2048 x 2048",
-  "bytes": 983046,
+  "bytes": 587230,
   "status": "final"
  },
  {
   "path": "public/tex/cliff-n.webp",
-  "source": "https://polyhaven.com/a/marble_cliff_04 (normal), re-encoded",
+  "source": "https://polyhaven.com/a/marble_cliff_01 (normal), re-encoded",
   "licence": "CC0 1.0",
   "size": "2048 x 2048",
-  "bytes": 488658,
+  "bytes": 410218,
   "status": "final"
  },
  {
@@ -432,6 +432,22 @@
   "status": "final"
  },
  {
+  "path": "public/tex/leaf-a.webp",
+  "source": "Leaf sheet (cut-out): `node studio/leaves.mjs`, from Poly Haven plants island_tree_02, searsia_burchellii, searsia_lucida; pine, cypress and blossom are drawn",
+  "licence": "CC0 1.0",
+  "size": "2048 x 1024",
+  "bytes": 237584,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/leaf-c.webp",
+  "source": "Leaf sheet (colour): `node studio/leaves.mjs`, from Poly Haven plants island_tree_02, searsia_burchellii, searsia_lucida; pine, cypress and blossom are drawn",
+  "licence": "CC0 1.0",
+  "size": "2048 x 1024",
+  "bytes": 298390,
+  "status": "final"
+ },
+ {
   "path": "public/tex/leather-c.webp",
   "source": "https://polyhaven.com/a/brown_leather (colour), re-encoded",
   "licence": "CC0 1.0",
@@ -464,19 +480,43 @@
   "status": "final"
  },
  {
-  "path": "public/tex/roof-c.webp",
-  "source": "https://polyhaven.com/a/clay_roof_tiles_02 (colour), re-encoded",
+  "path": "public/tex/plaster-c.webp",
+  "source": "https://polyhaven.com/a/sandstone_cracks (colour), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 193504,
+  "bytes": 291450,
   "status": "final"
  },
  {
-  "path": "public/tex/roof-n.webp",
-  "source": "https://polyhaven.com/a/clay_roof_tiles_02 (normal), re-encoded",
+  "path": "public/tex/plaster-n.webp",
+  "source": "https://polyhaven.com/a/sandstone_cracks (normal), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 333668,
+  "bytes": 355548,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/rubble-c.webp",
+  "source": "https://polyhaven.com/a/coral_stone_wall (colour), re-encoded",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 164416,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/rubble-n.webp",
+  "source": "https://polyhaven.com/a/coral_stone_wall (normal), re-encoded",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 331844,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/sea-n.webp",
+  "source": "Sea waves, computed: `node studio/waves.mjs`",
+  "licence": "Original, made for this template",
+  "size": "1024 x 1024",
+  "bytes": 197060,
   "status": "final"
  },
  {
@@ -496,19 +536,19 @@
   "status": "final"
  },
  {
-  "path": "public/tex/wall-c.webp",
-  "source": "https://polyhaven.com/a/castle_wall_slates (colour), re-encoded",
+  "path": "public/tex/stone-c.webp",
+  "source": "https://polyhaven.com/a/yellow_stone_wall (colour), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 297468,
+  "bytes": 250656,
   "status": "final"
  },
  {
-  "path": "public/tex/wall-n.webp",
-  "source": "https://polyhaven.com/a/castle_wall_slates (normal), re-encoded",
+  "path": "public/tex/stone-n.webp",
+  "source": "https://polyhaven.com/a/yellow_stone_wall (normal), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 494540,
+  "bytes": 297712,
   "status": "final"
  },
  {

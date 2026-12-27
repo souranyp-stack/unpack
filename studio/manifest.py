@@ -1,7 +1,7 @@
 # Lists every file the site ships.  python3 studio/manifest.py  ->  docs/ASSETS.md and docs/assets.json
 import json, os, re, subprocess
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-PH = {'cliff': 'marble_cliff_04', 'boulder': 'rock_boulder_dry', 'wall': 'castle_wall_slates', 'roof': 'clay_roof_tiles_02', 'basalt': 'dark_rock', 'slab': 'seaside_rock', 'leather': 'brown_leather', 'wool': 'poly_wool_herringbone', 'linen': 'rough_linen', 'denim': 'denim_fabric_06', 'knit': 'knitted_fleece'}
+PH = {'cliff': 'marble_cliff_01', 'boulder': 'rock_boulder_dry', 'stone': 'yellow_stone_wall', 'rubble': 'coral_stone_wall', 'plaster': 'sandstone_cracks', 'basalt': 'dark_rock', 'slab': 'seaside_rock', 'leather': 'brown_leather', 'wool': 'poly_wool_herringbone', 'linen': 'rough_linen', 'denim': 'denim_fabric_06', 'knit': 'knitted_fleece'}
 WAY = {'terrace': 'rock_tile_floor', 'rubble': 'yellow_stone_wall', 'planks': 'wood_planks_grey', 'path': 'stone_tiles_02', 'gravel': 'gravel_stones', 'moss': 'aerial_grass_rock'}
 PLACE = {'mediterranean': 'potted_plant_01, potted_plant_02, planter_pot_clay, shrub_04', 'alpine': 'wooden_lantern_01, rock_moss_set_02, fern_02', 'kyoto': 'rock_moss_set_02, fern_02'}
 KIT = {'alpine-lake', 'kyoto-valley', 'mediterranean-coast'}
@@ -15,6 +15,8 @@ for d, _, fs in os.walk('public'):
         if f.startswith('.'): continue
         p = os.path.join(d, f); n = f.rsplit('.', 1)[0]; size = ''; lic = 'Original, made for this template'
         if '/tex' in d and n.startswith('way-'): _, k, t = n.split('-'); src = f'https://polyhaven.com/a/{WAY[k]} ({"colour" if t == "c" else "normal"}), `studio/places.ts`'; lic = 'CC0 1.0'; size = dims(p)
+        elif n in ('leaf-c', 'leaf-a'): src = f'Leaf sheet ({"colour" if n[-1] == "c" else "cut-out"}): `node studio/leaves.mjs`, from Poly Haven plants island_tree_02, searsia_burchellii, searsia_lucida; pine, cypress and blossom are drawn'; lic = 'CC0 1.0'; size = dims(p)
+        elif n == 'sea-n': src = 'Sea waves, computed: `node studio/waves.mjs`'; size = dims(p)
         elif '/tex' in d: k, t = n.split('-'); src = f'https://polyhaven.com/a/{PH[k]} ({"colour" if t == "c" else "normal"}), re-encoded'; lic = 'CC0 1.0'; size = dims(p)
         elif '/stills' in d: src = 'Rendered from the live scene: `node studio/stills.mjs`'; size = dims(p)
         elif n.removesuffix('-s') in KIT: src = f'Creator kit `assets/images/{n.removesuffix("-s")}.png` (1672 x 941), ' + ('small copy for the first look' if n.endswith('-s') else 'enlarged on this computer with `studio/upscale.swift`'); lic = 'Generated concept image from the kit'; size = dims(p)

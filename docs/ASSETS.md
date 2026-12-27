@@ -2,7 +2,7 @@
 
 Every file served from `public/`. Written by `python3 studio/manifest.py` (needs `webpinfo`, part of the WebP tools); the same list is in [assets.json](assets.json).
 
-78 files, 34.8 MB. A live 3D visit loads no stills except the bag thumbnails; they are for reduced motion and for browsers without WebGL.
+83 files, 40.6 MB. A live 3D visit loads no stills except the bag thumbnails; they are for reduced motion and for browsers without WebGL.
 
 | File | Source | Licence | Size | Bytes | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -38,13 +38,13 @@ Every file served from `public/`. Written by `python3 studio/manifest.py` (needs
 | `public/img/stills/macro-lining.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 127,358 | final |
 | `public/img/stills/macro-seal.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 54,036 | final |
 | `public/img/stills/macro-shell.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 47,050 | final |
-| `public/img/stills/open.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 114,510 | final |
+| `public/img/stills/open.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 118,838 | final |
 | `public/img/stills/packing.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 119,576 | final |
-| `public/img/stills/world.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 237,454 | final |
+| `public/img/stills/world.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 329,410 | final |
 | `public/models/cabin.glb` | `npx tsx studio/cabin.ts`, from the kit starter dimensions and node names | Original, made for this template | 538,308 triangles | 4,329,752 | final |
 | `public/models/camera.glb` | https://polyhaven.com/a/Camera_01, strap removed, maker's name painted out, trimmed with `studio/props.ts` | CC0 1.0 | 19,122 triangles | 670,136 | final |
-| `public/models/coast.glb` | `npx tsx studio/coast.ts` | Original, made for this template |  | 3,384,860 | final |
-| `public/models/coast.json` | `npx tsx studio/coast.ts` | Original, made for this template |  | 108,602 | final |
+| `public/models/coast.glb` | `npx tsx studio/coast.ts` | Original, made for this template |  | 8,230,684 | final |
+| `public/models/coast.json` | `npx tsx studio/coast.ts` | Original, made for this template |  | 317,656 | final |
 | `public/models/pack.glb` | `npx tsx studio/pack.ts`: the clothes, washbag, belt, passport and sunglasses | Original, made for this template | 298,516 triangles | 2,601,232 | final |
 | `public/models/place-alpine.glb` | Poly Haven models wooden_lantern_01, rock_moss_set_02, fern_02, trimmed with `studio/places.ts` | CC0 1.0 |  | 1,019,720 | final |
 | `public/models/place-kyoto.glb` | Poly Haven models rock_moss_set_02, fern_02, trimmed with `studio/places.ts` | CC0 1.0 |  | 774,632 | final |
@@ -54,22 +54,27 @@ Every file served from `public/`. Written by `python3 studio/manifest.py` (needs
 | `public/tex/basalt-n.webp` | https://polyhaven.com/a/dark_rock (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 218,248 | final |
 | `public/tex/boulder-c.webp` | https://polyhaven.com/a/rock_boulder_dry (colour), re-encoded | CC0 1.0 | 1024 x 1024 | 216,772 | final |
 | `public/tex/boulder-n.webp` | https://polyhaven.com/a/rock_boulder_dry (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 226,308 | final |
-| `public/tex/cliff-c.webp` | https://polyhaven.com/a/marble_cliff_04 (colour), re-encoded | CC0 1.0 | 2048 x 2048 | 983,046 | final |
-| `public/tex/cliff-n.webp` | https://polyhaven.com/a/marble_cliff_04 (normal), re-encoded | CC0 1.0 | 2048 x 2048 | 488,658 | final |
+| `public/tex/cliff-c.webp` | https://polyhaven.com/a/marble_cliff_01 (colour), re-encoded | CC0 1.0 | 2048 x 2048 | 587,230 | final |
+| `public/tex/cliff-n.webp` | https://polyhaven.com/a/marble_cliff_01 (normal), re-encoded | CC0 1.0 | 2048 x 2048 | 410,218 | final |
 | `public/tex/denim-c.webp` | https://polyhaven.com/a/denim_fabric_06 (colour), re-encoded | CC0 1.0 | 1024 x 1024 | 162,658 | final |
 | `public/tex/denim-n.webp` | https://polyhaven.com/a/denim_fabric_06 (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 367,350 | final |
 | `public/tex/knit-c.webp` | https://polyhaven.com/a/knitted_fleece (colour), re-encoded | CC0 1.0 | 1024 x 1024 | 236,922 | final |
 | `public/tex/knit-n.webp` | https://polyhaven.com/a/knitted_fleece (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 309,214 | final |
+| `public/tex/leaf-a.webp` | Leaf sheet (cut-out): `node studio/leaves.mjs`, from Poly Haven plants island_tree_02, searsia_burchellii, searsia_lucida; pine, cypress and blossom are drawn | CC0 1.0 | 2048 x 1024 | 237,584 | final |
+| `public/tex/leaf-c.webp` | Leaf sheet (colour): `node studio/leaves.mjs`, from Poly Haven plants island_tree_02, searsia_burchellii, searsia_lucida; pine, cypress and blossom are drawn | CC0 1.0 | 2048 x 1024 | 298,390 | final |
 | `public/tex/leather-c.webp` | https://polyhaven.com/a/brown_leather (colour), re-encoded | CC0 1.0 | 1024 x 1024 | 133,288 | final |
 | `public/tex/leather-n.webp` | https://polyhaven.com/a/brown_leather (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 189,850 | final |
 | `public/tex/linen-c.webp` | https://polyhaven.com/a/rough_linen (colour), re-encoded | CC0 1.0 | 1024 x 1024 | 177,254 | final |
 | `public/tex/linen-n.webp` | https://polyhaven.com/a/rough_linen (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 191,768 | final |
-| `public/tex/roof-c.webp` | https://polyhaven.com/a/clay_roof_tiles_02 (colour), re-encoded | CC0 1.0 | 1024 x 1024 | 193,504 | final |
-| `public/tex/roof-n.webp` | https://polyhaven.com/a/clay_roof_tiles_02 (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 333,668 | final |
+| `public/tex/plaster-c.webp` | https://polyhaven.com/a/sandstone_cracks (colour), re-encoded | CC0 1.0 | 1024 x 1024 | 291,450 | final |
+| `public/tex/plaster-n.webp` | https://polyhaven.com/a/sandstone_cracks (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 355,548 | final |
+| `public/tex/rubble-c.webp` | https://polyhaven.com/a/coral_stone_wall (colour), re-encoded | CC0 1.0 | 1024 x 1024 | 164,416 | final |
+| `public/tex/rubble-n.webp` | https://polyhaven.com/a/coral_stone_wall (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 331,844 | final |
+| `public/tex/sea-n.webp` | Sea waves, computed: `node studio/waves.mjs` | Original, made for this template | 1024 x 1024 | 197,060 | final |
 | `public/tex/slab-c.webp` | https://polyhaven.com/a/seaside_rock (colour), re-encoded | CC0 1.0 | 1024 x 1024 | 272,906 | final |
 | `public/tex/slab-n.webp` | https://polyhaven.com/a/seaside_rock (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 468,324 | final |
-| `public/tex/wall-c.webp` | https://polyhaven.com/a/castle_wall_slates (colour), re-encoded | CC0 1.0 | 1024 x 1024 | 297,468 | final |
-| `public/tex/wall-n.webp` | https://polyhaven.com/a/castle_wall_slates (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 494,540 | final |
+| `public/tex/stone-c.webp` | https://polyhaven.com/a/yellow_stone_wall (colour), re-encoded | CC0 1.0 | 1024 x 1024 | 250,656 | final |
+| `public/tex/stone-n.webp` | https://polyhaven.com/a/yellow_stone_wall (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 297,712 | final |
 | `public/tex/way-gravel-c.webp` | https://polyhaven.com/a/gravel_stones (colour), `studio/places.ts` | CC0 1.0 | 1024 x 1024 | 414,866 | final |
 | `public/tex/way-gravel-n.webp` | https://polyhaven.com/a/gravel_stones (normal), `studio/places.ts` | CC0 1.0 | 1024 x 1024 | 453,468 | final |
 | `public/tex/way-moss-c.webp` | https://polyhaven.com/a/aerial_grass_rock (colour), `studio/places.ts` | CC0 1.0 | 1024 x 1024 | 305,536 | final |
