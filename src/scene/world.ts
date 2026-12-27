@@ -59,20 +59,20 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
       vec3 tri(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}
       vec3 triN(sampler2D t,vec3 p,vec3 w,vec3 n,float k){vec3 a=texture2D(t,p.zy).xyz*2.-1.,b=texture2D(t,p.xz).xyz*2.-1.,c=texture2D(t,p.xy).xyz*2.-1.;a.xy*=k;b.xy*=k;c.xy*=k;
         a=vec3(a.xy+n.zy,abs(a.z)*n.x);b=vec3(b.xy+n.xz,abs(b.z)*n.y);c=vec3(c.xy+n.xy,abs(c.z)*n.z);return normalize(a.zyx*w.x+b.xzy*w.y+c.xyz*w.z);}
-      vec3 gN;\n${s.fragmentShader}`
+      vec3 gN;float gL;\n${s.fragmentShader}`
       .replace('#include <map_fragment>', `${isFar ? 'if(uIn<.02)discard;' : CLIP}
-        vec3 n0=normalize(vNW),nG=normalize(cross(dFdx(vL),dFdy(vL)));nG*=sign(dot(nG,n0));vec3 w=pow(abs(normalize(n0+nG*1.2)),vec3(5.));w/=w.x+w.y+w.z;float hgt=vL.y,Dc=length(vW-cameraPosition);
+        vec3 n0=normalize(vNW),nG=normalize(cross(dFdx(vL),dFdy(vL)));nG*=sign(dot(nG,n0));gL=smoothstep(-.02,.20,dot(n0,sunDir));n0=normalize(mix(n0,nG,${isFar ? '.0' : '.38'}));vec3 w=pow(abs(normalize(n0+nG*1.2)),vec3(5.));w/=w.x+w.y+w.z;float hgt=vL.y,Dc=length(vW-cameraPosition);
         vec4 nz=texture2D(tNoise,vL.xz*.31),nf=texture2D(tNoise,vL.xz*1.7+vL.y*.6),ng=texture2D(tNoise,vL.xz*7.3+vL.y*2.);
         const float S1=${isFar ? '.55' : '2.6'},S2=${isFar ? '2.1' : '9.5'};
-        vec3 c1=tri(tCc,vL*S1,w),c2=tri(tBc,vL*S2,w);float g1=dot(c1,vec3(.33)),g2=dot(c2,vec3(.33));
-        // pale limestone: the scan's cracks and stains, cooler on old faces, warm where iron runs down from the beds
-        vec3 stone=mix(c1,vec3(g1)*vec3(1.12,1.01,.86),.66)*1.10;stone=mix(stone*stone*2.1,stone*1.12,.55);
-        float run=texture2D(tNoise,vec2((vL.x+vL.z)*2.6,hgt*.5)).b,bed=texture2D(tNoise,vec2(nz.r*.12,hgt*1.9)).b;
-        stone*=mix(vec3(.86,.88,.92),vec3(1.10,.98,.82),smoothstep(.25,.75,run*.6+bed*.5));stone*=.80+.75*g2;stone*=mix(1.,.72+.5*bed,.6);
+        vec3 c1=tri(tCc,vL*S1,w),c2=tri(tBc,vL*S2,w),c3=tri(tCc,(vL+.37)*S1*2.9,w);float g1=dot(c1,vec3(.33)),g2=dot(c2,vec3(.33)),g3=dot(c3,vec3(.33));
+        // pale limestone: the scan's cracks at two sizes, nearly white where the weather cleans it, iron and lichen running down from the beds
+        float gg=g1*(.42+1.55*g3);vec3 stone=mix(c1*(.5+1.3*g3),vec3(gg)*vec3(1.09,1.0,.87),.80);stone=pow(stone*1.9,vec3(1.18))*vec3(.98,.93,.84);
+        float run=texture2D(tNoise,vec2((vL.x+vL.z)*2.6,hgt*.5)).b,bed=texture2D(tNoise,vec2(nz.r*.12,hgt*1.9)).b,run2=texture2D(tNoise,vec2((vL.x-vL.z)*9.,hgt*1.1)).a;
+        stone*=mix(vec3(1.),vec3(1.06,.84,.60),smoothstep(.52,.80,run*.7+bed*.4)*.75);stone*=mix(vec3(1.),vec3(.52,.52,.50),smoothstep(.55,.85,run2*.6+run*.45)*.7);stone*=.62+.95*g2;
         gN=triN(tCn,vL*S1,w,n0,1.25);gN=normalize(gN+(triN(tBn,vL*S2,w,n0,1.)-n0)*.55*smoothstep(3.,.6,Dc));
         float up=smoothstep(.52,.80,n0.y+(nf.b-.5)*.34+(nz.g-.5)*.2);
         vec3 soil=mix(vec3(.20,.140,.080),vec3(.34,.260,.155),nf.g),scrub=mix(vec3(.040,.054,.019),vec3(.120,.118,.044),ng.r*.6+nf.r*.4),dry=vec3(.30,.235,.115);
-        float gr=smoothstep(.36,.60,nz.b*.4+nf.g*.35+ng.b*.35);${isFar ? 'up=smoothstep(.40,.72,n0.y+(nf.b-.5)*.5+(nz.g-.5)*.45);vec4 nt=texture2D(tNoise,vL.xz*3.1);float bush=smoothstep(.42,.62,nt.b*.55+nt.a*.45);gr=bush*smoothstep(.22,.5,nz.b*.5+nf.g*.55);scrub*=.55+.5*nt.a;stone*=.80;' : ''}
+        float gr=smoothstep(.36,.60,nz.b*.4+nf.g*.35+ng.b*.35);${isFar ? 'vec4 nt=texture2D(tNoise,vL.xz*2.3),nu=texture2D(tNoise,vL.xz*9.7);float crag=smoothstep(.62,.40,n0.y+(nt.b-.5)*.55+(nz.b-.5)*.5+(nu.b-.5)*.25);up=1.-crag*.9;float tree=nt.a*.45+nu.b*.55;gr=smoothstep(.30,.46,tree+(nz.g-.5)*.35);scrub=mix(vec3(.022,.034,.013),vec3(.085,.092,.034),smoothstep(.35,.75,nu.a*.6+nu.b*.4));stone=mix(stone,vec3(.46,.42,.35)*(.6+.8*nu.b),.6);' : ''}
         vec3 ground=mix(mix(soil,dry,smoothstep(.45,.7,nf.a)),scrub,gr)*(.55+.9*g2)*(.75+.5*ng.a);
         float sand=(1.-smoothstep(.030,.058,hgt+(nf.r-.5)*.022))*smoothstep(.72,.92,n0.y)*smoothstep(.78,.40,length(vec2(vL.x+.72,vL.z-.05)*vec2(.85,1.25)));
         float moss=smoothstep(.34,.60,n0.y+(ng.b-.5)*.7+(nf.g-.5)*.5)*(1.-up)*smoothstep(.06,.16,hgt);
@@ -81,7 +81,7 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
         diffuseColor.rgb=alb;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.93,.42,wet*.8);')
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);')
-      .replace('#include <aomap_fragment>', AO).replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`);
+      .replace('#include <aomap_fragment>', `${AO}\nreflectedLight.directDiffuse*=gL;reflectedLight.directSpecular*=gL;`).replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`);
   }, isFar ? 'far' : 'rock');
 
   /* ----- the village ----- */
@@ -129,7 +129,9 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
   const depthRock = depthOf(RISE_ROCK, 'rock'), depthTown = depthOf(RISE_TOWN, 'town');
   const node = (n: string) => gltf.scene.getObjectByName(n)!;
   const parts = { rock: node('ROCK'), town: node('VILLAGE'), far: node('BEYOND'), boat: node('BOAT') };
-  for (const [k, o] of Object.entries(parts)) { o.traverse((c) => { const m = c as THREE.Mesh; if (!m.isMesh) return; const n = m.name.replace(/^(ROCK|VILLAGE|BEYOND|BOAT)_?/, ''); m.material = (k === 'boat' ? boatMats : mats)[n]; m.castShadow = k !== 'far' && n !== 'Rail' && n !== 'Glass'; m.receiveShadow = true; if (k === 'rock') m.customDepthMaterial = depthRock; if (k === 'town') m.customDepthMaterial = depthTown; m.frustumCulled = false; }); group.add(o); }
+  // the file stores each mesh as fractions of its own size; put the real units back, since the shaders measure in them
+  const real = (g: THREE.BufferGeometry, m: THREE.Matrix4) => { for (const k of ['position', 'normal'] as const) { const a = g.getAttribute(k), f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { f[i * 3] = a.getX(i); f[i * 3 + 1] = a.getY(i); f[i * 3 + 2] = a.getZ(i); } g.setAttribute(k, new THREE.BufferAttribute(f, 3)); } return g.applyMatrix4(m); };
+  for (const [k, o] of Object.entries(parts)) { o.traverse((c) => { const m = c as THREE.Mesh; if (!m.isMesh) return; if (k !== 'boat') { m.updateMatrix(); real(m.geometry, m.matrix); m.position.set(0, 0, 0); m.scale.set(1, 1, 1); m.quaternion.identity(); m.updateMatrix(); } const n = m.name.replace(/^(ROCK|VILLAGE|BEYOND|BOAT)_?/, ''); m.material = (k === 'boat' ? boatMats : mats)[n]; m.castShadow = k !== 'far' && n !== 'Rail' && n !== 'Glass'; m.receiveShadow = true; if (k === 'rock') m.customDepthMaterial = depthRock; if (k === 'town') m.customDepthMaterial = depthTown; m.frustumCulled = false; }); group.add(o); }
 
   /* ----- plants ----- */
   const PLANT = `#include <begin_vertex>\nvTag=vec3(color.r,iTag.y,1.);vB=vec3(0.);{float e=clamp((uPlants*1.4-iTag.x)/.4,0.,1.);e=1.-pow(1.-e,3.);transformed*=e;float s=uTime*1.3+instanceMatrix[3].x*9.+instanceMatrix[3].z*7.;transformed.x+=sin(s)*.014*transformed.y*uIn;vL=(instanceMatrix*vec4(transformed,1.)).xyz;}`;
@@ -150,12 +152,11 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3();
   for (const [kind, all] of Object.entries(data.grow)) {
     const list = lite && kind === 'SHRUB' ? all.filter((_, i) => i % 2 === 0) : all, tag = new Float32Array(list.length * 2); list.forEach((p, i) => { tag[i * 2] = p[6] * 0.98; tag[i * 2 + 1] = p[5]; });
-    node(kind).traverse((c) => { const m = c as THREE.Mesh; if (!m.isMesh) return; const g = m.geometry.clone(); for (const k of ['position', 'normal'] as const) { const a = g.getAttribute(k), f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) f.set([a.getX(i), a.getY(i), a.getZ(i)], i * 3); g.setAttribute(k, new THREE.BufferAttribute(f, 3)); }   // room for the node's scale
+    node(kind).traverse((c) => { const m = c as THREE.Mesh; if (!m.isMesh) return; m.updateWorldMatrix(true, false); const g = real(m.geometry.clone(), m.matrixWorld);
       g.setAttribute('iTag', new THREE.InstancedBufferAttribute(tag, 2));
       const im = new THREE.InstancedMesh(g, (m.material as THREE.Material).name === 'Bark' ? barkMat : LEAF[kind], list.length);
-      // the file stores positions quantised, with the scale on the node
-      m.updateWorldMatrix(true, false); list.forEach((p, i) => im.setMatrixAt(i, M4.compose(P.set(p[0], p[1], p[2]), Q.setFromAxisAngle(Y, p[4]), S.setScalar(p[3]))));
-      g.applyMatrix4(m.matrixWorld); im.frustumCulled = false; im.castShadow = im.receiveShadow = true; im.customDepthMaterial = (m.material as THREE.Material).name === 'Bark' ? depthBark : depthPlant; group.add(im); if (kind === 'SHRUB' || kind === 'VINE' || kind === 'BLOOM') small.push(im); });
+      list.forEach((p, i) => im.setMatrixAt(i, M4.compose(P.set(p[0], p[1], p[2]), Q.setFromAxisAngle(Y, p[4]), S.setScalar(p[3]))));
+      im.frustumCulled = false; im.castShadow = im.receiveShadow = true; im.customDepthMaterial = (m.material as THREE.Material).name === 'Bark' ? depthBark : depthPlant; group.add(im); if (kind === 'SHRUB' || kind === 'VINE' || kind === 'BLOOM') small.push(im); });
   }
 
   /* ----- the sea ----- */

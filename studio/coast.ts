@@ -74,6 +74,12 @@ const box = (x: number, z: number) => { const qx = Math.abs(x) - CASE.x + CASE.r
 /* The height that belongs to the cliff's scan (512 x 512, one byte). The shader lays the same picture on at the same scale, so cracks and ledges sit where they are painted. */
 const SCAN = new Uint8Array(readFileSync(new URL('./cliff-height.raw', import.meta.url))), CLIFF = 2.6;
 const scan = (u: number, v: number) => { u = (u - Math.floor(u)) * 512; v = (1 - (v - Math.floor(v))) * 512; const i = u | 0, j = v | 0, p = u - i, q = v - j, g = (a: number, b: number) => SCAN[((b & 511) << 9) + (a & 511)]; return ((g(i, j) * (1 - p) + g(i + 1, j) * p) * (1 - q) + (g(i, j + 1) * (1 - p) + g(i + 1, j + 1) * p) * q) / 255; };
+/** Broken stone: which block a point is in, and how near it is to the crack around that block. */
+function blocks(x: number, y: number, z: number) {
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); let a = 9, b = 9, id = 0;
+  for (let k = -1; k <= 1; k++) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const p = X + i, q = Y + j, r = Z + k, h = PERM[PERM[PERM[p & 255] + (q & 255)] + (r & 255)], u = PERM[h + 17] / 255, v = PERM[h + 91] / 255, w = PERM[h + 163] / 255, d = Math.hypot(p + 0.1 + u * 0.8 - x, q + 0.1 + v * 0.8 - y, r + 0.1 + w * 0.8 - z); if (d < a) { b = a; a = d; id = PERM[h + 201] / 255; } else if (d < b) b = d; }
+  return { id, edge: b - a };
+}
 export function density(x: number, y: number, z: number, fine = true) {   // negative inside rock
   const c = coast(x, z), b = beach(x, z);
   const bx = x + n3(x * 2.1, y * 2.1, z * 2.1) * 0.05, bz = z + n3(x * 2.1 + 40, y * 2.1, z * 2.1) * 0.05;
@@ -81,11 +87,15 @@ export function density(x: number, y: number, z: number, fine = true) {   // neg
   // limestone: big buttresses, upright cracks, thin beds that stick out
   const near = cl < 0.5 ? 1 : 0;
   if (near) {
-    cl += fbm(x * 4.2, y * 2.0, z * 4.2, 3) * 0.105;
+    cl += fbm(x * 4.2, y * 2.0, z * 4.2, 3) * 0.095;
     cl += (ridge(x * 7.5, y * 1.7, z * 7.5, 2) - 0.35) * 0.050;
     const bed = y * 17 + n3(x * 2.4, 5, z * 2.4) * 2.4; cl += (Math.abs(bed - Math.floor(bed) - 0.5) - 0.25) * 0.034 * (0.4 + 0.6 * n3(x * 5, y * 3, z * 5));
     const e = 0.03, gx = Math.abs(coast(bx + e, bz) - coast(bx - e, bz)), gz = Math.abs(coast(bx, bz + e) - coast(bx, bz - e)), w = gx ** 3 / (gx ** 3 + gz ** 3 + 1e-9);
-    cl += ((w > 0.02 ? scan(z * CLIFF, y * CLIFF) * w : 0) + (w < 0.98 ? scan(x * CLIFF, y * CLIFF) * (1 - w) : 0) - 0.55) * 0.085;
+    cl += ((w > 0.02 ? scan(z * CLIFF, y * CLIFF) * w : 0) + (w < 0.98 ? scan(x * CLIFF, y * CLIFF) * (1 - w) : 0) - 0.55) * 0.045;
+    if (Math.abs(cl) < 0.22) {                                                                               // joints split the face into tall blocks, and those into smaller ones
+      const q = n3(x * 6, y * 6, z * 6) * 0.22, A = blocks(x * 8.5 + q + y * 1.1, y * 4.6 + q, z * 8.5 - q), B = blocks(x * 21 - q + y * 3, y * 13 + q, z * 21 + q);
+      cl += (A.id - 0.5) * 0.070 - 0.030 * (1 - sm(0, 0.16, A.edge)) + (B.id - 0.5) * 0.028 - 0.009 * (1 - sm(0, 0.2, B.edge));
+    }
     if (fine) cl += fbm(x * 23, y * 15, z * 23, 2) * 0.012;
   }
   const lean = Math.max(0, y) * 0.16;
@@ -125,7 +135,7 @@ if (KEEP && existsSync(KEEP)) { const d = readFileSync(KEEP), b = d.buffer.slice
 else {
   const raw = mesh(quick ? 0.030 : 0.0105); log(`${raw.I.length / 3} raw triangles`); await MeshoptSimplifier.ready;
   // what the camera comes close to keeps its detail, the back and the sea bed give theirs up
-  const [keep] = MeshoptSimplifier.simplify(raw.I, raw.P, 3, (quick ? 60000 : 210000) * 3, 0.0024, []);
+  const [keep] = MeshoptSimplifier.simplify(raw.I, raw.P, 3, (quick ? 60000 : 240000) * 3, 0.0024, []);
   const map = new Map<number, number>(), p: number[] = [], ix: number[] = []; for (const v of keep) { let n = map.get(v); if (n === undefined) { n = p.length / 3; map.set(v, n); p.push(raw.P[v * 3], raw.P[v * 3 + 1], raw.P[v * 3 + 2]); } ix.push(n); } rock.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); rock.setIndex(new THREE.BufferAttribute(new Uint32Array(ix), 1));
   if (KEEP) writeFileSync(KEEP, Buffer.concat([Buffer.from(new Uint32Array([p.length]).buffer), Buffer.from(new Float32Array(p).buffer), Buffer.from(new Uint32Array(ix).buffer)]));
 }
@@ -172,14 +182,14 @@ function cards(list: Card[], seed: number, heart = new V(0, 0, 0)): THREE.Buffer
 const solid = (g: THREE.BufferGeometry, shade: number, cell = -1) => { const q = g.toNonIndexed(), n = q.attributes.position.count, c = new Float32Array(n * 3), u = q.attributes.uv; for (let i = 0; i < n; i++) { c[i * 3] = shade; if (cell >= 0) u.setXY(i, (cell % 4) / 4 + 0.10 + u.getX(i) * 0.05, (cell < 4 ? 0.5 : 0) + 0.20 + u.getY(i) * 0.10); } q.setAttribute('color', new THREE.BufferAttribute(c, 3)); q.setIndex(Array.from({ length: n }, (_, i) => i)); return q; };
 /** Points spread evenly over an ellipsoid. */
 const shell = (c: number[], rx: number, ry: number, n: number, r: () => number, low = -0.55) => Array.from({ length: n }, (_, i) => { const y = lerp(low, 1, (i + 0.5) / n), a = i * 2.39996 + r(), k = Math.sqrt(1 - y * y), q = new V(Math.cos(a) * k, y, Math.sin(a) * k); return { p: new V(c[0] + q.x * rx, c[1] + q.y * ry, c[2] + q.z * rx), n: new V(q.x / rx, q.y / ry, q.z / rx).normalize(), y }; });
-const crown = (blobs: number[][], per: number, size: number, cells: number[], seed: number, mid: V3) => { const r = random(seed), out: Card[] = []; for (const [x, y, z, rx, ry] of blobs) for (const k of [1, 0.55]) for (const q of shell([x, y, z], rx * k, ry * k, Math.round(per * (k < 1 ? 0.35 : 1)), r)) out.push({ p: q.p, n: q.n, w: size * (0.8 + r() * 0.45), h: size * (0.8 + r() * 0.45), cell: cells[(r() * cells.length) | 0], shade: (k < 1 ? 0.35 : 0.62 + 0.38 * sm(-0.5, 0.7, q.y)) * (0.86 + 0.14 * r()) }); return cards(out, seed + 1, mid); };
+const crown = (blobs: number[][], per: number, size: number, cells: number[], seed: number, mid: V3) => { const r = random(seed), out: Card[] = []; for (const [x, y, z, rx, ry] of blobs) for (const k of [1, 0.55]) for (const q of shell([x, y, z], rx * k, ry * k, Math.round(per * (k < 1 ? 0.35 : 1)), r)) out.push({ p: q.p, n: q.n, w: size * (0.8 + r() * 0.45), h: size * (0.8 + r() * 0.45), cell: cells[(r() * cells.length) | 0], shade: (k < 1 ? 0.35 : 0.52 + 0.48 * sm(-0.5, 0.7, q.y)) * (0.70 + 0.30 * r()) }); return cards(out, seed + 1, mid); };
 type V3 = THREE.Vector3;
 const bark = (r0: number, r1: number, h: number, x: number, y: number, z: number, lean = 0) => ({ mat: 'Bark', geo: solid(new THREE.CylinderGeometry(r1, r0, h, 7).rotateZ(lean).translate(x, y, z), 0.8) });
 const plants: Record<string, Part[]> = {
-  CYPRESS: (() => { const r = random(5), out: Card[] = []; for (let i = 0; i < 54; i++) { const t = (i + r()) / 54, a = i * 2.39996, w = 0.105 * Math.sin(Math.min(1, t * 1.02 + 0.16) * Math.PI) ** 0.75 * (0.8 + 0.35 * r()), s = lerp(0.23, 0.12, t); out.push({ p: new V(Math.cos(a) * w, 0.10 + t * 0.80, Math.sin(a) * w), n: new V(Math.cos(a), 0.30, Math.sin(a)).normalize(), w: s, h: s * 1.45, cell: 5, shade: 0.68 + 0.32 * r(), upright: true }); } const c = cards(out, 9, new V(0, 0.4, 0)); return [{ mat: 'Leaf', geo: c }, { mat: 'Leaf', geo: solid(new THREE.LatheGeometry([[0.001, 0.03], [0.07, 0.10], [0.098, 0.30], [0.082, 0.56], [0.045, 0.80], [0.001, 0.95]].map(([p, q]) => new THREE.Vector2(p, q)), 10), 0.34, 5) }, bark(0.02, 0.014, 0.14, 0, 0.02, 0)]; })(),
-  PINE: [{ mat: 'Leaf', geo: crown([[0, 0.82, 0, 0.30, 0.10], [0.25, 0.75, 0.08, 0.22, 0.09], [-0.24, 0.76, 0.10, 0.23, 0.09], [0.03, 0.75, -0.25, 0.22, 0.09], [0.06, 0.78, 0.25, 0.21, 0.08], [-0.17, 0.77, -0.17, 0.19, 0.08]], 17, 0.27, [4], 31, new V(0, 0.5, 0)) }, bark(0.038, 0.022, 0.74, 0, 0.35, 0), bark(0.018, 0.010, 0.34, 0.12, 0.60, 0.05, -0.7), bark(0.018, 0.010, 0.34, -0.12, 0.60, 0.05, 0.7)],
-  OLIVE: [{ mat: 'Leaf', geo: crown([[0, 0.64, 0, 0.27, 0.23], [0.22, 0.52, 0.10, 0.19, 0.17], [-0.21, 0.54, -0.04, 0.20, 0.18], [0.02, 0.50, 0.20, 0.19, 0.17]], 15, 0.34, [0, 1], 43, new V(0, 0.42, 0)) }, bark(0.055, 0.032, 0.36, 0, 0.16, 0), bark(0.03, 0.016, 0.3, 0.08, 0.40, 0.03, -0.5), bark(0.03, 0.016, 0.3, -0.08, 0.40, 0, 0.5)],
-  SHRUB: [{ mat: 'Leaf', geo: crown([[0, 0.12, 0, 0.36, 0.30], [0.26, 0.05, 0.14, 0.22, 0.18]], 11, 0.52, [2, 3, 0, 2], 57, new V(0, -0.15, 0)) }],
+  CYPRESS: (() => { const r = random(5), out: Card[] = []; for (let i = 0; i < 96; i++) { const t = (i + r()) / 96, a = i * 2.39996, w = 0.105 * Math.sin(Math.min(1, t * 1.02 + 0.16) * Math.PI) ** 0.75 * (0.8 + 0.35 * r()), s = lerp(0.17, 0.09, t); out.push({ p: new V(Math.cos(a) * w, 0.10 + t * 0.80, Math.sin(a) * w), n: new V(Math.cos(a), 0.30, Math.sin(a)).normalize(), w: s, h: s * 1.45, cell: 5, shade: 0.68 + 0.32 * r(), upright: true }); } const c = cards(out, 9, new V(0, 0.4, 0)); return [{ mat: 'Leaf', geo: c }, { mat: 'Leaf', geo: solid(new THREE.LatheGeometry([[0.001, 0.03], [0.07, 0.10], [0.098, 0.30], [0.082, 0.56], [0.045, 0.80], [0.001, 0.95]].map(([p, q]) => new THREE.Vector2(p, q)), 10), 0.34, 5) }, bark(0.02, 0.014, 0.14, 0, 0.02, 0)]; })(),
+  PINE: [{ mat: 'Leaf', geo: crown([[0, 0.82, 0, 0.30, 0.10], [0.25, 0.75, 0.08, 0.22, 0.09], [-0.24, 0.76, 0.10, 0.23, 0.09], [0.03, 0.75, -0.25, 0.22, 0.09], [0.06, 0.78, 0.25, 0.21, 0.08], [-0.17, 0.77, -0.17, 0.19, 0.08]], 34, 0.19, [4], 31, new V(0, 0.5, 0)) }, bark(0.038, 0.022, 0.74, 0, 0.35, 0), bark(0.018, 0.010, 0.34, 0.12, 0.60, 0.05, -0.7), bark(0.018, 0.010, 0.34, -0.12, 0.60, 0.05, 0.7)],
+  OLIVE: [{ mat: 'Leaf', geo: crown([[0, 0.64, 0, 0.27, 0.23], [0.22, 0.52, 0.10, 0.19, 0.17], [-0.21, 0.54, -0.04, 0.20, 0.18], [0.02, 0.50, 0.20, 0.19, 0.17]], 34, 0.21, [0, 1], 43, new V(0, 0.42, 0)) }, bark(0.055, 0.032, 0.36, 0, 0.16, 0), bark(0.03, 0.016, 0.3, 0.08, 0.40, 0.03, -0.5), bark(0.03, 0.016, 0.3, -0.08, 0.40, 0, 0.5)],
+  SHRUB: [{ mat: 'Leaf', geo: crown([[0, 0.12, 0, 0.36, 0.30], [0.26, 0.05, 0.14, 0.22, 0.18]], 18, 0.36, [2, 3, 0, 2], 57, new V(0, -0.15, 0)) }],
   VINE: [{ mat: 'Leaf', geo: crown([[0, 0, 0, 0.30, 0.22]], 7, 0.62, [6, 6, 1], 61, new V(0, -0.3, -0.2)) }],
   BLOOM: [{ mat: 'Leaf', geo: crown([[0, 0.06, 0, 0.30, 0.25]], 8, 0.58, [7, 7, 7, 6], 67, new V(0, -0.3, -0.2)) }],
 };
@@ -192,7 +202,7 @@ const plant = (kind: string, x: number, z: number, s: number, tint = R(), sink =
   for (const [cx, cz, n, sp] of [[-1.46, -0.10, 4, 0.10], [-0.62, -0.32, 3, 0.07], [0.36, -0.30, 4, 0.09], [1.02, -0.30, 4, 0.10], [0.48, -0.52, 3, 0.08], [-1.95, -0.28, 5, 0.14], [-1.12, -0.58, 3, 0.08], [-0.2, -0.80, 4, 0.10], [-2.2, 0.42, 3, 0.10], [0.75, -0.85, 4, 0.13], [-1.6, -0.98, 5, 0.16], [-0.75, -1.3, 5, 0.16], [0.4, -1.36, 5, 0.16], [1.45, -0.75, 4, 0.12], [-2.3, -1.1, 4, 0.16]] as number[][]) { let k = 0, tries = 0; while (k < n && tries++ < 60) { const x = cx + (R() - 0.5) * sp * 2.4, z = cz + (R() - 0.5) * sp * 1.6; if (!clear(x, z, 0.014) || ground(x, z).n.y < 0.6) continue; if (plant('CYPRESS', x, z, 0.125 + R() * 0.085)) k++; } }
   let c = 0, tries = 0; while (c < 30 && tries++ < 2000) { const x = lerp(-2.5, 1.9, R()), z = lerp(-1.6, 1.2, R()), g = ground(x, z); if (coast(x, z) < 0.09 || g.n.y < 0.75 || !clear(x, z, 0.05) || grow.PINE.some((p) => Math.hypot(p[0] - x, p[2] - z) < 0.2)) continue; if (plant('PINE', x, z, 0.11 + R() * 0.06)) c++; }
   c = tries = 0; while (c < 210 && tries++ < 9000) { const x = lerp(-2.55, 2.5, R()), z = lerp(-1.65, 1.4, R()), g = ground(x, z); if (coast(x, z) < 0.05 || g.n.y < 0.7 || !clear(x, z, 0.022) || grow.OLIVE.some((p) => Math.hypot(p[0] - x, p[2] - z) < 0.055)) continue; if (plant('OLIVE', x, z, 0.048 + R() * 0.036)) c++; }
-  c = tries = 0; const N = 1500; while (c < N && tries++ < 90000) { const x = lerp(-2.6, 2.6, R()), z = lerp(-1.72, 1.6, R()), co = coast(x, z), g = ground(x, z); if (co < -0.05 || g.y < 0.055) continue; const steep = g.n.y < 0.55; if (steep && (g.n.y < 0.2 || R() < 0.6)) continue; if (n3(x * 3.1, 4, z * 3.1) + n3(x * 9, 8, z * 9) * 0.5 < (steep ? 0.0 : -0.42)) continue; if (!clear(x, z, 0.010)) continue; const flower = inVillage(x, z) > 0.5 && R() < 0.09; if (plant(flower ? 'BLOOM' : 'SHRUB', x, z, (steep ? 0.020 : 0.022) + R() ** 2 * 0.040, R(), 0.02)) c++; }
+  c = tries = 0; const N = 2300; while (c < N && tries++ < 90000) { const x = lerp(-2.6, 2.6, R()), z = lerp(-1.72, 1.6, R()), co = coast(x, z), g = ground(x, z); if (co < -0.05 || g.y < 0.055) continue; const steep = g.n.y < 0.55, rim = !steep && co > 0.01 && co < 0.13 && g.y > 0.1; if (steep && (g.n.y < 0.2 || R() < 0.6)) continue; if (n3(x * 3.1, 4, z * 3.1) + n3(x * 9, 8, z * 9) * 0.5 < (steep ? 0.0 : rim ? -0.9 : -0.42)) continue; if (!clear(x, z, 0.010)) continue; const flower = inVillage(x, z) > 0.5 && R() < 0.09; if (plant(flower ? 'BLOOM' : 'SHRUB', x, z, (steep ? 0.020 : rim ? 0.030 : 0.022) + R() ** 2 * 0.040, R(), 0.02)) c++; }
   log(Object.entries(grow).map(([k, v]) => `${v.length} ${k.toLowerCase()}`).join(', '));
 }
 
@@ -239,7 +249,7 @@ export const far = (() => {
     const c = coast(x + n3(x * 0.7, 1, z * 0.7) * 0.3, z + n3(x * 0.7, 7, z * 0.7) * 0.3) + fbm(x * 1.6, 2, z * 1.6, 3) * 0.12, r = Math.hypot(x, z); if (c < 0) return -0.12 - 0.1 * clamp(-c);
     // ranges behind each other: the crest lines wander, spurs and gullies run down from them
     const wx = x + fbm(x * 0.22, 11, z * 0.22, 3) * 2.4, wz = z + fbm(x * 0.22, 19, z * 0.22, 3) * 2.4, spur = ridge(wx * 0.42, 3, wz * 0.42, 5), big = 0.5 + 0.5 * n3(wx * 0.13 + 3, 3, wz * 0.13);
-    const hill = sm(0.3, 6, c) * (0.9 + 2.6 * big * sm(2, 12, r) + 1.5 * (spur - 0.2) * sm(1, 6, c) + 0.35 * ridge(wx * 1.5, 6, wz * 1.5, 4)) * (0.45 + 0.55 * sm(3, 15, r));
+    const hill = sm(0.3, 6, c) * (1.3 + 3.6 * big * sm(2, 11, r) + 1.5 * (spur - 0.2) * sm(1, 6, c) + 0.35 * ridge(wx * 1.5, 6, wz * 1.5, 4)) * (0.45 + 0.55 * sm(3, 15, r));
     return sm(0, 0.10, c) * (0.16 + 0.10 * fbm(x * 2, 5, z * 2, 3)) + 0.40 * sm(0.25, 2.2, c) + Math.max(0, hill) + ridge(x * 1.1, 8, z * 1.1, 4) * 0.13 * sm(0.4, 2.5, c);
   };
   for (let k = 0; k <= nr; k++) for (let i = 0; i < na; i++) { const a = (i / na) * Math.PI * 2, cx = Math.cos(a), cz = Math.sin(a); let e = 0; { let lo = 0, hi = 4; for (let q = 0; q < 18; q++) { const m = (lo + hi) / 2; if (box(cx * m, cz * m) < -0.035) lo = m; else hi = m; } e = lo; } const t = k / nr, r = e + (t * 1.6 + t ** 2.6 * 30), x = cx * r, z = cz * r; let y = height(x, z); if (k < 8) { const g = density(cx * (e - 0.03), 0.02, cz * (e - 0.03), false) < 0 ? ground(cx * (e - 0.03), cz * (e - 0.03)).y - 0.012 : -0.14; y = lerp(g, y, sm(0, 8, k)); } pos.push(x, y, z); }
