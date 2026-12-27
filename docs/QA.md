@@ -42,7 +42,9 @@ The new coast could only be measured while other programs kept the computer over
 | Coast in the case | 11 to 13 ms | 13 to 23 ms | 14 ms |
 | Arrival at the village | 7 to 8 ms | 14 to 27 ms | 12 ms |
 
-The land, the houses and the plants are now cut into squares, so what is out of view is not drawn, and small parts are left out of the sea's reflection. The picture stays the same (similarity 0.997 or more in six places). A scroll test of the new coast on a quiet computer is still to be done.
+The land, the houses and the plants are now cut into squares, so what is out of view is not drawn, and small parts are left out of the sea's reflection. The picture stays the same (similarity 0.997 or more in six places). The page also shares one light baker now, so it builds 79 shader programs instead of 101.
+
+Scrolled for real with the new coast while another program was using the graphics chip, the page averaged 36 to 60 frames per second on desktop and 18 to 60 in the phone layout, after lowering its own resolution to 62 % and 55 %. Sections the coast is not part of slowed down as well, so this shows a busy computer, not the cost of the coast. A scroll test of the new coast on a quiet computer is still to be done.
 
 | | Desktop 1440x900 at 2x | Phone layout 390x844 at 3x, phone settings |
 | --- | --- | --- |
