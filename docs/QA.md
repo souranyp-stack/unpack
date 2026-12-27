@@ -1,6 +1,6 @@
 # QA report
 
-27 December 2026, third round and the new footer. Production build, Google Chrome 159, headless and muted, on an Apple M4 Pro.
+27 December 2026, fourth round: the evening. Production build, Google Chrome 159, headless and muted, on an Apple M4 Pro.
 
 ## Scores
 
@@ -13,16 +13,39 @@ These are the builder's own marks against `kit/docs/QA-SCORECARD.md`, not an out
 | Materials and realism | 9 | Close-ups 02 to 05, 07, 08, 10, 14, 15 | At full size cypresses look scaly, and two caves show the square end of a foundation wall. The destination pictures were enlarged from 1672 px |
 | UX and shop | 9 | Tests cover every destination, part, material and finish, the zip, the bag and changing your mind at the end | |
 | Accessibility and mobile | 8.5 | axe finds no WCAG A/AA problems on either version; 6 screen sizes; keyboard; touch | No screen reader or real phone used. axe cannot judge text drawn over the 3D canvas |
-| Performance | 7.5 | Tables below | 32.5 MB in all. No weak laptop or real phone to measure on |
+| Performance | 8 | Tables below | 24.3 MB in all. No weak laptop or real phone to measure on |
 | Reuse | 9 | README, content file, asset list, licences, a script for every picture | The sneakers need a credit line |
 
 The look and the motion reach the 9.5 that was asked for in the builder's own view; the whole does not. Real devices, a lighter download and an outside eye are the next steps.
 
-## Tests: 34 of 34 pass
+## The evening, new in this round
+
+- Scrolling past the arrival turns the golden hour into dusk and then a moonlit night. Windows and lanterns light up one by one and are mirrored in the sea.
+- "Hold the sun" lets visitors set the hour by drag, touch or arrow keys. Scrolling on lets it go.
+- The camera backs out through the arch and finds the open suitcase in the dark, lit by the village inside it.
+- At the top of the page the case waits a finger open with light leaking out. It opens a little more when the pointer comes near or the first button has focus, and shuts as the journey starts.
+- The models are squeezed at build time, so the page is lighter on any host.
+
+Found and fixed on the way: a studio lamp lit the hillside at night, the sun control was unreadable over pale cliffs and overlapped the headline on phones, and moonlight shone through the foot of the cliffs.
+
+### Beside Minamo House
+
+The page this round was measured against, on the same computer, headless and muted.
+
+| | Minamo House | This page |
+| --- | --- | --- |
+| Download | home 3.1 MB, walk 2.4 MB | 24.3 MB, 13.3 MB of it before the page is ready |
+| Whole page can be scrolled | about 60 s after opening the walk | at once; 3D ready in 1.5 s on a quiet computer |
+| Frames per second | 57.6, slowest frame 117 ms | 59 to 60, slowest frame 33 ms |
+
+It is still far lighter, and its single idea is understood in a second.
+
+## Tests: 38 of 38 pass
 
 | File | Covers |
 | --- | --- |
 | `tests/departure.spec.ts` | The entrance and its wheels, the header, the way out to each of the three places without a jump, changing your mind at the end, the footer's zip by hand, scroll and keyboard |
+| `tests/evening.spec.ts` | Nightfall both ways, the camera without jumps from the arrival to the lantern, holding the sun by hand and by keyboard, the case that waits a finger open |
 | `tests/scroll.spec.ts` | Film forward and back, the ride inside the case, the packing order and the closing, the zip, header and skip links, Back button, links straight to a section, resizing at four places on the page |
 | `tests/choices.spec.ts` | Destinations, parts, materials and light by click, key and drag; finish, turning, opening, quantity, bag |
 | `tests/layouts.spec.ts` | 1440x900, 1280x800, 768x1024, 390x844, 360x800, 844x390; reduced motion; no WebGL |
@@ -32,16 +55,18 @@ The tests also fail on console errors and missing files in the runs that watch f
 
 ## Speed
 
-Real scrolling through the whole page, down and up (`studio/perf.mjs`), with the new coast and the new footer. The processor was quiet; another program was still using the graphics chip.
+Real scrolling through the whole page, down and up (`studio/perf.mjs`).
 
-| Average frames per second | Desktop 1440x900 at 2x | Phone layout 390x844 at 3x |
-| --- | --- | --- |
-| Opening film | 53 to 57 | 60 |
-| Destinations | 54 to 60 | 60 |
-| Every other section | 58 to 60 | 45 to 60 |
-| The footer opening and closing | 60 | 60 |
-| Slowest single frame | 50 ms | 50 ms |
-| Resolution the page kept | 100 % | 86 % |
+| Average frames per second | Desktop 1440x900 at 2x, computer fairly quiet | Desktop, graphics chip about 80 % taken by other programs | Phone layout 390x844 at 3x, busy |
+| --- | --- | --- | --- |
+| Opening film | 60 | 32 to 59 | 60 |
+| Evening | 59 to 60 | 32 to 60 | 46 to 60 |
+| Destinations | 60 | 38 to 60 | 60 |
+| Every other section | 60 | 55 to 60, once 32 in the shop | 60 |
+| Slowest single frame | 33 ms | 300 ms | 50 ms |
+| Resolution the page kept | 100 % | 62 % | 86 % |
+
+The quiet run was made before the last two small changes (shade behind the sun control, shadows redrawn every third frame while only the sun moves). The computer has been busy since. Compared in alternation inside one page, the second change saves 1 to 2 ms a frame, and the evening costs about as much as the opening film.
 
 While the coast was being built the computer was overloaded, so its versions were timed in turn, best frame of 40 (`studio/cost.mjs`). 60 frames a second allows 16.7 ms.
 
@@ -57,10 +82,10 @@ The land, the houses and the plants are now cut into squares, so what is out of 
 | --- | --- | --- |
 | Largest paint (target 2.5 s) | 0.08 s; 0.16 to 0.46 s when busy | 0.07 s; 0.29 s when busy |
 | Layout shift (target 0.1) | 0.001 | 0.010 |
-| 3D ready | 1.5 s; 3.8 to 4.5 s when busy | 1.5 s; 3.6 s when busy |
+| 3D ready | 1.5 s; 6.5 to 8.7 s when very busy (the version before this round took 7.1 to 9.4 s in the same minutes) | 1.5 s; 3.6 s when busy |
 | Longest freeze while loading | 0.14 s; 0.39 to 0.63 s when busy | 0.14 s; 0.29 s when busy |
 
-- Everything comes from a local server, so real network delay is left out. A full visit downloads 32.5 MB: models 18.5, textures 10.2, pictures 3.4, script 0.4. It was about 19 MB in the second round. With gzip switched on for `.glb` files at the host it is about 24 MB. The things to pack and the chosen place load after the page is ready.
+- Everything comes from a local server, so real network delay is left out. A full visit downloads 24.3 MB: models 10.3, textures 10.2, pictures 3.4, script 0.3. It was 32.5 MB in the third round. The things to pack and the chosen place load after the page is ready.
 - On a 1.6 Mbps line the words and the shop work first and the 3D takes minutes.
 - When a computer is busy the page lowers its own resolution. It fell to 64 % on desktop in the busy run.
 - The phone column is this Mac drawing a phone-sized page. It says nothing about a phone's own speed.
@@ -119,7 +144,9 @@ Remade with `node studio/gallery.mjs desk1`, `desk2`, `desk3` and `small`.
 | --- | --- |
 | ![Hero](gallery/01-hero.webp) | ![Latch turning](gallery/02-latch.webp) |
 | ![Coast in the case](gallery/03-coast-in-the-case.webp) | ![Through the arch](gallery/04-through-the-arch.webp) |
-| ![Arrival](gallery/05-arrival.webp) | ![Map folding to Kyoto](gallery/06-map-folding.webp) |
+| ![Arrival](gallery/05-arrival.webp) | ![Dusk](gallery/05-dusk.webp) |
+| ![Evening](gallery/05-evening.webp) | ![The case as a lantern](gallery/05-lantern.webp) |
+| ![Map folding to Kyoto](gallery/06-map-folding.webp) | |
 | ![Inside the case, in the corner](gallery/07-inside-corner.webp) | ![Inside the case, under a strap](gallery/08-inside-brass.webp) |
 | ![Taken apart](gallery/09-craft.webp) | ![Close-up](gallery/10-closer-look.webp) |
 | ![Configurator](gallery/11-configurator.webp) | ![The art of packing](gallery/12-packing-title.webp) |

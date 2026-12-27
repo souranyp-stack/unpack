@@ -45,7 +45,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     peek: opt.still ? AJAR : 0, hour: 0, held: 0,          // hour: where the visitor has put the sun; held: how much that counts over the page's own time
   };
   const finish = { shell: FINISH.graphite.shell.clone(), trim: FINISH.graphite.trim.clone() };
-  let world: World | null = null, atlas: Atlas | null = null, things: Pack | null = null, land: Away | null = null, place = 0, worldIn = 0, ready = false, warming = false, W = 1, H = 1, scale = 1, sig = '', last = '', time = 0, wake = 0;
+  const cast = new THREE.Vector3(0, 1, 0); let since = 9, world: World | null = null, atlas: Atlas | null = null, things: Pack | null = null, land: Away | null = null, place = 0, worldIn = 0, ready = false, warming = false, W = 1, H = 1, scale = 1, sig = '', last = '', time = 0, wake = 0;
   const base_ = { dpr: 1, out: 1 };
 
   function resize() {
@@ -110,7 +110,8 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     setHour(hour(now_)); cabin.glow(s.glow ?? 0, time);
     if (world) { world.lamps.size((H * base_.dpr * scale) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)));  const k = ready ? smooth(0, 1, worldIn) : warming ? 1 : 0; world.set({ rock: s.grow.rock * k, sea: s.grow.sea * k, town: s.grow.town * k, plants: s.grow.plants * k, inside: s.grow.inside }, time); }
     aim(camera, s); if (land) scene.environment = land.set(now_.away, s.pose.z ?? 0, time, camera); placeSun(s); sun.intensity *= hand.light; scene.updateMatrixWorld(); placeMap(); placeThings(s);
-    const g = s.grow, now = [...Object.values(s.pose), s.lift, g.rock * worldIn, g.town, g.plants, g.inside > 0.5, ...(g.rock > 0.02 ? HOUR.sunDir.value.toArray() : [])].map((v) => (typeof v === 'number' ? v.toFixed(4) : v)).join(); if (now !== sig) { sig = now; r.shadowMap.needsUpdate = true; }
+    const g = s.grow, now = [...Object.values(s.pose), s.lift, g.rock * worldIn, g.town, g.plants, g.inside > 0.5].map((v) => (typeof v === 'number' ? v.toFixed(4) : v)).join(); const low = g.rock > 0.02 && lit.power > 0.004 ? HOUR.sunDir.value : null, turned = low ? cast.angleTo(low) : 0; since++;
+    if (now !== sig || turned > 0.06 || (turned > 1e-5 && since > 2)) { sig = now; r.shadowMap.needsUpdate = true; since = 0; if (low) cast.copy(low); }          // while only the sun moves, its shadows follow on every third frame
     if (s.near) slab.u.uGlow.value = clamp(scene.environmentIntensity);          // the mirror rests while we are in the case: its last picture dims with the light
     if (slab.mesh.visible && !s.near && s.fade > 0.01) { const hide: THREE.Object3D[] = [slab.mesh, ...fine]; if (s.pose.lid > 0) hide.push(cabin.nodes.BASE_LINING); if (things?.group.visible) { const f = now_.finale, l = landed(f); things.things.forEach((t, i) => l[i] && hide.push(t.g)); } if (world) hide.push(world.group, world.sea); r.setRenderTarget(null); if (r.shadowMap.needsUpdate) { r.setRenderTarget(target); r.render(scene, nobody); } floor.render(r, scene, camera, 0, hide); slab.u.uGlow.value = 1; }
     if (world && world.sea.visible && s.fade > 0.01) world.reflect(scene, camera, inside ? world.small : [slab.mesh, ...world.small, ...world.trees]);

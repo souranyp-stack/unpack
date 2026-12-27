@@ -2,7 +2,7 @@
 
 Every file served from `public/`. Written by `python3 studio/manifest.py` (needs `webpinfo`, part of the WebP tools); the same list is in [assets.json](assets.json).
 
-83 files, 40.7 MB. A live 3D visit loads no stills except the bag thumbnails; they are for reduced motion and for browsers without WebGL.
+85 files, 41.0 MB. A live 3D visit loads no stills except the bag thumbnails; they are for reduced motion and for browsers without WebGL.
 
 | File | Source | Licence | Size | Bytes | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -31,16 +31,18 @@ Every file served from `public/`. Written by `python3 studio/manifest.py` (needs
 | `public/img/stills/config-titanium-1.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 36,592 | final |
 | `public/img/stills/config-titanium-2.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 45,020 | final |
 | `public/img/stills/config-titanium-3.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 33,270 | final |
-| `public/img/stills/craft.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 51,602 | final |
-| `public/img/stills/hero.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 42,786 | final |
-| `public/img/stills/inside.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 171,428 | final |
-| `public/img/stills/macro-latch.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 58,086 | final |
-| `public/img/stills/macro-lining.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 128,082 | final |
-| `public/img/stills/macro-seal.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 55,022 | final |
-| `public/img/stills/macro-shell.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 55,952 | final |
-| `public/img/stills/open.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 120,246 | final |
-| `public/img/stills/packing.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 126,090 | final |
-| `public/img/stills/world.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 332,612 | final |
+| `public/img/stills/craft.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 51,822 | final |
+| `public/img/stills/evening.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 177,052 | final |
+| `public/img/stills/hero.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 45,042 | final |
+| `public/img/stills/inside.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 171,828 | final |
+| `public/img/stills/lantern.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 134,826 | final |
+| `public/img/stills/macro-latch.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 58,150 | final |
+| `public/img/stills/macro-lining.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 137,462 | final |
+| `public/img/stills/macro-seal.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 55,176 | final |
+| `public/img/stills/macro-shell.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 55,844 | final |
+| `public/img/stills/open.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 120,276 | final |
+| `public/img/stills/packing.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 126,302 | final |
+| `public/img/stills/world.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 319,294 | final |
 | `public/models/cabin.glb` | `npx tsx studio/cabin.ts`, from the kit starter dimensions and node names | Original, made for this template | 538,308 triangles | 4,329,752 | final |
 | `public/models/camera.glb` | https://polyhaven.com/a/Camera_01, strap removed, maker's name painted out, trimmed with `studio/props.ts` | CC0 1.0 | 19,122 triangles | 670,136 | final |
 | `public/models/coast.glb` | `npx tsx studio/coast.ts` | Original, made for this template |  | 8,331,516 | final |

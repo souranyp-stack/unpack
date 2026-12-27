@@ -6,7 +6,7 @@ A dark, cinematic, scroll-driven landing page for a fictional suitcase, The Cabi
 npm install
 npm run dev      # http://localhost:5310
 npm run build    # static site in dist/
-npm test         # 37 browser tests against the build (run the build first; needs Google Chrome)
+npm test         # 38 browser tests against the build (run the build first; needs Google Chrome)
 ```
 
 `dist/` is plain static files with no calls to other servers. It is silent. The build squeezes the 3D models by itself (`vite.config.ts`), and the page unpacks them, so nothing has to be set up at your host.

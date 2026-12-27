@@ -1,4 +1,4 @@
-// The pictures in docs/gallery, from the live page after real scrolling.  node studio/gallery.mjs desk1|desk2|desk3|small
+// The pictures in docs/gallery, from the live page after real scrolling.  node studio/gallery.mjs desk1|desk2|desk3|small [phone|tablet|landscape]
 import { execFileSync } from 'node:child_process'; import { mkdirSync, writeFileSync } from 'node:fs'; import { open } from './shoot.mjs';
 const SETS = {
   desk1: [['01-hero', 'film', 0], ['02-latch', 'film', 0.19], ['03-coast-in-the-case', 'film', 0.6], ['04-through-the-arch', 'film', 0.8], ['05-arrival', 'film', 0.95], ['05-dusk', 'dusk', -0.03], ['05-evening', 'dusk', 0.3], ['05-lantern', 'dusk', 1], ['06-map-folding', 'atlas', 0.5, '#place-kyoto', 700]],
@@ -10,7 +10,7 @@ const set = process.argv[2], tmp = 'shots/f'; mkdirSync(tmp, { recursive: true }
 const go = async (p, stage, t) => { await p.evaluate(({ stage, t }) => { const s = document.querySelector(`[data-stage=${stage}]`); scrollTo({ top: s.offsetTop + t * (s.offsetHeight - innerHeight), behavior: 'instant' }); }, { stage, t }); await p.waitForTimeout(1900); };
 const snap = async (p, file) => { await p.evaluate(() => __up.freeze(true)); writeFileSync(file, await p.screenshot()); await p.evaluate(() => __up.freeze(false)); };
 const ready = "document.documentElement.classList.contains('ready')", packed = "document.documentElement.classList.contains('packed')", jobs = [];
-for (const [name, w, h, cols] of set === 'small' ? SMALL : [[set, 1440, 900, 0]]) {
+for (const [name, w, h, cols] of set === 'small' ? SMALL.filter(([n]) => !process.argv[3] || n.includes(process.argv[3])) : [[set, 1440, 900, 0]]) {
   const { b, p, log } = await open('/?debug', { w, h, dpr: 1, wait: ready }); await p.waitForFunction(packed, null, { timeout: 30000 }); await p.waitForTimeout(1500);
   if (cols) { const f = []; for (const [i, [s, t]] of STOPS.entries()) { await go(p, s, t); f.push(`${tmp}/${name}-${i}.png`); await snap(p, f[i]); } execFileSync('bash', ['studio/sheet.sh', `${tmp}/${name}.png`, String(cols), '1800', ...f]); jobs.push(name); }
   else for (const [n, s, t, sel, ms] of SETS[set]) { await go(p, s, t); if (sel) { await p.click(sel); await p.waitForTimeout(ms); } await snap(p, `${tmp}/${n}.png`); jobs.push(n); }
