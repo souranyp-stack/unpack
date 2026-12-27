@@ -1,12 +1,12 @@
 # UNPACK
 
-A dark, cinematic, scroll-driven landing page for a fictional suitcase, The Cabin 01. Scrolling lays the case down, turns its latches, opens the lid, raises a Mediterranean coast inside it and flies through a sea arch into that coast. A paper map folds and unfolds onto three destinations, then slips into the lid, and the camera climbs in after it for a ride through the wool, leather and brass. You take the case apart, move a light over its materials and configure one. At the end ten things pack themselves, the straps buckle, the lid shuts, and the case stands ready to go.
+A dark, cinematic, scroll-driven landing page for a fictional suitcase, The Cabin 01. The case rolls in, lies down, turns its latches and opens; a Mediterranean coast rises inside it and the camera flies through a sea arch to its village. The view folds into a paper map where visitors choose a destination. After a ride through the inside of the case, its parts and the shop, everything is packed, the case locks and tilts onto its wheels, and it rolls through the unfolded map into the place that was chosen.
 
 ```bash
 npm install
 npm run dev      # http://localhost:5310
 npm run build    # static site in dist/
-npm test         # 26 browser tests against the build (run the build first; needs Google Chrome)
+npm test         # 33 browser tests against the build (run the build first; needs Google Chrome)
 ```
 
 `dist/` is plain static files with no calls to other servers. It is silent.
@@ -23,11 +23,13 @@ npm test         # 26 browser tests against the build (run the build first; need
 | Camera for each part, close-up and the shop | `PARTS`, `MACROS` and `config` in `src/scene/shots.ts` |
 | The ride inside the case | `src/scene/inside.ts` |
 | What is packed, in which order and where it goes | `ITEMS` in `src/scene/pack.ts`; the list's words are `packing` in `src/content.json` |
+| The entrance | `enter()` in `src/scene/engine.ts`, `arrive()` in `src/scene/shots.ts` |
+| The way out and the three places at the end | `PLACES` in `src/scene/away.ts`; the words are `stop` in `src/content.json` |
 | The zip on the right edge | `src/ui/zip.ts`, and `CHAPTERS` in `src/main.ts` |
 | Studio lights | `SOFTBOXES` in `src/scene/light.ts` |
 | How long each section scrolls | the `height` of `.film`, `.atlas`, `.craft`... in `src/style.css` |
 
-After changing the case, a finish, the light or a camera, run the dev server and then `node studio/stills.mjs a` and `node studio/stills.mjs b`. They redraw the pictures used by the version without motion and by the bag.
+After changing the case, a finish, the light or a camera, run the dev server and then `node studio/stills.mjs a`, `b` and `c`. They redraw the pictures used by the version without motion and by the bag.
 
 ## Connect a shop
 
@@ -38,7 +40,7 @@ The bag is a demo kept in the visitor's own browser, and the button says so. Rep
 - `src/main.ts`: the page, its controls, and where you are in the scroll.
 - `src/scene/engine.ts`: draws the frame for a scroll position. A frame depends on the position and the current choices, not on how you got there, so scrolling back undoes everything exactly.
 - `src/scene/`: the case, coast, water, sky, map, light and lens.
-- `studio/`: tools that are not shipped. `cabin.ts`, `coast.ts` and `pack.ts` build the 3D models (`npx tsx studio/cabin.ts`); `props.ts` trims the two borrowed ones. `live.mjs`, `frames.mjs`, `hover.mjs` and `full.mjs` take pictures, `gallery.mjs` remakes the ones in `docs/gallery`; `perf.mjs`, `load.mjs` and `start.mjs` measure.
+- `studio/`: tools that are not shipped. `cabin.ts`, `coast.ts` (with `village.ts`), `places.ts` and `pack.ts` build the 3D models (`npx tsx studio/cabin.ts`); `props.ts` trims the two borrowed ones. `live.mjs`, `frames.mjs`, `hover.mjs` and `full.mjs` take pictures, `gallery.mjs` remakes the ones in `docs/gallery`; `perf.mjs`, `load.mjs` and `start.mjs` measure.
 
 With "reduce motion" on, or without WebGL, the page becomes a still version with rendered pictures and the same choices, shop and bag. Resolution drops by itself when a device cannot keep up.
 

@@ -1,6 +1,6 @@
 # QA report
 
-26 December 2026, second round. Production build, Google Chrome 159, headless and muted, on an Apple M4 Pro that was busy with other work the whole time.
+26 December 2026, third round. Production build, Google Chrome 159, headless and muted, on an Apple M4 Pro that was busy with other work the whole time.
 
 ## Scores
 
@@ -22,6 +22,7 @@ None of these is the 9.5 that was asked for. An outside eye and real devices are
 
 | File | Covers |
 | --- | --- |
+| `tests/departure.spec.ts` | The entrance and its wheels, the header, the way out to each of the three places without a jump, changing your mind at the end |
 | `tests/scroll.spec.ts` | Film forward and back, the ride inside the case, the packing order and the closing, the zip, header and skip links, Back button, links straight to a section, resizing at four places on the page |
 | `tests/choices.spec.ts` | Destinations, parts, materials and light by click, key and drag; finish, turning, opening, quantity, bag |
 | `tests/layouts.spec.ts` | 1440x900, 1280x800, 768x1024, 390x844, 360x800, 844x390; reduced motion; no WebGL |
@@ -57,6 +58,17 @@ The same first-round version ran at 54 to 60 on 24 December, when the chip was f
 - The phone column is this Mac drawing a phone-sized page. It says nothing about a phone's own speed.
 - JavaScript is 257 KB compressed. The case is 4.3 MB, over the kit's 3 MB target for phones and under its 8 MB target for desktop.
 
+## Found and fixed in the third round
+
+- The camera snapped by 9 mm just before packing began: it aimed at a point that had already moved.
+- A patch of the stone stayed lit after the lid had shut over the camera.
+- The telescopic handle started with a jolt.
+- The tall photographs of the places could show their mirrored edge on narrow and very wide screens. They now stay inside their own edges.
+- Cliff joints could run along the rock face and leave thin flaps of stone in front of hollows. Blocks are now chosen along the face.
+- The maker's plate on the lid was mirrored.
+- On a phone held sideways, the last headline sat under the header.
+- The lid, camera and case are checked for jumps in small steps by `studio/joins.mjs` and `tests/departure.spec.ts`.
+
 ## Found and fixed in the second round
 
 - The sea covered the straps and dividers of the new interior. The dividers now fold flat and the straps sink before the coast rises.
@@ -85,7 +97,7 @@ Safari, Firefox, Edge, Windows, any real phone or tablet, screen readers, and a 
 ## Differences from the kit
 
 - Headline tracking is -0.042em and -0.034em, not -0.055em, after measuring the reference sites (`research.md`).
-- Alpine and Kyoto are pictures on the map, as the asset register suggests. Only the Mediterranean is a 3D place.
+- Only the Mediterranean is a full 3D landscape. The three places at the end are real 3D foregrounds, about ten metres deep, in front of a picture.
 - The kit's starter model gave the proportions and part names. The shipped case is rebuilt from code.
 
 ## Gallery
@@ -101,7 +113,8 @@ Remade with `node studio/gallery.mjs desk1`, `desk2`, `desk3` and `small`.
 | ![Taken apart](gallery/09-craft.webp) | ![Close-up](gallery/10-closer-look.webp) |
 | ![Configurator](gallery/11-configurator.webp) | ![The art of packing](gallery/12-packing-title.webp) |
 | ![Things finding their places](gallery/13-packing.webp) | ![Packed](gallery/14-packed.webp) |
-| ![Ending](gallery/15-departure.webp) | ![Phone on its side](gallery/18-landscape-phone.webp) |
+| ![The map opens like a window](gallery/15-window.webp) | ![On the way](gallery/15-on-the-way.webp) |
+| ![Arrived](gallery/15-departure.webp) | ![Phone on its side](gallery/18-landscape-phone.webp) |
 
 ![Phone](gallery/16-phone.webp)
 ![Tablet](gallery/17-tablet.webp)

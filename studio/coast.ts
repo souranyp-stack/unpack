@@ -76,9 +76,9 @@ const SCAN = new Uint8Array(readFileSync(new URL('./cliff-height.raw', import.me
 const scan = (u: number, v: number) => { u = (u - Math.floor(u)) * 512; v = (1 - (v - Math.floor(v))) * 512; const i = u | 0, j = v | 0, p = u - i, q = v - j, g = (a: number, b: number) => SCAN[((b & 511) << 9) + (a & 511)]; return ((g(i, j) * (1 - p) + g(i + 1, j) * p) * (1 - q) + (g(i, j + 1) * (1 - p) + g(i + 1, j + 1) * p) * q) / 255; };
 /** Broken stone: which block a point is in, and how near it is to the crack around that block. */
 function blocks(x: number, y: number, z: number) {
-  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); let a = 9, b = 9, id = 0;
-  for (let k = -1; k <= 1; k++) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const p = X + i, q = Y + j, r = Z + k, h = PERM[PERM[PERM[p & 255] + (q & 255)] + (r & 255)], u = PERM[h + 17] / 255, v = PERM[h + 91] / 255, w = PERM[h + 163] / 255, d = Math.hypot(p + 0.1 + u * 0.8 - x, q + 0.1 + v * 0.8 - y, r + 0.1 + w * 0.8 - z); if (d < a) { b = a; a = d; id = PERM[h + 201] / 255; } else if (d < b) b = d; }
-  return { id, edge: b - a };
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); let a = 9, b = 9, id = 0, tilt = 0;
+  for (let k = -1; k <= 1; k++) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const p = X + i, q = Y + j, r = Z + k, h = PERM[PERM[PERM[p & 255] + (q & 255)] + (r & 255)], u = PERM[h + 17] / 255, v = PERM[h + 91] / 255, w = PERM[h + 163] / 255, d = Math.hypot(p + 0.1 + u * 0.8 - x, q + 0.1 + v * 0.8 - y, r + 0.1 + w * 0.8 - z); if (d < a) { b = a; a = d; id = PERM[h + 201] / 255; tilt = (u - 0.5) * (x - p - 0.1 - u * 0.8) + (v - 0.5) * (y - q - 0.1 - v * 0.8) + (w - 0.5) * (z - r - 0.1 - w * 0.8); } else if (d < b) b = d; }
+  return { id, edge: b - a, tilt };
 }
 export function density(x: number, y: number, z: number, fine = true) {   // negative inside rock
   const c = coast(x, z), b = beach(x, z);
@@ -87,15 +87,17 @@ export function density(x: number, y: number, z: number, fine = true) {   // neg
   // limestone: big buttresses, upright cracks, thin beds that stick out
   const near = cl < 0.5 ? 1 : 0;
   if (near) {
-    cl += fbm(x * 4.2, y * 2.0, z * 4.2, 3) * 0.095;
+    cl += fbm(x * 4.2, y * 2.0, z * 4.2, 2) * 0.075;
     cl += (ridge(x * 7.5, y * 1.7, z * 7.5, 2) - 0.35) * 0.050;
     const bed = y * 17 + n3(x * 2.4, 5, z * 2.4) * 2.4; cl += (Math.abs(bed - Math.floor(bed) - 0.5) - 0.25) * 0.034 * (0.4 + 0.6 * n3(x * 5, y * 3, z * 5));
-    const e = 0.03, gx = Math.abs(coast(bx + e, bz) - coast(bx - e, bz)), gz = Math.abs(coast(bx, bz + e) - coast(bx, bz - e)), w = gx ** 3 / (gx ** 3 + gz ** 3 + 1e-9);
+    const e = 0.03, sx = coast(bx + e, bz) - coast(bx - e, bz), sz = coast(bx, bz + e) - coast(bx, bz - e), gx = Math.abs(sx), gz = Math.abs(sz), w = gx ** 3 / (gx ** 3 + gz ** 3 + 1e-9);
     cl += ((w > 0.02 ? scan(z * CLIFF, y * CLIFF) * w : 0) + (w < 0.98 ? scan(x * CLIFF, y * CLIFF) * (1 - w) : 0) - 0.55) * 0.045;
     if (Math.abs(cl) < 0.22) {                                                                               // joints split the face into tall blocks, and those into smaller ones
-      const q = n3(x * 6, y * 6, z * 6) * 0.22, A = blocks(x * 8.5 + q + y * 1.1, y * 4.6 + q, z * 8.5 - q), B = blocks(x * 21 - q + y * 3, y * 13 + q, z * 21 + q);
+      // a block is chosen by where it sits on the face, not by how deep the point is: otherwise a joint can run along the face and leave a flap of stone in front of a hollow
+      const g = Math.hypot(sx, sz) + 1e-6, far = coast(bx, bz), u = x - (sx / g) * far, v = z - (sz / g) * far, q = n3(u * 6, y * 6, v * 6) * 0.22;
+      const A = blocks(u * 8.5 + q + y * 1.1, y * 4.6 + q, v * 8.5 - q), B = blocks(u * 21 - q + y * 3, y * 13 + q, v * 21 + q);
       const arch = Math.abs(x - 0.86) < 0.7 && y < 0.6 ? sm(0.0, 0.16, tunnel(x, y, z)) : 1;                    // the arch stays whole: no block may hang loose in it
-      cl += arch * ((A.id - 0.5) * 0.070 - 0.030 * (1 - sm(0, 0.16, A.edge)) + (B.id - 0.5) * 0.028 - 0.009 * (1 - sm(0, 0.2, B.edge)));
+      cl += arch * ((A.id - 0.5) * 0.058 + A.tilt * 0.11 - 0.026 * (1 - sm(0, 0.16, A.edge))) + (0.45 + 0.55 * arch) * ((B.id - 0.5) * 0.026 + B.tilt * 0.045 - 0.009 * (1 - sm(0, 0.2, B.edge)));
     }
     if (fine) cl += fbm(x * 23, y * 15, z * 23, 2) * 0.012;
   }
@@ -104,7 +106,7 @@ export function density(x: number, y: number, z: number, fine = true) {   // neg
   d = Math.min(d, y - seabed(Math.min(c, 0)) - fbm(x * 6, 2, z * 6, 2) * 0.025);
   if (b > 0.001) { const s = 0.030 + clamp(c, -0.4, 0.12) * 0.30; d = Math.min(d, lerp(0.4, y - s, sm(0, 0.5, b))); }
   for (const [rx, rz, r, h] of ROCKS) { const q = Math.hypot(x - rx, (y + 0.03) * (r / (h + 0.05)), z - rz) - r; if (q < 0.12) d = Math.min(d, (q + fbm(x * 13, y * 9, z * 13, 3) * 0.055) * 0.7); }
-  if (Math.abs(x - 0.86) < 1 && y < 0.5) d = Math.max(d, -(tunnel(x, y, z) + fbm(x * 11, y * 7, z * 11, 3) * 0.045) * 0.8);
+  if (Math.abs(x - 0.86) < 1 && y < 0.5) d = Math.max(d, -(tunnel(x, y, z) + fbm(x * 9, y * 6, z * 9, 2) * 0.026 + (scan(x * CLIFF + z * CLIFF, y * CLIFF) - 0.5) * 0.030) * 0.8);
   d = Math.max(d, seabedFloor(y));
   return Math.max(d, box(x, z));
 }

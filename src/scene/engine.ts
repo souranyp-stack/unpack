@@ -89,7 +89,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     }
     const tight = s.grow.rock > 0.02, near = !!s.near || !!s.close, c = sun.shadow.camera, R = near ? 3.9 : tight ? 2.95 : 8.2, cx = tight || near ? 0 : -2.6, cy = near ? 1.7 : tight ? SEA : 2.5;
     sun.target.position.set(cx, cy, 0); sun.position.copy(sun.target.position).addScaledVector(SUN, 14); sun.target.updateMatrixWorld();
-    if (c.right !== R) { c.left = c.bottom = -R; c.right = c.top = R; c.near = 4; c.far = 26; c.updateProjectionMatrix(); sun.shadow.bias = near ? -0.0004 : tight ? -0.00025 : -0.0012; sun.shadow.normalBias = near ? 0.006 : tight ? 0.0022 : 0.034; }
+    if (c.right !== R) { c.left = c.bottom = -R; c.right = c.top = R; c.near = 4; c.far = 26; c.updateProjectionMatrix(); sun.shadow.bias = near ? -0.0004 : tight ? -0.0004 : -0.0012; sun.shadow.normalBias = near ? 0.006 : tight ? 0.0042 : 0.034; }
     sun.intensity = s.sun;
   };
 
