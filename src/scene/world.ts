@@ -137,6 +137,16 @@ ${SKY}`;
   // the file stores each mesh as fractions of its own size; put the real units back, since the shaders measure in them
   const real = (g: THREE.BufferGeometry, m: THREE.Matrix4) => { for (const k of ['position', 'normal'] as const) { const a = g.getAttribute(k), f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { f[i * 3] = a.getX(i); f[i * 3 + 1] = a.getY(i); f[i * 3 + 2] = a.getZ(i); } g.setAttribute(k, new THREE.BufferAttribute(f, 3)); } return g.applyMatrix4(m); };
   for (const [k, o] of Object.entries(parts)) { o.traverse((c) => { const m = c as THREE.Mesh; if (!m.isMesh) return; if (k !== 'boat') { m.updateMatrix(); real(m.geometry, m.matrix); m.position.set(0, 0, 0); m.scale.set(1, 1, 1); m.quaternion.identity(); m.updateMatrix(); } const n = m.name.replace(/^(ROCK|VILLAGE|BEYOND|BOAT)_?/, ''); m.material = (k === 'boat' ? boatMats : mats)[n]; m.castShadow = k !== 'far' && n !== 'Rail' && n !== 'Glass'; m.receiveShadow = true; if (k === 'rock') m.customDepthMaterial = depthRock; if (k === 'town') m.customDepthMaterial = depthTown; m.frustumCulled = false; }); group.add(o); }
+  // Cut the land and the houses into squares that share their points, so what is out of view (the arch, once we are through it) costs nothing.
+  const squares: THREE.Object3D[] = [], small: THREE.Object3D[] = [], trees: THREE.Object3D[] = [];          // small: too little to notice in the water; trees: the same while the coast is a miniature
+  const square = (x: number, z: number, size: number) => Math.floor(x / size) * 1000 + Math.floor(z / size);
+  for (const o of [parts.rock, parts.town]) { const all: THREE.Mesh[] = []; o.traverse((c) => (c as THREE.Mesh).isMesh && all.push(c as THREE.Mesh)); for (const m of all) {
+    const g = m.geometry, ix = g.index!, at = g.getAttribute('position'), n = m.name.replace(/^(ROCK|VILLAGE)_?/, ''), cells = new Map<number, number[]>(); if (/^(Trim|Shutter|Glass|Wood|Clay|Rail|Bell|Cloth|Boat)/.test(n)) small.push(m); if (ix.count < 90000) continue;
+    for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i), b = ix.getX(i + 1), c = ix.getX(i + 2), k = square((at.getX(a) + at.getX(b) + at.getX(c)) / 3, (at.getZ(a) + at.getZ(b) + at.getZ(c)) / 3, 0.8); let l = cells.get(k); if (!l) cells.set(k, (l = [])); l.push(a, b, c); }
+    const up = m.parent!; up.remove(m); small.splice(small.indexOf(m) >>> 0, 1);
+    for (const l of cells.values()) { const q = new THREE.BufferGeometry(); for (const [k, v] of Object.entries(g.attributes)) q.setAttribute(k, v); q.setIndex(new THREE.BufferAttribute(new Uint32Array(l), 1)); const box = new THREE.Box3(), v = new THREE.Vector3(); for (const i of l) box.expandByPoint(v.fromBufferAttribute(at, i)); q.boundingBox = box; q.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+      const c = new THREE.Mesh(q, m.material); c.name = m.name; c.castShadow = m.castShadow; c.receiveShadow = true; c.customDepthMaterial = m.customDepthMaterial; c.frustumCulled = false; up.add(c); squares.push(c); if (/^(Trim|Shutter)/.test(n)) small.push(c); }
+  } }
 
   /* ----- plants ----- */
   const PLANT = `#include <begin_vertex>\nvTag=vec3(color.r,iTag.y,1.);vB=vec3(0.);{float e=clamp((uPlants*1.4-iTag.x)/.4,0.,1.);e=1.-pow(1.-e,3.);transformed*=e;float s=uTime*1.3+instanceMatrix[3].x*9.+instanceMatrix[3].z*7.;transformed.x+=sin(s)*.014*transformed.y*uIn;vL=(instanceMatrix*vec4(transformed,1.)).xyz;}`;
@@ -153,15 +163,15 @@ ${SKY}`;
   const depthPlant = (() => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide, alphaMap: leafA, alphaTest: 0.36 }); return wire(d, (s) => { plantHead(s); s.vertexShader = s.vertexShader.replace('vNW=mat3(instanceMatrix)*objectNormal;', ''); s.fragmentShader = `varying vec3 vW;uniform float uFloor,uIn;\n${s.fragmentShader}`.replace('void main() {', `void main() {${CLIP}`); }, 'depth-plant') as THREE.MeshDepthMaterial; })();
   const depthBark = wire(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), (s) => { plantHead(s); s.vertexShader = s.vertexShader.replace('vNW=mat3(instanceMatrix)*objectNormal;', ''); s.fragmentShader = `varying vec3 vW;uniform float uFloor,uIn;\n${s.fragmentShader}`.replace('void main() {', `void main() {${CLIP}`); }, 'depth-bark') as THREE.MeshDepthMaterial;
   const LEAF: Record<string, THREE.Material> = { CYPRESS: leafMat('c', 'vec3(1.15,1.05,.95)', 'vec3(1.75,1.55,1.15)'), PINE: leafMat('p', 'vec3(1.05,1.,.9)', 'vec3(1.5,1.35,1.)'), OLIVE: leafMat('o', 'vec3(1.55,1.35,1.75)', 'vec3(2.1,1.85,2.3)'), SHRUB: leafMat('s', 'vec3(1.0,.95,.9)', 'vec3(1.9,1.65,1.2)'), VINE: leafMat('v', 'vec3(1.05,1.05,.9)', 'vec3(1.7,1.6,1.1)'), BLOOM: leafMat('b', 'vec3(.62,.85,.72)', 'vec3(.92,1.0,.80)') };
-  const small: THREE.Object3D[] = [];                                       // too little to notice in the water
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3();
   for (const [kind, all] of Object.entries(data.grow)) {
-    const list = lite && kind === 'SHRUB' ? all.filter((_, i) => i % 2 === 0) : all, tag = new Float32Array(list.length * 2); list.forEach((p, i) => { tag[i * 2] = p[6] * 0.98; tag[i * 2 + 1] = p[5]; });
+    const some = lite && kind === 'SHRUB' ? all.filter((_, i) => i % 2 === 0) : all, beds = new Map<number, typeof all>(); for (const p of some) { const k = square(p[0], p[2], 1.25), l = beds.get(k); if (l) l.push(p); else beds.set(k, [p]); }
+    for (const list of beds.values()) { const tag = new Float32Array(list.length * 2); list.forEach((p, i) => { tag[i * 2] = p[6] * 0.98; tag[i * 2 + 1] = p[5]; });
     node(kind).traverse((c) => { const m = c as THREE.Mesh; if (!m.isMesh) return; m.updateWorldMatrix(true, false); const g = real(m.geometry.clone(), m.matrixWorld);
       g.setAttribute('iTag', new THREE.InstancedBufferAttribute(tag, 2));
       const im = new THREE.InstancedMesh(g, (m.material as THREE.Material).name === 'Bark' ? barkMat : LEAF[kind], list.length);
       list.forEach((p, i) => im.setMatrixAt(i, M4.compose(P.set(p[0], p[1], p[2]), Q.setFromAxisAngle(Y, p[4]), S.setScalar(p[3]))));
-      im.frustumCulled = false; im.castShadow = im.receiveShadow = true; im.customDepthMaterial = (m.material as THREE.Material).name === 'Bark' ? depthBark : depthPlant; group.add(im); if (kind === 'SHRUB' || kind === 'VINE' || kind === 'BLOOM') small.push(im); });
+      im.computeBoundingSphere(); squares.push(im); im.frustumCulled = false; im.castShadow = im.receiveShadow = true; im.customDepthMaterial = (m.material as THREE.Material).name === 'Bark' ? depthBark : depthPlant; group.add(im); if (kind === 'SHRUB' || kind === 'VINE' || kind === 'BLOOM') small.push(im); else trees.push(im); }); }
   }
 
   /* ----- the sea ----- */
@@ -203,14 +213,15 @@ ${SKY}`;
   sea.scale.set(70, 1, 70); sea.receiveShadow = true; sea.frustumCulled = false;
   const boatHome = new THREE.Vector3(-0.62, 0, 0.98), boat = parts.boat;
 
-  const state = { visible: false };
+  const state = { visible: false, whole: true };                               // whole: draw every square, seen or not, while the page warms up
   function set(g: Growth, time: number) {
     const on = g.rock > 0.0005; group.visible = on; sea.visible = g.sea > 0.002; state.visible = on; sky.mesh.visible = g.inside > 0.001; parts.far.visible = g.inside > 0.02;
+    const still = !state.whole && g.rock > 0.9999 && g.town > 0.9999 && g.plants > 0.9999; for (const q of squares) q.frustumCulled = still;          // while it rises it is not where its bounds say
     U.uRise.value = -(1 - g.rock) * SUNK; U.uTown.value = g.town; U.uPlants.value = g.plants; U.uIn.value = g.inside; U.uTime.value = time; sky.u.uIn.value = g.inside; sky.u.uTime.value = time;
     const level = SEA - (1 - g.sea) * 0.60; sea.position.y = level; W.uSpread.value = g.inside > 0.02 ? 90 : 0;
     for (const m of lit) m.envMapIntensity = 0.34 + 0.64 * g.inside;
     const t = time * 0.5; boat.visible = g.sea > 0.75; boat.scale.setScalar(smooth(0.8, 1, g.sea)); boat.position.set(boatHome.x + Math.sin(time * 0.06) * 0.05, level - SEA - 0.002 + Math.sin(t * 1.7) * 0.0012, boatHome.z + Math.cos(time * 0.05) * 0.03); boat.rotation.set(Math.sin(t * 1.3) * 0.018, 2.35 + Math.sin(time * 0.05) * 0.1, Math.sin(t * 1.1) * 0.035);
   }
-  return { small, group, sea, sky, set, mirror, state, reflect: (scene: THREE.Scene, cam: THREE.PerspectiveCamera, hide: THREE.Object3D[]) => mirror.render(r, scene, cam, sea.position.y, [sea, ...hide]) };
+  return { small, trees, group, sea, sky, set, mirror, state, reflect: (scene: THREE.Scene, cam: THREE.PerspectiveCamera, hide: THREE.Object3D[]) => mirror.render(r, scene, cam, sea.position.y, [sea, ...hide]) };
 }
 export type World = Awaited<ReturnType<typeof loadWorld>>;

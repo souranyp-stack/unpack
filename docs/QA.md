@@ -32,7 +32,25 @@ The tests also fail on console errors and missing files in the runs that watch f
 
 ## Speed
 
-@@SPEED@@
+Real scrolling through the whole page, down and up (`studio/perf.mjs`), before the new coast went in and while the computer was quiet: 60 frames per second in every section, both on desktop (1440x900 at 2x) and in the phone layout (390x844 at 3x, phone settings), at full resolution, no frame slower than 17 ms.
+
+The new coast could only be measured while other programs kept the computer overloaded, so versions were timed in turn, best frame of 40 (`studio/cost.mjs`). 60 frames a second allows 16.7 ms.
+
+| Best frame at 2880x1800, busy computer | Second-round coast | New coast, first version | New coast, now |
+| --- | --- | --- | --- |
+| Hero, for comparison | 5 to 6 ms | 5 to 8 ms | 7 ms |
+| Coast in the case | 11 to 13 ms | 13 to 23 ms | 14 ms |
+| Arrival at the village | 7 to 8 ms | 14 to 27 ms | 12 ms |
+
+The land, the houses and the plants are now cut into squares, so what is out of view is not drawn, and small parts are left out of the sea's reflection. The picture stays the same (similarity 0.997 or more in six places). A scroll test of the new coast on a quiet computer is still to be done.
+
+| | Desktop 1440x900 at 2x | Phone layout 390x844 at 3x, phone settings |
+| --- | --- | --- |
+| Largest paint (target 2.5 s) | 0.08 s; 0.16 to 0.46 s when busy | 0.07 s; 0.29 s when busy |
+| Layout shift (target 0.1) | 0.001 | 0.008 |
+| 3D ready | 1.5 s; 3.8 to 4.5 s when busy | 1.5 s; 3.6 s when busy |
+| Longest freeze while loading | 0.14 s; 0.39 to 0.63 s when busy | 0.14 s; 0.29 s when busy |
+
 - Everything comes from a local server, so real network delay is left out. A full visit downloads 32.5 MB: models 18.5, textures 10.2, pictures 3.4, script 0.4. It was about 19 MB in the second round. With gzip switched on for `.glb` files at the host it is about 24 MB. The things to pack and the chosen place load after the page is ready.
 - On a 1.6 Mbps line the words and the shop work first and the 3D takes minutes.
 - When a computer is busy the page lowers its own resolution. It fell to 64 % on desktop in the busy run.

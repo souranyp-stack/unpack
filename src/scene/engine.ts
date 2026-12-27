@@ -104,7 +104,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     const g = s.grow, now = [...Object.values(s.pose), s.lift, g.rock * worldIn, g.town, g.plants, g.inside > 0.5].map((v) => (typeof v === 'number' ? v.toFixed(4) : v)).join(); if (now !== sig) { sig = now; r.shadowMap.needsUpdate = true; }
     if (s.near) slab.u.uGlow.value = clamp(scene.environmentIntensity);          // the mirror rests while we are in the case: its last picture dims with the light
     if (slab.mesh.visible && !s.near && s.fade > 0.01) { const hide: THREE.Object3D[] = [slab.mesh, ...fine]; if (s.pose.lid > 0) hide.push(cabin.nodes.BASE_LINING); if (things?.group.visible) { const f = now_.finale, l = landed(f); things.things.forEach((t, i) => l[i] && hide.push(t.g)); } if (world) hide.push(world.group, world.sea); r.setRenderTarget(null); if (r.shadowMap.needsUpdate) { r.setRenderTarget(target); r.render(scene, nobody); } floor.render(r, scene, camera, 0, hide); slab.u.uGlow.value = 1; }
-    if (world && world.sea.visible && s.fade > 0.01) world.reflect(scene, camera, inside ? world.small : [slab.mesh, ...world.small]);
+    if (world && world.sea.visible && s.fade > 0.01) world.reflect(scene, camera, inside ? world.small : [slab.mesh, ...world.small, ...world.trees]);
     r.setRenderTarget(target); r.clear(); r.render(scene, camera);
   }
 
@@ -176,7 +176,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     const breathe = () => new Promise<void>((ok) => (opt.still ? ok() : setTimeout(ok, 24))), kids = [...world.group.children]; warming = true;
     for (const p of atlas.pictures) { r.initTexture(p.t); r.initTexture(p.h); r.initTexture(p.c); await breathe(); }
     for (const k of kids) { world.group.clear(); world.group.add(k); for (const at of [0.95, 0.6]) { warming = true; draw3d(film(at), post.A); warming = false; hand.dirty = true; await breathe(); } }
-    world.group.clear(); world.group.add(...kids);
+    world.group.clear(); world.group.add(...kids); world.state.whole = false;
     ready = true; worldIn = opt.still ? 1 : 0; hand.dirty = true; sig = ''; mark('warm frames'); progress(); if (!opt.lite) { const sharp = atlas.sharpen(r, breathe).then(() => { hand.dirty = true; mark('4K prints'); }); if (opt.still) await sharp; }
   }
   /** The things to pack belong to the last chapter, so they arrive after everything else, and are first drawn while the page is at rest, or at the latest when the shop comes up. */
