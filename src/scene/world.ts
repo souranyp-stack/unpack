@@ -73,10 +73,10 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
         float up=smoothstep(.52,.80,n0.y+(nf.b-.5)*.34+(nz.g-.5)*.2);
         vec3 soil=mix(vec3(.20,.140,.080),vec3(.34,.260,.155),nf.g),scrub=mix(vec3(.040,.054,.019),vec3(.120,.118,.044),ng.r*.6+nf.r*.4),dry=vec3(.30,.235,.115);
         float gr=smoothstep(.36,.60,nz.b*.4+nf.g*.35+ng.b*.35);${isFar ? 'vec4 nt=texture2D(tNoise,vL.xz*2.3),nu=texture2D(tNoise,vL.xz*9.7);float crag=smoothstep(.62,.40,n0.y+(nt.b-.5)*.55+(nz.b-.5)*.5+(nu.b-.5)*.25);up=1.-crag*.9;float tree=nt.a*.45+nu.b*.55;gr=smoothstep(.30,.46,tree+(nz.g-.5)*.35);scrub=mix(vec3(.022,.034,.013),vec3(.085,.092,.034),smoothstep(.35,.75,nu.a*.6+nu.b*.4));stone=mix(stone,vec3(.46,.42,.35)*(.6+.8*nu.b),.6);' : ''}
-        vec3 ground=mix(mix(soil,dry,smoothstep(.45,.7,nf.a)),scrub,gr)*(.55+.9*g2)*(.75+.5*ng.a);
+        vec4 nk=texture2D(tNoise,vL.xz*23.);vec3 ground=mix(mix(soil,dry,smoothstep(.40,.65,nf.a*.6+nk.b*.4)),scrub,gr*smoothstep(.20,.55,nk.a*.6+ng.g*.4))*(.55+.9*g2)*(.55+.9*nk.g);
         float sand=(1.-smoothstep(.030,.058,hgt+(nf.r-.5)*.022))*smoothstep(.72,.92,n0.y)*smoothstep(.78,.40,length(vec2(vL.x+.72,vL.z-.05)*vec2(.85,1.25)));
         float moss=smoothstep(.34,.60,n0.y+(ng.b-.5)*.7+(nf.g-.5)*.5)*(1.-up)*smoothstep(.06,.16,hgt);
-        vec3 alb=mix(stone,scrub*1.25+soil*.12,moss*.62);alb=mix(alb,ground,up*smoothstep(.05,.10,hgt));alb=mix(alb,vec3(.60,.50,.365)*(.84+.18*nf.b+.16*ng.a),sand);gN=normalize(mix(gN,n0,sand*.8));
+        vec3 alb=mix(stone,scrub*1.25+soil*.12,moss*.62);alb=mix(alb,ground,up*smoothstep(.05,.10,hgt));{vec4 sg=texture2D(tNoise,vL.xz*31.);float wrack=smoothstep(.55,.75,sg.b*.6+ng.g*.4)*smoothstep(.012,.0,abs(hgt-.024-(nf.r-.5)*.012));alb=mix(alb,vec3(.60,.50,.365)*(.72+.22*nf.b+.16*ng.a+.18*sg.a)*mix(1.,.42,wrack)*mix(1.,.72,smoothstep(.62,.8,sg.r*.5+ng.b*.5)),sand);}gN=normalize(mix(gN,normalize(vNW)+(vec3(nf.g+ng.a*.7,.5,ng.g+texture2D(tNoise,vL.xz*24.).g*.8)-vec3(.85,.5,.9))*.26,sand*.95));
         float wet=1.-smoothstep(.004,.034+.020*nf.r,hgt);alb*=mix(vec3(1.),vec3(.36,.32,.27),wet*.88);alb=mix(alb,vec3(.13,.115,.065)*(.5+g2),wet*(1.-sand)*.45*nf.g);
         diffuseColor.rgb=alb;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.93,.42,wet*.8);')
@@ -97,11 +97,11 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
       .replace('#include <aomap_fragment>', AO).replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`);
   }, `town-${key}`);
   const MASON = `vec3 c,m;float q=fract(t*17.3);
-    if(t<.44){vec2 u=vU*.29;c=texture2D(tSc,u).rgb;m=textureLod(tSc,u,9.).rgb;tN=texture2D(tSn,u).xyz*2.-1.;tN.xy*=1.25;c=mix(c/m,vec3(dot(c,vec3(.33))/dot(m,vec3(.33))),.25);c=pow(c,vec3(1.35))*mix(vec3(.60,.485,.325),vec3(.70,.60,.445),q);}
+    if(t<.44){vec2 u=vU*.29;c=mix(texture2D(tSc,u).rgb,texture2D(tSc,u.yx*vec2(.31,-.31)+.4).rgb,.30);m=textureLod(tSc,u,9.).rgb;tN=texture2D(tSn,u).xyz*2.-1.;tN.xy*=1.25;c=mix(c/m,vec3(dot(c,vec3(.33))/dot(m,vec3(.33))),.25);c=pow(c,vec3(1.35))*mix(vec3(.60,.485,.325),vec3(.70,.60,.445),q);}
     else if(t<.60){vec2 u=vU*.31;c=texture2D(tRc,u).rgb;m=textureLod(tRc,u,9.).rgb;tN=texture2D(tRn,u).xyz*2.-1.;tN.xy*=1.3;c=pow(c/m,vec3(1.3))*mix(vec3(.54,.44,.305),vec3(.62,.53,.39),q);}
     else{vec2 u=vU*.21;c=texture2D(tPc,u).rgb;m=textureLod(tPc,u,9.).rgb;tN=texture2D(tPn,u).xyz*2.-1.;tN.xy*=.45;c=mix(vec3(1.),c/m,.55);
       vec3 p=q<.30?vec3(.74,.62,.43):q<.52?vec3(.78,.69,.54):q<.70?vec3(.72,.50,.29):q<.84?vec3(.70,.44,.31):vec3(.80,.745,.64);c*=p;
-      float bare=smoothstep(.60,.66,nf.b*.45+texture2D(tNoise,vU*.045).b*.55+texture2D(tNoise,vU*.21).a*.10);if(bare>0.){vec2 k=vU*.31;vec3 r=texture2D(tRc,k).rgb/textureLod(tRc,k,9.).rgb;c=mix(c,pow(r,vec3(1.3))*vec3(.52,.42,.29),bare);tN=mix(tN,texture2D(tRn,k).xyz*2.-1.,bare);}}
+      float bare=smoothstep(.70,.74,nf.b*.40+texture2D(tNoise,vU*.030).b*.50+texture2D(tNoise,vU*.14).a*.20);if(bare>0.){vec2 k=vU*.31;vec3 r=texture2D(tRc,k).rgb/textureLod(tRc,k,9.).rgb;c=mix(c,pow(r,vec3(1.3))*vec3(.52,.42,.29),bare);tN=mix(tN,texture2D(tRn,k).xyz*2.-1.,bare);}}
     c*=.80+.40*nf.g;c*=mix(vec3(1.),vec3(.70,.66,.60),smoothstep(.50,.80,ns.b*.7+ns.g*.35)*.7);c*=mix(vec3(.62,.58,.50),vec3(1.),smoothstep(.12,.62,vTag.x));diffuseColor.rgb=c;`;
   const TILE = `vec2 g=vec2(vU.x*2.,vU.y);float col=floor(g.x+.5),off=hh(vec2(col,7.))*.30,r=(g.y+off)/.40,row=floor(r),f=fract(r),h=hh(vec2(col,row)),h2=hh(vec2(row,col+31.));
     vec3 c=h<.55?mix(vec3(.46,.185,.085),vec3(.56,.255,.125),h2):h<.80?mix(vec3(.60,.34,.185),vec3(.66,.43,.26),h2):mix(vec3(.30,.135,.075),vec3(.38,.20,.12),h2);
@@ -118,7 +118,7 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
     Wood: town({ roughness: 0.8 }, 'wood', 'float g=texture2D(tNoise,vec2(vU.x*1.1,vU.y*.10)).a;vec3 c=mix(vec3(.115,.072,.040),vec3(.27,.185,.115),t*.8+.2*g);c*=.65+.6*g;c*=mix(1.,.6,smoothstep(.10,.0,abs(fract(vU.x*6.)-.5)*.0+fract(vU.x*6.))*.6);diffuseColor.rgb=c;'),
     Bell: town({ color: '#2a2621', roughness: 0.5, metalness: 0.5 }, 'bell', ''), Clay: town({ roughness: 0.85 }, 'clay', 'diffuseColor.rgb=vec3(.47,.215,.115)*(.7+.6*nf.g);'),
     Cloth: town({ side: THREE.DoubleSide, roughness: 0.9 }, 'cloth', 'vec3 a=t<.4?vec3(.62,.30,.13):t<.7?vec3(.30,.36,.36):vec3(.70,.60,.42);diffuseColor.rgb=mix(a,vec3(.76,.70,.58),step(.5,fract(vU.x*1.6))*step(t,.75));'),
-    Rail: town({ side: THREE.DoubleSide, color: '#1c1a18', roughness: 0.6 }, 'rail', 'float b=fract(vU.x*7.),px=fwidth(vU.x*7.);float bar=smoothstep(.13+px,.13,abs(b-.5)),lo=step(vU.y,.10);if(max(mix(bar,step(.5,hh(gl_FragCoord.xy)*.0+.26/.5),0.),lo)<.5)discard;'),
+    Rail: town({ side: THREE.DoubleSide, color: '#1c1a18', roughness: 0.6, transparent: true, depthWrite: false }, 'rail', 'float q=vU.x*8.,px=fwidth(q),bar=mix(1.-smoothstep(.10,.10+px,abs(fract(q)-.5)),.24,smoothstep(.35,.8,px));diffuseColor.a=max(bar,1.-smoothstep(.06,.06+fwidth(vU.y),vU.y));'),
     Boat: town({ side: THREE.DoubleSide, roughness: 0.55 }, 'boat', 'diffuseColor.rgb=(t<.2?vec3(.10,.24,.33):t<.4?vec3(.62,.59,.52):t<.58?vec3(.45,.11,.07):t<.7?vec3(.13,.27,.23):vec3(.66,.63,.56))*(.8+.35*nf.g);'),
     Hull: std({ color: '#d9d3c6', roughness: 0.4 }), Sail: std({ color: '#efe8da', roughness: 0.85, side: THREE.DoubleSide }),
   };
@@ -147,7 +147,7 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
   const barkMat = wire(std({ color: '#4a3a2a' }), (s) => { plantHead(s); s.fragmentShader = `${FHEAD}\n${s.fragmentShader}`.replace('#include <map_fragment>', CLIP).replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`); }, 'bark');
   const depthPlant = (() => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide, alphaMap: leafA, alphaTest: 0.36 }); return wire(d, (s) => { plantHead(s); s.vertexShader = s.vertexShader.replace('vNW=mat3(instanceMatrix)*objectNormal;', ''); s.fragmentShader = `varying vec3 vW;uniform float uFloor,uIn;\n${s.fragmentShader}`.replace('void main() {', `void main() {${CLIP}`); }, 'depth-plant') as THREE.MeshDepthMaterial; })();
   const depthBark = wire(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), (s) => { plantHead(s); s.vertexShader = s.vertexShader.replace('vNW=mat3(instanceMatrix)*objectNormal;', ''); s.fragmentShader = `varying vec3 vW;uniform float uFloor,uIn;\n${s.fragmentShader}`.replace('void main() {', `void main() {${CLIP}`); }, 'depth-bark') as THREE.MeshDepthMaterial;
-  const LEAF: Record<string, THREE.Material> = { CYPRESS: leafMat('c', 'vec3(1.15,1.05,.95)', 'vec3(1.75,1.55,1.15)'), PINE: leafMat('p', 'vec3(1.05,1.,.9)', 'vec3(1.5,1.35,1.)'), OLIVE: leafMat('o', 'vec3(1.55,1.35,1.75)', 'vec3(2.1,1.85,2.3)'), SHRUB: leafMat('s', 'vec3(1.0,.95,.9)', 'vec3(1.9,1.65,1.2)'), VINE: leafMat('v', 'vec3(1.05,1.05,.9)', 'vec3(1.7,1.6,1.1)'), BLOOM: leafMat('b', 'vec3(.80,.85,.9)', 'vec3(1.15,1.05,1.1)') };
+  const LEAF: Record<string, THREE.Material> = { CYPRESS: leafMat('c', 'vec3(1.15,1.05,.95)', 'vec3(1.75,1.55,1.15)'), PINE: leafMat('p', 'vec3(1.05,1.,.9)', 'vec3(1.5,1.35,1.)'), OLIVE: leafMat('o', 'vec3(1.55,1.35,1.75)', 'vec3(2.1,1.85,2.3)'), SHRUB: leafMat('s', 'vec3(1.0,.95,.9)', 'vec3(1.9,1.65,1.2)'), VINE: leafMat('v', 'vec3(1.05,1.05,.9)', 'vec3(1.7,1.6,1.1)'), BLOOM: leafMat('b', 'vec3(.62,.85,.72)', 'vec3(.92,1.0,.80)') };
   const small: THREE.Object3D[] = [];                                       // too little to notice in the water
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3();
   for (const [kind, all] of Object.entries(data.grow)) {
