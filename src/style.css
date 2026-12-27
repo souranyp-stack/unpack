@@ -45,6 +45,7 @@ main, footer { position: relative; z-index: 1; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .top { background: rgb(18 19 21 / .9); } }
 @media (prefers-reduced-transparency: reduce) { .top { background: rgb(16 17 19 / .96); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
+.final { max-width: none; } .final span { display: block; }
 .others { font-size: 15px; margin-top: 22px; color: rgb(242 239 232 / .82); } .others .text-link { font: inherit; color: var(--ivory); background: none; border: 0; cursor: pointer; margin-left: 18px; min-height: 44px; min-width: 44px; }
 /* ---- controls ---- */
 .button { position: relative; display: inline-flex; align-items: center; justify-content: space-between; gap: 22px; min-height: 56px; padding: 0 0 0 24px; border-radius: 4px; font: 500 16px/1 var(--text); text-decoration: none; border: 1px solid transparent; overflow: clip; isolation: isolate; transition: border-color .25s; }

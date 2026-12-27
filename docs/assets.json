@@ -8,27 +8,51 @@
   "status": "final"
  },
  {
-  "path": "public/img/alpine-lake.webp",
-  "source": "Creator kit `assets/images/alpine-lake.png`, re-encoded",
+  "path": "public/img/alpine-lake-s.webp",
+  "source": "Creator kit `assets/images/alpine-lake.png` (1672 x 941), small copy for the first look",
   "licence": "Generated concept image from the kit",
-  "size": "1672 x 941",
-  "bytes": 166524,
+  "size": "1280 x 720",
+  "bytes": 86966,
+  "status": "final"
+ },
+ {
+  "path": "public/img/alpine-lake.webp",
+  "source": "Creator kit `assets/images/alpine-lake.png` (1672 x 941), enlarged on this computer with `studio/upscale.swift`",
+  "licence": "Generated concept image from the kit",
+  "size": "3840 x 2160",
+  "bytes": 476966,
+  "status": "final"
+ },
+ {
+  "path": "public/img/kyoto-valley-s.webp",
+  "source": "Creator kit `assets/images/kyoto-valley.png` (1672 x 941), small copy for the first look",
+  "licence": "Generated concept image from the kit",
+  "size": "1280 x 720",
+  "bytes": 195268,
   "status": "final"
  },
  {
   "path": "public/img/kyoto-valley.webp",
-  "source": "Creator kit `assets/images/kyoto-valley.png`, re-encoded",
+  "source": "Creator kit `assets/images/kyoto-valley.png` (1672 x 941), enlarged on this computer with `studio/upscale.swift`",
   "licence": "Generated concept image from the kit",
-  "size": "1672 x 941",
-  "bytes": 375632,
+  "size": "3840 x 2160",
+  "bytes": 976456,
+  "status": "final"
+ },
+ {
+  "path": "public/img/mediterranean-coast-s.webp",
+  "source": "Creator kit `assets/images/mediterranean-coast.png` (1672 x 941), small copy for the first look",
+  "licence": "Generated concept image from the kit",
+  "size": "1280 x 720",
+  "bytes": 253168,
   "status": "final"
  },
  {
   "path": "public/img/mediterranean-coast.webp",
-  "source": "Creator kit `assets/images/mediterranean-coast.png`, re-encoded",
+  "source": "Creator kit `assets/images/mediterranean-coast.png` (1672 x 941), enlarged on this computer with `studio/upscale.swift`",
   "licence": "Generated concept image from the kit",
-  "size": "1672 x 941",
-  "bytes": 514456,
+  "size": "3840 x 2160",
+  "bytes": 1391812,
   "status": "final"
  },
  {
@@ -56,11 +80,27 @@
   "status": "final"
  },
  {
-  "path": "public/img/stills/closing.webp",
+  "path": "public/img/stills/closing-alpine.webp",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 33516,
+  "bytes": 154294,
+  "status": "final"
+ },
+ {
+  "path": "public/img/stills/closing-kyoto.webp",
+  "source": "Rendered from the live scene: `node studio/stills.mjs`",
+  "licence": "Original, made for this template",
+  "size": "1920 x 1200",
+  "bytes": 265270,
+  "status": "final"
+ },
+ {
+  "path": "public/img/stills/closing-mediterranean.webp",
+  "source": "Rendered from the live scene: `node studio/stills.mjs`",
+  "licence": "Original, made for this template",
+  "size": "1920 x 1200",
+  "bytes": 374370,
   "status": "final"
  },
  {
@@ -243,8 +283,8 @@
   "path": "public/models/cabin.glb",
   "source": "`npx tsx studio/cabin.ts`, from the kit starter dimensions and node names",
   "licence": "Original, made for this template",
-  "size": "504,580 triangles",
-  "bytes": 4293380,
+  "size": "538,308 triangles",
+  "bytes": 4329752,
   "status": "final"
  },
  {
@@ -277,6 +317,30 @@
   "licence": "Original, made for this template",
   "size": "298,516 triangles",
   "bytes": 2601232,
+  "status": "final"
+ },
+ {
+  "path": "public/models/place-alpine.glb",
+  "source": "Poly Haven models wooden_lantern_01, rock_moss_set_02, fern_02, trimmed with `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "",
+  "bytes": 1019720,
+  "status": "final"
+ },
+ {
+  "path": "public/models/place-kyoto.glb",
+  "source": "Poly Haven models rock_moss_set_02, fern_02, trimmed with `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "",
+  "bytes": 774632,
+  "status": "final"
+ },
+ {
+  "path": "public/models/place-mediterranean.glb",
+  "source": "Poly Haven models potted_plant_01, potted_plant_02, planter_pot_clay, shrub_04, trimmed with `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "",
+  "bytes": 2097248,
   "status": "final"
  },
  {
@@ -445,6 +509,102 @@
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
   "bytes": 494540,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-gravel-c.webp",
+  "source": "https://polyhaven.com/a/gravel_stones (colour), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 414866,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-gravel-n.webp",
+  "source": "https://polyhaven.com/a/gravel_stones (normal), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 453468,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-moss-c.webp",
+  "source": "https://polyhaven.com/a/aerial_grass_rock (colour), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 305536,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-moss-n.webp",
+  "source": "https://polyhaven.com/a/aerial_grass_rock (normal), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 230858,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-path-c.webp",
+  "source": "https://polyhaven.com/a/stone_tiles_02 (colour), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "2048 x 2048",
+  "bytes": 1211496,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-path-n.webp",
+  "source": "https://polyhaven.com/a/stone_tiles_02 (normal), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "2048 x 2048",
+  "bytes": 491564,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-planks-c.webp",
+  "source": "https://polyhaven.com/a/wood_planks_grey (colour), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "2048 x 2048",
+  "bytes": 725436,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-planks-n.webp",
+  "source": "https://polyhaven.com/a/wood_planks_grey (normal), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "2048 x 2048",
+  "bytes": 257928,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-rubble-c.webp",
+  "source": "https://polyhaven.com/a/yellow_stone_wall (colour), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 328300,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-rubble-n.webp",
+  "source": "https://polyhaven.com/a/yellow_stone_wall (normal), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 253030,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-terrace-c.webp",
+  "source": "https://polyhaven.com/a/rock_tile_floor (colour), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "2048 x 2048",
+  "bytes": 1709480,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-terrace-n.webp",
+  "source": "https://polyhaven.com/a/rock_tile_floor (normal), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "2048 x 2048",
+  "bytes": 820524,
   "status": "final"
  },
  {

@@ -2,18 +2,23 @@
 
 Every file served from `public/`. Written by `python3 studio/manifest.py` (needs `webpinfo`, part of the WebP tools); the same list is in [assets.json](assets.json).
 
-58 files, 20.6 MB. A live 3D visit loads no stills except the bag thumbnails; they are for reduced motion and for browsers without WebGL.
+78 files, 34.8 MB. A live 3D visit loads no stills except the bag thumbnails; they are for reduced motion and for browsers without WebGL.
 
 | File | Source | Licence | Size | Bytes | Status |
 | --- | --- | --- | --- | --- | --- |
 | `public/icon.svg` | Drawn by hand | Original, made for this template |  | 321 | final |
-| `public/img/alpine-lake.webp` | Creator kit `assets/images/alpine-lake.png`, re-encoded | Generated concept image from the kit | 1672 x 941 | 166,524 | final |
-| `public/img/kyoto-valley.webp` | Creator kit `assets/images/kyoto-valley.png`, re-encoded | Generated concept image from the kit | 1672 x 941 | 375,632 | final |
-| `public/img/mediterranean-coast.webp` | Creator kit `assets/images/mediterranean-coast.png`, re-encoded | Generated concept image from the kit | 1672 x 941 | 514,456 | final |
+| `public/img/alpine-lake-s.webp` | Creator kit `assets/images/alpine-lake.png` (1672 x 941), small copy for the first look | Generated concept image from the kit | 1280 x 720 | 86,966 | final |
+| `public/img/alpine-lake.webp` | Creator kit `assets/images/alpine-lake.png` (1672 x 941), enlarged on this computer with `studio/upscale.swift` | Generated concept image from the kit | 3840 x 2160 | 476,966 | final |
+| `public/img/kyoto-valley-s.webp` | Creator kit `assets/images/kyoto-valley.png` (1672 x 941), small copy for the first look | Generated concept image from the kit | 1280 x 720 | 195,268 | final |
+| `public/img/kyoto-valley.webp` | Creator kit `assets/images/kyoto-valley.png` (1672 x 941), enlarged on this computer with `studio/upscale.swift` | Generated concept image from the kit | 3840 x 2160 | 976,456 | final |
+| `public/img/mediterranean-coast-s.webp` | Creator kit `assets/images/mediterranean-coast.png` (1672 x 941), small copy for the first look | Generated concept image from the kit | 1280 x 720 | 253,168 | final |
+| `public/img/mediterranean-coast.webp` | Creator kit `assets/images/mediterranean-coast.png` (1672 x 941), enlarged on this computer with `studio/upscale.swift` | Generated concept image from the kit | 3840 x 2160 | 1,391,812 | final |
 | `public/img/stills/bag-dune.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 276 x 348 | 12,168 | final |
 | `public/img/stills/bag-graphite.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 276 x 348 | 10,342 | final |
 | `public/img/stills/bag-titanium.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 276 x 348 | 12,080 | final |
-| `public/img/stills/closing.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 33,516 | final |
+| `public/img/stills/closing-alpine.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 154,294 | final |
+| `public/img/stills/closing-kyoto.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 265,270 | final |
+| `public/img/stills/closing-mediterranean.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 374,370 | final |
 | `public/img/stills/config-dune-0.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 52,094 | final |
 | `public/img/stills/config-dune-1.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 37,154 | final |
 | `public/img/stills/config-dune-2.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 45,946 | final |
@@ -36,11 +41,14 @@ Every file served from `public/`. Written by `python3 studio/manifest.py` (needs
 | `public/img/stills/open.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 114,510 | final |
 | `public/img/stills/packing.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 119,576 | final |
 | `public/img/stills/world.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 237,454 | final |
-| `public/models/cabin.glb` | `npx tsx studio/cabin.ts`, from the kit starter dimensions and node names | Original, made for this template | 504,580 triangles | 4,293,380 | final |
+| `public/models/cabin.glb` | `npx tsx studio/cabin.ts`, from the kit starter dimensions and node names | Original, made for this template | 538,308 triangles | 4,329,752 | final |
 | `public/models/camera.glb` | https://polyhaven.com/a/Camera_01, strap removed, maker's name painted out, trimmed with `studio/props.ts` | CC0 1.0 | 19,122 triangles | 670,136 | final |
 | `public/models/coast.glb` | `npx tsx studio/coast.ts` | Original, made for this template |  | 3,384,860 | final |
 | `public/models/coast.json` | `npx tsx studio/coast.ts` | Original, made for this template |  | 108,602 | final |
 | `public/models/pack.glb` | `npx tsx studio/pack.ts`: the clothes, washbag, belt, passport and sunglasses | Original, made for this template | 298,516 triangles | 2,601,232 | final |
+| `public/models/place-alpine.glb` | Poly Haven models wooden_lantern_01, rock_moss_set_02, fern_02, trimmed with `studio/places.ts` | CC0 1.0 |  | 1,019,720 | final |
+| `public/models/place-kyoto.glb` | Poly Haven models rock_moss_set_02, fern_02, trimmed with `studio/places.ts` | CC0 1.0 |  | 774,632 | final |
+| `public/models/place-mediterranean.glb` | Poly Haven models potted_plant_01, potted_plant_02, planter_pot_clay, shrub_04, trimmed with `studio/places.ts` | CC0 1.0 |  | 2,097,248 | final |
 | `public/models/shoe.glb` | MaterialsVariantsShoe by Shopify, Khronos glTF sample assets, one colour kept and recoloured, trimmed with `studio/props.ts` | CC BY 4.0, credit required | 16,344 triangles | 424,368 | final |
 | `public/tex/basalt-c.webp` | https://polyhaven.com/a/dark_rock (colour), re-encoded | CC0 1.0 | 1024 x 1024 | 39,300 | final |
 | `public/tex/basalt-n.webp` | https://polyhaven.com/a/dark_rock (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 218,248 | final |
@@ -62,9 +70,21 @@ Every file served from `public/`. Written by `python3 studio/manifest.py` (needs
 | `public/tex/slab-n.webp` | https://polyhaven.com/a/seaside_rock (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 468,324 | final |
 | `public/tex/wall-c.webp` | https://polyhaven.com/a/castle_wall_slates (colour), re-encoded | CC0 1.0 | 1024 x 1024 | 297,468 | final |
 | `public/tex/wall-n.webp` | https://polyhaven.com/a/castle_wall_slates (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 494,540 | final |
+| `public/tex/way-gravel-c.webp` | https://polyhaven.com/a/gravel_stones (colour), `studio/places.ts` | CC0 1.0 | 1024 x 1024 | 414,866 | final |
+| `public/tex/way-gravel-n.webp` | https://polyhaven.com/a/gravel_stones (normal), `studio/places.ts` | CC0 1.0 | 1024 x 1024 | 453,468 | final |
+| `public/tex/way-moss-c.webp` | https://polyhaven.com/a/aerial_grass_rock (colour), `studio/places.ts` | CC0 1.0 | 1024 x 1024 | 305,536 | final |
+| `public/tex/way-moss-n.webp` | https://polyhaven.com/a/aerial_grass_rock (normal), `studio/places.ts` | CC0 1.0 | 1024 x 1024 | 230,858 | final |
+| `public/tex/way-path-c.webp` | https://polyhaven.com/a/stone_tiles_02 (colour), `studio/places.ts` | CC0 1.0 | 2048 x 2048 | 1,211,496 | final |
+| `public/tex/way-path-n.webp` | https://polyhaven.com/a/stone_tiles_02 (normal), `studio/places.ts` | CC0 1.0 | 2048 x 2048 | 491,564 | final |
+| `public/tex/way-planks-c.webp` | https://polyhaven.com/a/wood_planks_grey (colour), `studio/places.ts` | CC0 1.0 | 2048 x 2048 | 725,436 | final |
+| `public/tex/way-planks-n.webp` | https://polyhaven.com/a/wood_planks_grey (normal), `studio/places.ts` | CC0 1.0 | 2048 x 2048 | 257,928 | final |
+| `public/tex/way-rubble-c.webp` | https://polyhaven.com/a/yellow_stone_wall (colour), `studio/places.ts` | CC0 1.0 | 1024 x 1024 | 328,300 | final |
+| `public/tex/way-rubble-n.webp` | https://polyhaven.com/a/yellow_stone_wall (normal), `studio/places.ts` | CC0 1.0 | 1024 x 1024 | 253,030 | final |
+| `public/tex/way-terrace-c.webp` | https://polyhaven.com/a/rock_tile_floor (colour), `studio/places.ts` | CC0 1.0 | 2048 x 2048 | 1,709,480 | final |
+| `public/tex/way-terrace-n.webp` | https://polyhaven.com/a/rock_tile_floor (normal), `studio/places.ts` | CC0 1.0 | 2048 x 2048 | 820,524 | final |
 | `public/tex/wool-c.webp` | https://polyhaven.com/a/poly_wool_herringbone (colour), re-encoded | CC0 1.0 | 1024 x 1024 | 205,838 | final |
 | `public/tex/wool-n.webp` | https://polyhaven.com/a/poly_wool_herringbone (normal), re-encoded | CC0 1.0 | 1024 x 1024 | 238,416 | final |
 
 The kit's other pictures and its starter model were used as reference only and are not served. They stay in `kit/`.
 
-The three destination pictures are 1672 x 941, the size the kit supplies. They look soft when shown very large on a Retina screen.
+The three destination pictures are served at 3840 x 2160. The kit supplies them at 1672 x 941; the extra detail was reconstructed on this computer, not photographed. Real 4K masters under the same file names would be sharper still.
