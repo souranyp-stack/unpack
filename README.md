@@ -9,7 +9,7 @@ npm run build    # static site in dist/
 npm test         # 33 browser tests against the build (run the build first; needs Google Chrome)
 ```
 
-`dist/` is plain static files with no calls to other servers. It is silent.
+`dist/` is plain static files with no calls to other servers. It is silent. Switch on gzip or Brotli for `.glb` files at your host: a full visit then downloads about 24 MB instead of 32.5 MB.
 
 ## Make it yours
 

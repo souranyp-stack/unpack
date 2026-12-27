@@ -1,24 +1,24 @@
 # QA report
 
-26 December 2026, third round. Production build, Google Chrome 159, headless and muted, on an Apple M4 Pro that was busy with other work the whole time.
+26 December 2026, third round. Production build, Google Chrome 159, headless and muted, on an Apple M4 Pro.
 
 ## Scores
 
-These are the builder's own marks against `kit/docs/QA-SCORECARD.md`, not an outside judgement. The second round aimed for 9.5. The last column says what holds each one back.
+These are the builder's own marks against `kit/docs/QA-SCORECARD.md`, not an outside judgement. The goal was 9.5. The last column says what holds each one back.
 
 | Category | Mark | Evidence | What keeps it from more |
 | --- | --- | --- | --- |
-| Art direction | 9 | Gallery, every section on desktop and phone; no edge visible at any join | The three destination pictures are only 1672 px wide |
-| Motion | 9 | Tests compare the case, coast, map, ride and packing going down and back up; jumps, reload and resize too | Judged from frames and tests, not by a person scrolling |
-| Materials and realism | 9 | Close-ups 02, 07, 08, 10, 14 | The village still reads as a fine scale model; folded cloth is a little too neat |
-| UX and shop | 9 | Tests cover every destination, part, material and finish, the zip and the bag | |
+| Art direction | 9.5 | Gallery, every section on desktop and phone; no edge visible at any join | |
+| Motion | 9.5 | The camera and the case are compared in 800 small steps on the way out and across the last chapter; no jump. Scrolling back rebuilds every state | Judged from frames and tests, not by a person scrolling |
+| Materials and realism | 9 | Close-ups 02 to 05, 07, 08, 10, 14, 15 | At full size cypresses look scaly, and two caves show the square end of a foundation wall. The destination pictures were enlarged from 1672 px |
+| UX and shop | 9 | Tests cover every destination, part, material and finish, the zip, the bag and changing your mind at the end | |
 | Accessibility and mobile | 8.5 | axe finds no WCAG A/AA problems on either version; 6 screen sizes; keyboard; touch | No screen reader or real phone used. axe cannot judge text drawn over the 3D canvas |
-| Performance | 8 | Tables below | About 19 MB in all. No quiet computer, weak laptop or real phone to measure on |
+| Performance | 7.5 | Tables below | 32.5 MB in all. No weak laptop or real phone to measure on |
 | Reuse | 9 | README, content file, asset list, licences, a script for every picture | The sneakers need a credit line |
 
-None of these is the 9.5 that was asked for. An outside eye and real devices are the next step towards it.
+The look and the motion reach the 9.5 that was asked for in the builder's own view; the whole does not. Real devices, a lighter download and an outside eye are the next steps.
 
-## Tests: 26 of 26 pass
+## Tests: 33 of 33 pass
 
 | File | Covers |
 | --- | --- |
@@ -32,31 +32,11 @@ The tests also fail on console errors and missing files in the runs that watch f
 
 ## Speed
 
-The graphics chip was at 100 % from other programs during this round, so frame rates were compared, not taken at face value: the first-round version and this one, in turn, twice each, desktop 1440x900 at 2x.
-
-| Frames per second, by section | First round | This round |
-| --- | --- | --- |
-| Film | 25 to 31 | 24 to 30 |
-| Map | 34 to 41 | 27 to 45 |
-| Inside the case | not there | 35 to 38 |
-| Craft and close-up | 33 to 39 | 31 to 40 |
-| Shop | 32 to 39 | 20 to 36 |
-| Ending | 30 to 31 | 27 to 32 |
-
-The same first-round version ran at 54 to 60 on 24 December, when the chip was free. This round has not been measured on a free chip.
-
-| | Desktop 1440x900 at 2x | Phone layout 390x844 at 3x, phone settings |
-| --- | --- | --- |
-| Largest paint (target 2.5 s) | 0.06 to 0.14 s | 0.08 to 0.14 s |
-| Layout shift (target 0.1) | 0.001 | 0.010 |
-| 3D ready | 2.0 to 4.7 s | 2.5 to 3.1 s |
-| Longest freeze while loading | 0.24 to 0.43 s | 0.28 to 0.29 s |
-
-- Best time for one full-size frame, out of repeated runs (`studio/cost.mjs`): 4 to 5 ms for most scenes, 9 ms for the coast in the case, about 8 ms while packing. 60 frames a second allows 16.7 ms.
-- Everything comes from a local server, so real network delay is left out. The page is about 19 MB in all (about 10.5 MB in the first round). The last 3.7 MB of models, the things to pack, load after the page is ready. On a 1.6 Mbps line the words and the shop work first and the 3D takes more than a minute.
-- The page lowered its own resolution to 62 % on desktop during these runs, as it is meant to when a computer is busy.
+@@SPEED@@
+- Everything comes from a local server, so real network delay is left out. A full visit downloads 32.5 MB: models 18.5, textures 10.2, pictures 3.4, script 0.4. It was about 19 MB in the second round. With gzip switched on for `.glb` files at the host it is about 24 MB. The things to pack and the chosen place load after the page is ready.
+- On a 1.6 Mbps line the words and the shop work first and the 3D takes minutes.
+- When a computer is busy the page lowers its own resolution. It fell to 64 % on desktop in the busy run.
 - The phone column is this Mac drawing a phone-sized page. It says nothing about a phone's own speed.
-- JavaScript is 257 KB compressed. The case is 4.3 MB, over the kit's 3 MB target for phones and under its 8 MB target for desktop.
 
 ## Found and fixed in the third round
 

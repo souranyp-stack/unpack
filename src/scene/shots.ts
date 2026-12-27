@@ -39,7 +39,7 @@ export function film(p: number): Shot {
     pose: { yaw: lerp(-36, -90, smooth(0.0, 0.085, p)), lie: tip, lid: mech(0.235, 0.395, p), latch: mech(0.160, 0.212, p), explode: 0, handle: 0 }, lift: 0, grow: growth(p),
     eye: EYE(p), at: AT(p), fov: FOV(p), wide: WIDE(p), x: lerp(0.43, 0, smooth(0.03, 0.14, p)), y: lerp(0, 0.0, p),
     env: lerp(1, 0.62, smooth(0.36, 0.56, p)) + 0.9 * smooth(0.11, 0.16, p) * (1 - smooth(0.22, 0.30, p)), turn: lerp(KEY, 0.55, smooth(0.02, 0.14, p)) - 0.35 * smooth(0.22, 0.42, p), sun: lerp(0.5, 4.4, smooth(0.30, 0.56, p)) + 1.1 * smooth(0.77, 0.80, p),
-    blur: BLUR(p), focus: FOCUS(p), exposure: lerp(1.35, 1.02, smooth(0.70, 0.80, p)), shade: 0.35 * (1 - smooth(0.05, 0.12, p)) + 0.42 * smooth(0.83, 0.92, p), fade: 1, bloom: lerp(0.10, 0.16, smooth(0.7, 0.8, p)), veil: [0, 0, 0],
+    blur: BLUR(p), focus: FOCUS(p), exposure: lerp(1.35, 1.02, smooth(0.70, 0.80, p)), shade: 0.35 * (1 - smooth(0.05, 0.12, p)) + 0.42 * smooth(0.83, 0.92, p), fade: 1, bloom: lerp(0.10, 0.16, smooth(0.7, 0.8, p)), veil: [0, 0, 0.55 * smooth(0.83, 0.92, p)],
   };
 }
 /** The case coasts in from the right on its own wheels. gone: how far it still has to roll; grip: how far its handle is up. */
