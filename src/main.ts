@@ -20,6 +20,8 @@ const bag = createBag(still, BASE);
 $$('.button').forEach((b) => b.insertAdjacentHTML('beforeend', `<span class="latch" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="${b.matches('a') ? 'M2 8h11M9 4l4 4-4 4' : 'M8 3v10M3 8h10'}"/></svg><i></i></span>`));
 if (!coarse) document.addEventListener('pointermove', (e) => { const b = (e.target as Element).closest?.<HTMLElement>('.button,.swatches label'); if (b) { const r = b.getBoundingClientRect(); b.style.setProperty('--x', `${((e.clientX - r.left) / r.width) * 100}%`); } }, { passive: true });
 
+if (!coarse) $('#top').addEventListener('pointermove', (e) => { const t = $('#top'), r = t.getBoundingClientRect(); t.style.setProperty('--px', `${e.clientX - r.left}px`); t.style.setProperty('--py', `${e.clientY - r.top}px`); }, { passive: true });
+
 /* ---------- copy from content.json ---------- */
 const { product, destinations, parts, materials, packing } = content;
 $$('[data-notice]').forEach((n) => (n.textContent = product.notice)); $('[data-product-name]').textContent = product.name; $('[data-price]').textContent = money(product.price);
@@ -35,7 +37,7 @@ const tabs = $$<HTMLButtonElement>('[data-places] button'), placeText = $('[data
 function choosePlace(i: number, focus = false) {
   i = (i + tabs.length) % tabs.length; const d = destinations[i], same = i === state.place; state.place = i;
   tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; }); if (focus) tabs[i].focus({ preventScroll: true }); tabs[i].parentElement!.scrollTo({ left: tabs[i].offsetLeft - 20, behavior: still ? 'auto' : 'smooth' });
-  $('#place-panel').setAttribute('aria-labelledby', tabs[i].id); placeText.innerHTML = `<strong>${d.subtitle}</strong><p>To pack: ${d.pack[0].toLowerCase()}${d.pack.slice(1)}</p>`; if (still) { placePoster.src = photo(d.image); placePoster.alt = d.alt; }
+  $('#place-panel').setAttribute('aria-labelledby', tabs[i].id); placeText.innerHTML = `<strong>${d.subtitle}</strong><p>To pack: ${d.pack[0].toLowerCase()}${d.pack.slice(1)}</p>`; if (still) { placePoster.srcset = `${photo(d.image.replace('.webp', '-s.webp'))} 1280w, ${photo(d.image)} 3840w`; placePoster.sizes = '(max-width: 860px) 100vw, 56vw'; placePoster.src = photo(d.image); placePoster.alt = d.alt; }
   if (same || still) return; gsap.fromTo(placeText.children, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.075, ease: 'power3.out' });
   if (!engine?.atlas) return; const h = engine.hand, at = engine.atlas; folding?.kill();
   // drain the picture back to its map, fold it up, turn the packet over to a new cover, open it on the new ground, let the picture flood in
@@ -181,7 +183,7 @@ async function boot() {
     const w = where(scroll.y); words(w); mark(w); zip?.set(scroll.y / ScrollTrigger.maxScroll(window), Math.min(0.05, ms / 1000)); craftSection.style.setProperty('--near', (engine!.hand.part * clamp((w.craft - 0.30) / 0.1) * (1 - clamp((w.craft - 0.74) / 0.08))).toFixed(3)); const drew = engine!.frame(w, ms / 1000); drawLeader(w); if (!drew || document.hidden || seen++ < 60 || ms > 200) return;
     if (ms > 21) { slow++; quick = 0; } else if (ms < 17.5) { quick++; slow = Math.max(0, slow - 0.5); } if (slow > 22 && engine!.scale > 0.63) { engine!.setScale(engine!.scale * 0.86); slow = 0; tries++; } else if (quick > 420 && engine!.scale < 1 && tries < 4) { engine!.setScale(engine!.scale * 1.12); quick = 0; }
   };
-  gsap.ticker.lagSmoothing(0); gsap.ticker.add(tick); freeze = (on) => (on ? gsap.ticker.remove(tick) : gsap.ticker.add(tick)); gsap.to(engine.hand, { light: 1, duration: 2.6, ease: 'power2.inOut', data: 'scene' });
+  gsap.ticker.lagSmoothing(0); gsap.ticker.add(tick); freeze = (on) => (on ? gsap.ticker.remove(tick) : gsap.ticker.add(tick)); gsap.to(engine.hand, { light: 1, duration: 2.2, ease: 'power2.inOut', data: 'scene' }); if (scrollY < 40 && !(location.hash && location.hash !== '#arrival')) engine.enter();
   try { await engine.loadRest(() => {}); } catch (e) { console.warn('The coast could not load, showing pictures instead.', e); gsap.ticker.remove(tick); return pictures(); }
   let still_at = 0, last_at = -1; const resting = () => { if (scrollY !== last_at) { last_at = scrollY; still_at = performance.now(); } return performance.now() - still_at > 450; }; engine.loadPack(resting).then(() => root.classList.add('packed')).catch((e) => console.warn('The things to pack could not load.', e));
   expose(); if (location.hash && location.hash !== '#arrival') go(location.hash, false); document.title === 'UNPACK: The Cabin 01' && root.classList.add('ready');

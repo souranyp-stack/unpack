@@ -8,7 +8,7 @@ import { buckled, createPack, landed, pack, type Pack } from './pack.ts';
 import { bakeEnv, studioScene } from './light.ts';
 import { Mirror } from './mirror.ts';
 import { createPost } from './post.ts';
-import { config, craft, film, MACROS, mix, PARTS, type Shot } from './shots.ts';
+import { arrive, config, craft, film, MACROS, mix, PARTS, RUN, type Shot } from './shots.ts';
 import { createStraps } from './straps.ts';
 import { createSlab } from './slab.ts';
 import { SUN } from './sky.ts';
@@ -37,17 +37,18 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   /* what visitors change by hand. Tweens move these; the frame reads them */
   const hand = {
     light: opt.still ? 1 : 0, part: 0, partKey: 'shell', prevPart: 'shell', partMix: 1, macro: 'shell', macroPrev: 'shell', macroMix: 1, lamp: 0, yaw: -36, open: 0,
-    fold: 0, spin: 0, tiltX: 0, tiltY: 0, develop: 1, dip: 1, dirty: true,
+    gone: 0, grip: 0, rock: 0, fold: 0, spin: 0, tiltX: 0, tiltY: 0, develop: 1, dip: 1, dirty: true,
   };
   const finish = { shell: FINISH.graphite.shell.clone(), trim: FINISH.graphite.trim.clone() };
   let world: World | null = null, atlas: Atlas | null = null, things: Pack | null = null, worldIn = 0, ready = false, warming = false, W = 1, H = 1, scale = 1, sig = '', last = '', time = 0, wake = 0;
-  const base_ = { w: 1, h: 1, dpr: 1 };
+  const base_ = { dpr: 1, out: 1 };
 
   function resize() {
     W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return;
-    const dpr = Math.min(devicePixelRatio || 1, 2), cap = Math.sqrt((opt.lite ? 1.4e6 : 3.6e6) / (W * H)); base_.dpr = Math.min(dpr, cap); apply();
+    // the page is always drawn at the screen's own sharpness; only the 3D shot inside it is held to a budget
+    const dpr = devicePixelRatio || 1, cap = (n: number) => Math.sqrt(n / (W * H)); base_.out = Math.min(dpr, opt.lite ? 2 : 2.5, cap(opt.lite ? 2.6e6 : 8.4e6)); base_.dpr = Math.min(base_.out, cap(opt.lite ? 1.4e6 : 3.8e6)); apply();
   }
-  function apply() { const d = base_.dpr * scale; r.setPixelRatio(d); r.setSize(W, H, false); const v = r.getDrawingBufferSize(new THREE.Vector2()); post.size(v.x, v.y, d >= 1.6 && !opt.lite ? 2 : 4); hand.dirty = true; }
+  function apply() { const d = base_.dpr * scale; r.setPixelRatio(base_.out); r.setSize(W, H, false); const v = r.getDrawingBufferSize(new THREE.Vector2()); post.size(v.x, v.y, d >= 1.6 && !opt.lite ? 2 : 4, d / base_.out); hand.dirty = true; }
 
   const portrait = () => W / H < 0.86;
   function aim(c: THREE.PerspectiveCamera, s: Shot) {
@@ -61,7 +62,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
 
   /* the whole page, as one list of shots */
   function shotAt(w: Where): Shot {
-    if (w.toInside <= 0) return film(w.film);
+    if (w.toInside <= 0) return arrive(film(w.film), w.film, hand.gone, hand.grip, hand.rock);
     let s: Shot;
     if (w.toCraft <= 0) {                                   // the lights come up on the open case while the map is still in the air
       s = inside(w.inside); s.at[0] += hand.tiltX * 0.16; s.at[1] -= hand.tiltY * 0.10; const k = smooth(0.22, 0.95, w.toInside), t = mech(0.0, 1, w.toInside); s.env *= k; s.sun *= k; s.eye = [lerp(0.30, s.eye[0], t), lerp(3.35, s.eye[1], t), lerp(5.6, s.eye[2], t)]; s.at = [lerp(0.30, s.at[0], t), lerp(3.1, s.at[1], t), s.at[2]]; s.fov = lerp(30, s.fov, t); s.wide = lerp(4, s.wide, t); s.exposure = lerp(1.12, s.exposure, k); s.blur *= smooth(0.6, 1, w.toInside); s.bloom = lerp(0.08, s.bloom, k); return s;
@@ -124,10 +125,10 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     sheetCam.aspect = a; sheetCam.fov = 30; sheetCam.updateProjectionMatrix(); const d = 0.5 / Math.tan(THREE.MathUtils.degToRad(15)); sheetCam.position.set(0, 0, d); sheetCam.updateMatrixWorld();
     const cover = a > S ? a / S : 1, m = atlas.mesh, size = tall ? (a * 0.94) / S : Math.min(0.80, (a * (H <= 480 ? 0.44 : 0.565)) / S), ex = tall ? 0 : a * 0.5 - (S * size) / 2 - a * 0.045, ey = tall ? 0.135 : 0.005;
     const k = lerp(cover, size, t); m.scale.setScalar(k); const lean = Math.sin(t * Math.PI) * 0.10;
-    m.position.set(lerp(0, -ex, t), lerp(0, ey, t), 0); m.rotation.set(lerp(0, tall ? -0.16 : -0.20, t) - lean, lerp(0, tall ? 0 : 0.17, t), lerp(0, tall ? 0 : -0.012, t));
+    m.position.set(lerp(0, -ex, t), lerp(0, ey, t), 0); m.rotation.set(lerp(0, tall ? -0.10 : -0.085, t) - lean, lerp(0, tall ? 0 : 0.095, t), lerp(0, tall ? 0 : -0.006, t));
     atlas.U.uScreen.value = a; const live = 1 - smooth(tall ? 0.02 : 0.22, tall ? 0.30 : 0.92, w.toAtlas), fold = Math.max(hand.fold, clamp(w.toInside / 0.50)), p = smooth(0.35, 1, fold);
     // a map that has been opened never lies flat again; it also swells once as it lifts off the lens
-    const rest = 0.085 * smooth(0.02, 0.35, w.toAtlas) + 0.16 * Math.sin(smooth(0, 1, w.toAtlas) * Math.PI);
+    const rest = 0.055 * smooth(0.02, 0.35, w.toAtlas) + 0.16 * Math.sin(smooth(0, 1, w.toAtlas) * Math.PI);
     m.position.x *= 1 - leave * 0.55; m.rotation.y += hand.spin * Math.PI * 2 + hand.tiltX * 0.10 * t * (1 - p * 0.4); m.rotation.x += hand.tiltY * 0.07 * t; m.position.z += Math.sin(hand.spin * Math.PI * 2) * 0.02 + Math.sin(p * Math.PI) * 0.05;
     m.scale.multiplyScalar(1 + 0.62 * p * t);          // come closer as it gets smaller
     atlas.set({ fold, rest, develop: hand.develop, live, paper: smooth(0.0, 0.40, w.toAtlas), relief: 0.060 * (1 - hand.develop) * (1 - smooth(0, 0.3, hand.fold)) + 0.010 * t * (1 - fold) }); atlas.light(m.position.x, m.position.y, m.scale.x, smooth(0.35, 0.95, w.toAtlas) * (1 - smooth(0, 0.20, w.toInside))); atlas.U.uTo.value.identity(); atlas.U.uGain.value = 1; m.updateMatrix(); if (!show) return true;
@@ -161,7 +162,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     for (const p of atlas.pictures) { r.initTexture(p.t); r.initTexture(p.h); r.initTexture(p.c); await breathe(); }
     for (const k of kids) { world.group.clear(); world.group.add(k); for (const at of [0.95, 0.6]) { warming = true; draw3d(film(at), post.A); warming = false; hand.dirty = true; await breathe(); } }
     world.group.clear(); world.group.add(...kids);
-    ready = true; worldIn = opt.still ? 1 : 0; hand.dirty = true; sig = ''; mark('warm frames'); progress();
+    ready = true; worldIn = opt.still ? 1 : 0; hand.dirty = true; sig = ''; mark('warm frames'); progress(); if (!opt.lite) { const sharp = atlas.sharpen(r, breathe).then(() => { hand.dirty = true; mark('4K prints'); }); if (opt.still) await sharp; }
   }
   /** The things to pack belong to the last chapter, so they arrive after everything else, and are first drawn while the page is at rest, or at the latest when the shop comes up. */
   async function loadPack(resting: () => boolean) {
@@ -169,9 +170,17 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     sew(p.group); things = p; const all = Object.fromEntries(Object.keys(START).map((k) => [k, 1])) as Where; for (const f of [0, 0.62]) { if (now_.toFinale > 0) break; const back = now_; now_ = { ...all, finale: f }; draw3d(pack(f), post.A); now_ = back; hand.dirty = true; sig = ''; await new Promise((ok) => setTimeout(ok, opt.still ? 0 : 60)); await rest(); }
     gsap.to(p, { born: 1, duration: opt.still ? 0 : 1.2, ease: 'power2.out', data: 'scene' }); mark('things to pack');
   }
+  /** The first entrance: it rolls in, slows by itself, sways once as it stops, and the handle slides home. Scrolling on hurries it along. */
+  function enter() {
+    const tl = gsap.timeline({ delay: 0.25, defaults: { data: 'scene' }, onUpdate() { if (now_.film > 0.012) tl.timeScale(4); } });
+    Object.assign(hand, { gone: RUN, grip: 1, rock: 0 });
+    // rolling friction slows it at a steady rate, so it covers less and less ground each moment, then stops
+    return tl.to(hand, { gone: 0, duration: 4.4, ease: 'power1.out' }, 0).to(hand, { rock: 0.30, duration: 0.9, ease: 'sine.inOut' }, 0.1).to(hand, { rock: 0.36, duration: 3.3, ease: 'none' }, 1.0)
+      .to(hand, { rock: 0, duration: 1.3, ease: 'elastic.out(1.15, 0.38)' }, 4.34).to(hand, { grip: 0, duration: 0.9, ease: 'power3.inOut' }, 4.55);
+  }
   resize(); await ahead(); mark('first shaders');
   return {
-    r, hand, finish, frame, resize, loadRest, loadPack, scene, camera, cabin, get world() { return world; }, get atlas() { return atlas; }, get things() { return things; }, shotAt,
+    r, hand, finish, enter, frame, resize, loadRest, loadPack, scene, camera, cabin, get world() { return world; }, get atlas() { return atlas; }, get things() { return things; }, shotAt,
     get scale() { return scale; }, setScale(v: number) { scale = clamp(v, opt.lite ? 0.5 : 0.62, 1); apply(); },
     /** Where a named joint is on screen, in CSS pixels. */
     project(n: keyof Cabin['nodes'], o: [number, number, number] = [0, 0, 0]) { cabin.nodes[n].localToWorld(PM.fromArray(o)); PM.project(camera); return { x: (PM.x * 0.5 + 0.5) * W, y: (-PM.y * 0.5 + 0.5) * H }; },
