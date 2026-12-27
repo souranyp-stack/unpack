@@ -10,7 +10,7 @@ import { bakeEnv } from './light.ts';
 import { CASE_X, KEY, mix, studio, type Shot } from './shots.ts';
 import { UNDER } from './slab.ts';
 import { NOISE, SUN } from './sky.ts';
-import { clamp, lerp, mech, out3, smooth, track, track3 } from './tracks.ts';
+import { clamp, lerp, mech, smooth, track, track3 } from './tracks.ts';
 
 /** The sheet standing at the back edge of the stone: middle, height, and where it stands. */
 export const DOOR = { x: -2.4, z: -3.0, h: 9.2 };
@@ -40,11 +40,11 @@ const FOV = track([[0, 27], [0.15, 27.5], [0.30, 27.5], [0.56, 31], [0.72, 32]])
 export function away(a: number, from: Shot, id: string): Shot {
   const P = PLACES[id], up = mech(0, 0.135, a), d = roll(a) * P.run, k = smooth(0.62, 0.95, a), t = smooth(0.02, 0.14, a), v = clamp((roll(a + 0.004) - roll(a - 0.004)) / 0.02), eye = EYE(a), at = AT(a), land = lit(a);
   const last: V3 = [CASE_X + P.eye[0], P.eye[1], P.eye[2]], look: V3 = [CASE_X + P.at[0], P.at[1], P.at[2]], s = mix(from, studio({ pose: from.pose, wide: 23, focus: 20, exposure: 1.35 }), t);
-  s.eye = eye.map((e, i) => lerp(e, last[i], k)) as V3; s.at = at.map((e, i) => lerp(e, look[i], k)) as V3; s.eye[2] -= d; s.at[2] -= d; s.fov = lerp(FOV(a), P.fov, k); s.wide = lerp(lerp(34, 25, t), 24, k); s.x = P.x * k; s.y = P.y * k; s.tall = 0.10 * k; s.blur = 0;
+  s.eye = eye.map((e, i) => lerp(e, last[i], k)) as V3; s.at = at.map((e, i) => lerp(e, look[i], k)) as V3; s.eye[2] -= d; s.at[2] -= d; s.fov = lerp(FOV(a), P.fov, k); s.wide = lerp(lerp(34, 25, t), 24, k); s.x = P.x * k; s.y = P.y * k; s.tall = 0.20 * k; s.blur = 0;
   s.env = lerp(s.env, P.env, land); s.exposure = lerp(s.exposure, 1.12, smooth(0.28, 0.44, a)); s.bloom = 0.10; s.shade = 0; s.veil = [P.veil * smooth(0.80, 0.93, a), 0, 0.42 * smooth(0.80, 0.93, a)]; s.close = false;
   // stand up, raise the handle, lean back, go; then set down gently and turn a little on the spot
   const tip = smooth(0.300, 0.392, a) * (1 - mech(0.80, 0.90, a)), stop = a > 0.90 ? Math.sin((a - 0.90) * 120) * Math.exp(-(a - 0.90) * 75) * 0.7 : 0;
-  s.pose = { yaw: lerp(-90, 0, smooth(0.045, 0.19, a)) + P.yaw * smooth(0.86, 0.985, a), lie: 1 - up, lid: 0, latch: 0, explode: 0, handle: out3(0.165, 0.245, a) * 0.86, z: -d, roll: -d, steer: 0, tip: 31 * tip + stop, rock: (Math.sin(d * 1.9) * 0.34 + Math.sin(d * 4.3) * 0.14) * v * tip };
+  s.pose = { yaw: lerp(-90, 0, smooth(0.045, 0.19, a)) + P.yaw * smooth(0.86, 0.985, a), lie: 1 - up, lid: 0, latch: 0, explode: 0, handle: mech(0.155, 0.250, a) * 0.86, z: -d, roll: -d, steer: 0, tip: 31 * tip + stop, rock: (Math.sin(d * 1.9) * 0.34 + Math.sin(d * 4.3) * 0.14) * v * tip };
   return s;
 }
 

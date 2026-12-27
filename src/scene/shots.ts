@@ -45,7 +45,7 @@ export function film(p: number): Shot {
 /** The case coasts in from the right on its own wheels. gone: how far it still has to roll; grip: how far its handle is up. */
 export const RUN = 7.8;
 export function arrive(s: Shot, p: number, gone: number, grip: number, rock: number): Shot {
-  const turn = (gone / RUN) ** 1.25 * 26, free = 1 - smooth(0.02, 0.12, p); s.pose.yaw -= turn * free; s.pose.x = gone; s.pose.roll = gone; s.pose.rock = rock * free; s.pose.handle = grip * 0.26;
+  const turn = (gone / RUN) ** 1.25 * 26, free = 1 - smooth(0.02, 0.12, p); s.pose.yaw -= turn * free; s.pose.x = gone; s.pose.roll = gone; s.pose.rock = rock * free; s.pose.handle = grip * 0.26 * free;
   s.pose.steer = (90 - s.pose.yaw) * free; return s;          // the casters trail behind the way it came, and swing loose once it is off the ground
 }
 export const studio = (o: Partial<Shot> & { pose: Pose }): Shot => ({ lift: 0, grow: NONE, eye: [0, 0, 0], at: [0, 0, 0], fov: 24, wide: 20, x: 0, y: 0, env: 1, turn: KEY, sun: 0.5, blur: 0, focus: 17, exposure: 1.35, shade: 0, fade: 1, bloom: 0.1, veil: [0, 0, 0], ...o });

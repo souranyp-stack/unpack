@@ -151,7 +151,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   }
 
   /** On tall screens the words stand below the picture: the floor of the frame goes dark for them. */
-  const low = (w: Where) => 0.97 * smooth(0.35, 0.85, w.toCraft) * (1 - smooth(0.05, 0.4, w.toFinale)) + 0.92 * smooth(0.80, 0.92, w.away);
+  const low = (w: Where) => 0.97 * smooth(0.35, 0.85, w.toCraft) * (1 - smooth(0.05, 0.4, w.toFinale)) + 0.985 * smooth(0.80, 0.92, w.away);
   function frame(w: Where, dt: number, force = false) {
     if (world && ready && worldIn < 1) worldIn = Math.min(1, worldIn + dt / 1.1);
     now_ = w; const inAtlas = w.toAtlas > 0 && w.toInside < 0.20 && !!atlas, moving = (w.film > 0.4 && w.toAtlas < 0.95) || (w.toFinale > 0 && w.finale < 0.72) || w.away > 0.28 || worldIn < 1 || (w.toInside > 0 && w.toCraft <= 0) || gsap.globalTimeline.getChildren(true, true, false).some((t) => t.isActive() && t.data === 'scene');

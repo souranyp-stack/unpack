@@ -3,9 +3,9 @@ import { execFileSync } from 'node:child_process'; import { mkdirSync, writeFile
 const SETS = {
   desk1: [['01-hero', 'film', 0], ['02-latch', 'film', 0.19], ['03-coast-in-the-case', 'film', 0.6], ['04-through-the-arch', 'film', 0.8], ['05-arrival', 'film', 0.95], ['06-map-folding', 'atlas', 0.5, '#place-kyoto', 700]],
   desk2: [['07-inside-corner', 'inside', 0.3], ['08-inside-brass', 'inside', 0.62], ['09-craft', 'craft', 0.5], ['10-closer-look', 'closer', 0.5], ['11-configurator', 'config', 0.4]],
-  desk3: [['12-packing-title', 'finale', 0.02], ['13-packing', 'finale', 0.36], ['14-packed', 'finale', 0.73], ['15-departure', 'finale', 1]],
+  desk3: [['12-packing-title', 'finale', 0.014], ['13-packing', 'finale', 0.235], ['14-packed', 'finale', 0.477], ['15-window', 'finale', 0.70], ['15-on-the-way', 'finale', 0.83], ['15-departure', 'finale', 1]],
 };
-const SMALL = [['16-phone', 390, 844, 4], ['17-tablet', 768, 1024, 4], ['18-landscape-phone', 844, 390, 2]], STOPS = [['film', 0], ['inside', 0.62], ['config', 0.4], ['finale', 0.73]];
+const SMALL = [['16-phone', 390, 844, 4], ['17-tablet', 768, 1024, 4], ['18-landscape-phone', 844, 390, 2]], STOPS = [['film', 0], ['inside', 0.62], ['config', 0.4], ['finale', 0.477]];
 const set = process.argv[2], tmp = 'shots/f'; mkdirSync(tmp, { recursive: true }); mkdirSync('docs/gallery', { recursive: true });
 const go = async (p, stage, t) => { await p.evaluate(({ stage, t }) => { const s = document.querySelector(`[data-stage=${stage}]`); scrollTo({ top: s.offsetTop + t * (s.offsetHeight - innerHeight), behavior: 'instant' }); }, { stage, t }); await p.waitForTimeout(1900); };
 const snap = async (p, file) => { await p.evaluate(() => __up.freeze(true)); writeFileSync(file, await p.screenshot()); await p.evaluate(() => __up.freeze(false)); };
