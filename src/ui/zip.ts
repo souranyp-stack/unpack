@@ -29,10 +29,10 @@ export function createZip(go: (hash: string) => void, jump: (p: number) => void)
       stops = next; H = Math.round(Math.min(innerHeight * 0.52, 460)); const d = Math.min(3, devicePixelRatio || 1); canvas.width = W * d; canvas.height = H * d; canvas.style.width = `${W}px`; canvas.style.height = `${H}px`; x.setTransform(d, 0, 0, d, 0, 0);
       list.innerHTML = stops.map((s) => `<li data-hash="${s.hash}" style="top:${10 + s.at * (H - 50)}px">${s.name}</li>`).join(''); now = here = -1;
     },
-    /** p: how far down the page, 0..1. */
-    set(p: number, dt: number) {
+    /** p: how far through the story, 0..1. below: the footer is open, which has a zip of its own. */
+    set(p: number, dt: number, below = false) {
       if (!H) return; const v = dt > 0 && last >= 0 ? (p - last) / dt : 0; last = p; speed += (Math.max(-0.6, Math.min(0.6, v * 5)) - speed) * Math.min(1, dt * 8); const to = speed, moved = Math.abs(p - now) > 0.0002 || Math.abs(to - swing) > 0.002; swing += (to - swing) * Math.min(1, dt * 9);
-      el.classList.toggle('on', p > 0.004); if (!moved) return; now = p; draw(p); let k = 0; stops.forEach((s, i) => { if (p >= s.at - 0.012) k = i; }); if (k !== here) { here = k; [...list.children].forEach((l, i) => l.classList.toggle('now', i === k)); }
+      el.classList.toggle('on', p > 0.004); el.classList.toggle('off', below); if (!moved) return; now = p; draw(p); let k = 0; stops.forEach((s, i) => { if (p >= s.at - 0.012) k = i; }); if (k !== here) { here = k; [...list.children].forEach((l, i) => l.classList.toggle('now', i === k)); }
     },
   };
 }

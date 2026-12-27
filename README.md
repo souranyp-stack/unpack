@@ -6,7 +6,7 @@ A dark, cinematic, scroll-driven landing page for a fictional suitcase, The Cabi
 npm install
 npm run dev      # http://localhost:5310
 npm run build    # static site in dist/
-npm test         # 33 browser tests against the build (run the build first; needs Google Chrome)
+npm test         # 34 browser tests against the build (run the build first; needs Google Chrome)
 ```
 
 `dist/` is plain static files with no calls to other servers. It is silent. Switch on gzip or Brotli for `.glb` files at your host: a full visit then downloads about 24 MB instead of 32.5 MB.
@@ -25,6 +25,7 @@ npm test         # 33 browser tests against the build (run the build first; need
 | What is packed, in which order and where it goes | `ITEMS` in `src/scene/pack.ts`; the list's words are `packing` in `src/content.json` |
 | The entrance | `enter()` in `src/scene/engine.ts`, `arrive()` in `src/scene/shots.ts` |
 | The way out and the three places at the end | `PLACES` in `src/scene/away.ts`; the words are `stop` in `src/content.json` |
+| The footer and the zip that opens it | `<footer>` in `index.html`, `src/ui/lining.ts`; its colours are at `footer` in `src/style.css` |
 | The zip on the right edge | `src/ui/zip.ts`, and `CHAPTERS` in `src/main.ts` |
 | Studio lights | `SOFTBOXES` in `src/scene/light.ts` |
 | How long each section scrolls | the `height` of `.film`, `.atlas`, `.craft`... in `src/style.css` |

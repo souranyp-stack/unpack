@@ -1,6 +1,6 @@
 # QA report
 
-26 December 2026, third round. Production build, Google Chrome 159, headless and muted, on an Apple M4 Pro.
+27 December 2026, third round and the new footer. Production build, Google Chrome 159, headless and muted, on an Apple M4 Pro.
 
 ## Scores
 
@@ -18,11 +18,11 @@ These are the builder's own marks against `kit/docs/QA-SCORECARD.md`, not an out
 
 The look and the motion reach the 9.5 that was asked for in the builder's own view; the whole does not. Real devices, a lighter download and an outside eye are the next steps.
 
-## Tests: 33 of 33 pass
+## Tests: 34 of 34 pass
 
 | File | Covers |
 | --- | --- |
-| `tests/departure.spec.ts` | The entrance and its wheels, the header, the way out to each of the three places without a jump, changing your mind at the end |
+| `tests/departure.spec.ts` | The entrance and its wheels, the header, the way out to each of the three places without a jump, changing your mind at the end, the footer's zip by hand, scroll and keyboard |
 | `tests/scroll.spec.ts` | Film forward and back, the ride inside the case, the packing order and the closing, the zip, header and skip links, Back button, links straight to a section, resizing at four places on the page |
 | `tests/choices.spec.ts` | Destinations, parts, materials and light by click, key and drag; finish, turning, opening, quantity, bag |
 | `tests/layouts.spec.ts` | 1440x900, 1280x800, 768x1024, 390x844, 360x800, 844x390; reduced motion; no WebGL |
@@ -32,9 +32,18 @@ The tests also fail on console errors and missing files in the runs that watch f
 
 ## Speed
 
-Real scrolling through the whole page, down and up (`studio/perf.mjs`), before the new coast went in and while the computer was quiet: 60 frames per second in every section, both on desktop (1440x900 at 2x) and in the phone layout (390x844 at 3x, phone settings), at full resolution, no frame slower than 17 ms.
+Real scrolling through the whole page, down and up (`studio/perf.mjs`), with the new coast and the new footer. The processor was quiet; another program was still using the graphics chip.
 
-The new coast could only be measured while other programs kept the computer overloaded, so versions were timed in turn, best frame of 40 (`studio/cost.mjs`). 60 frames a second allows 16.7 ms.
+| Average frames per second | Desktop 1440x900 at 2x | Phone layout 390x844 at 3x |
+| --- | --- | --- |
+| Opening film | 53 to 57 | 60 |
+| Destinations | 54 to 60 | 60 |
+| Every other section | 58 to 60 | 45 to 60 |
+| The footer opening and closing | 60 | 60 |
+| Slowest single frame | 50 ms | 50 ms |
+| Resolution the page kept | 100 % | 86 % |
+
+While the coast was being built the computer was overloaded, so its versions were timed in turn, best frame of 40 (`studio/cost.mjs`). 60 frames a second allows 16.7 ms.
 
 | Best frame at 2880x1800, busy computer | Second-round coast | New coast, first version | New coast, now |
 | --- | --- | --- | --- |
@@ -44,12 +53,10 @@ The new coast could only be measured while other programs kept the computer over
 
 The land, the houses and the plants are now cut into squares, so what is out of view is not drawn, and small parts are left out of the sea's reflection. The picture stays the same (similarity 0.997 or more in six places). The page also shares one light baker now, so it builds 79 shader programs instead of 101.
 
-Scrolled for real with the new coast while another program was using the graphics chip, the page averaged 36 to 60 frames per second on desktop and 18 to 60 in the phone layout, after lowering its own resolution to 62 % and 55 %. Sections the coast is not part of slowed down as well, so this shows a busy computer, not the cost of the coast. A scroll test of the new coast on a quiet computer is still to be done.
-
 | | Desktop 1440x900 at 2x | Phone layout 390x844 at 3x, phone settings |
 | --- | --- | --- |
 | Largest paint (target 2.5 s) | 0.08 s; 0.16 to 0.46 s when busy | 0.07 s; 0.29 s when busy |
-| Layout shift (target 0.1) | 0.001 | 0.008 |
+| Layout shift (target 0.1) | 0.001 | 0.010 |
 | 3D ready | 1.5 s; 3.8 to 4.5 s when busy | 1.5 s; 3.6 s when busy |
 | Longest freeze while loading | 0.14 s; 0.39 to 0.63 s when busy | 0.14 s; 0.29 s when busy |
 
@@ -57,6 +64,10 @@ Scrolled for real with the new coast while another program was using the graphic
 - On a 1.6 Mbps line the words and the shop work first and the 3D takes minutes.
 - When a computer is busy the page lowers its own resolution. It fell to 64 % on desktop in the busy run.
 - The phone column is this Mac drawing a phone-sized page. It says nothing about a phone's own speed.
+
+## The footer
+
+It was small text laid straight on the last picture. It now has a surface of its own: the picture is zipped shut along its foot, and scrolling on, or pulling the slider, opens it onto an ivory linen lining. Text on the lining has a contrast of 5.0 to 15.2 to 1 in all three places. The line for changing your mind moved from the picture into the footer. Found on the way: a quick pull shut again when let go, the shut zip hid the wheels, a hidden canvas counted as a layout shift on phones, and a long name pushed the phone layout wide.
 
 ## Found and fixed in the third round
 
@@ -115,6 +126,10 @@ Remade with `node studio/gallery.mjs desk1`, `desk2`, `desk3` and `small`.
 | ![Things finding their places](gallery/13-packing.webp) | ![Packed](gallery/14-packed.webp) |
 | ![The map opens like a window](gallery/15-window.webp) | ![On the way](gallery/15-on-the-way.webp) |
 | ![Arrived](gallery/15-departure.webp) | ![Phone on its side](gallery/18-landscape-phone.webp) |
+
+| Footer opening | Footer |
+| --- | --- |
+| ![Footer opening](gallery/19-footer-opening.webp) | ![Footer](gallery/19-footer.webp) |
 
 ![Phone](gallery/16-phone.webp)
 ![Tablet](gallery/17-tablet.webp)

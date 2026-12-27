@@ -4,6 +4,7 @@ import { SplitText } from 'gsap/SplitText';
 import content from './content.json';
 import type { Engine, Where } from './scene/engine.ts';
 import { createBag, MAX, money } from './ui/bag.ts';
+import { createLining } from './ui/lining.ts';
 import { createZip } from './ui/zip.ts';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -36,14 +37,16 @@ $('[data-list]').innerHTML = packing.list.map((p) => `<li>${p.title}</li>`).join
 const tabs = $$<HTMLButtonElement>('[data-places] button'), placeText = $('[data-place-text]'), placePoster = $<HTMLImageElement>('[data-poster-destination]'); let folding: gsap.core.Timeline | null = null, shown = 0;
 /** The last picture names where the case is going, and lets you change your mind. */
 const closing = $<HTMLImageElement>('[data-poster-closing]'), others = $('[data-others]');
+others.innerHTML = destinations.map((d, k) => `<li><button type="button" data-other="${k}"><span class="name">${d.title}</span><span class="print"><img src="${photo(d.image.replace('.webp', '-s.webp'))}" alt="" width="1280" height="720" loading="lazy"></span><span class="say"></span></button></li>`).join('');
+{ const t = packing.list.map((p, i) => (i ? p.title.toLowerCase() : p.title)); $('[data-carried]').textContent = `${t.slice(0, -1).join(', ')} and ${t.at(-1)}.`; }
 function destination(i: number) {
-  $('[data-final-place]').textContent = `Next stop, ${destinations[i].stop}.`; others.innerHTML = destinations.map((d, k) => (k === i ? '' : `<button type="button" class="text-link" data-other="${k}">${d.title}</button>`)).join('');
+  $('[data-final-place]').textContent = `Next stop, ${destinations[i].stop}.`; [...others.querySelectorAll('button')].forEach((b, k) => { b.setAttribute('aria-current', String(k === i)); b.querySelector('.say')!.textContent = k === i ? 'You are here' : destinations[k].subtitle; });
   if (still) { closing.src = still_(`closing-${destinations[i].id}`); closing.alt = `The Cabin 01 standing with its handle raised: ${destinations[i].alt.toLowerCase()}`; }
 }
 let leaving = false;
 others.addEventListener('click', async (e) => {
-  const b = (e.target as Element).closest<HTMLElement>('[data-other]'); if (!b || leaving) return; const i = Number(b.dataset.other), h = engine?.hand; if (!engine || !h) { choosePlace(i); others.querySelector('button')?.focus({ preventScroll: true }); return; }
-  leaving = true; try { const ready = engine.fetch(i); await gsap.to(h, { dip: 0, duration: 0.45, ease: 'power2.in', data: 'scene' }); await ready; choosePlace(i); folding?.progress(1); others.querySelector('button')?.focus({ preventScroll: true }); } catch (x) { console.warn('That destination could not load.', x); } gsap.to(h, { dip: 1, duration: 0.9, ease: 'power2.out', data: 'scene' }); leaving = false;
+  const b = (e.target as Element).closest<HTMLElement>('[data-other]'); if (!b || leaving) return; const i = Number(b.dataset.other), h = engine?.hand; if (i === state.place) return; if (!engine || !h) return choosePlace(i);
+  leaving = true; b.classList.add('going'); try { const ready = engine.fetch(i); await gsap.to(h, { dip: 0, duration: 0.45, ease: 'power2.in', data: 'scene' }); await ready; choosePlace(i); folding?.progress(1); } catch (x) { console.warn('That destination could not load.', x); } gsap.to(h, { dip: 1, duration: 0.9, ease: 'power2.out', data: 'scene' }); leaving = false; b.classList.remove('going');
 });
 function choosePlace(i: number, focus = false) {
   i = (i + tabs.length) % tabs.length; const d = destinations[i], same = i === state.place; state.place = i; destination(i);
@@ -117,11 +120,14 @@ const first = window as unknown as { early?: EventListener; held?: HTMLFormEleme
 
 /* ---------- where we are on the page ---------- */
 const NAMES = ['film', 'atlas', 'inside', 'craft', 'closer', 'config', 'finale'] as const, stages = NAMES.map((n) => $(`[data-stage=${n}]`)), scroll = { y: 0 }; let spots: { top: number; span: number }[] = [], vh = 1, scrub: gsap.core.Tween | null = null;
+const stage3d = $('#stage'), lining = createLining($('footer'), (y, smooth) => scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' }));
+/** The end of the last chapter. Below it the picture stays and the zip along its foot opens. */
+const story = () => spots[6].top + spots[6].span;
 const measure = () => { vh = innerHeight; spots = stages.map((s) => ({ top: s.offsetTop, span: Math.max(1, s.offsetHeight - vh) })); $$('[data-at]').forEach((m) => { const s = m.closest('section')!; m.style.top = `${(s.offsetHeight - vh) * Number(m.dataset.at)}px`; }); };
 const PACKED = 0.562;                                      // how much of the last chapter is packing; the rest is the way out
 function where(y: number): Where { const h = spots.map((s) => clamp((y - s.top) / s.span)), g = spots.map((s) => clamp((y - s.top + vh) / vh)), k = Math.min(h[6] / PACKED, 1) * 0.8598; return { film: h[0], toAtlas: g[1], atlas: h[1], toInside: g[2], inside: h[2], toCraft: g[3], craft: h[3], toCloser: g[4], closer: h[4], toConfig: g[5], config: h[5], toFinale: g[6] * 0.42 + clamp(k / 0.15) * 0.58, finale: k < 0.15 ? k * 0.4 : 0.06 + ((k - 0.15) / 0.85) * 0.94, away: clamp((h[6] - PACKED) / (1 - PACKED)) }; }          // the case takes its time to lie down and open
 const ease3 = (t: number) => 1 - (1 - t) ** 3;
-const ranges = $$('[data-range]').map((el) => ({ el, of: (el.dataset.of ?? 'film') as 'film' | 'inside', r: el.dataset.range!.split(',').map(Number), lines: $$('.line > span', el), rest: $$('.text-link,.note > p:not(.big,.serif)', el) })), hero = $('[data-hero]'), end = $('[data-range-finale]'), endAt = end.dataset.rangeFinale!.split(',').map(Number), endLines = $$('.line > span', end), endRest = [...end.children].slice(1) as HTMLElement[], skip = $('[data-skip]'), foot = $('footer');
+const ranges = $$('[data-range]').map((el) => ({ el, of: (el.dataset.of ?? 'film') as 'film' | 'inside', r: el.dataset.range!.split(',').map(Number), lines: $$('.line > span', el), rest: $$('.text-link,.note > p:not(.big,.serif)', el) })), hero = $('[data-hero]'), end = $('[data-range-finale]'), endAt = end.dataset.rangeFinale!.split(',').map(Number), endLines = $$('.line > span', end), endRest = [...end.children].slice(1) as HTMLElement[], skip = $('[data-skip]');
 function lines(ls: HTMLElement[], t: number, away: number) { ls.forEach((l, i) => { const k = ease3(clamp(t * 1.35 - i * 0.18)); l.style.transform = `translateY(${(1 - k) * 112 - away * 112}%)`; }); }
 /* the packing list: a name is crossed off, in thread, when its things have landed */
 const names = $$('[data-list] li'), list = $('[data-list]'); let done = -1;
@@ -133,8 +139,8 @@ let PACK: typeof import('./scene/pack.ts') | null = null;
 function words(w: Where) {
   const gone = clamp((w.film - 0.018) / 0.05); hero.style.opacity = String(1 - gone); hero.style.translate = `0 ${-gone * 24}px`; hero.style.visibility = gone >= 1 ? 'hidden' : 'visible'; hero.inert = gone >= 1;
   for (const { el, of, r: [a, b, c, d], lines: ls, rest } of ranges) { const at = w[of], t = clamp((at - a) / (b - a)), o = clamp((at - c) / (d - c || 1)) + (of === 'film' ? clamp(w.toAtlas * 3.2) : 0), on = t > 0 && o < 1; el.style.visibility = on ? 'visible' : 'hidden'; if (!on) continue; lines(ls, t, ease3(clamp(o))); rest.forEach((x) => { x.style.opacity = String(clamp(t * 2 - 1) * (1 - clamp(o * 2))); }); }
-  tick_(w); const t = clamp((w.away - endAt[0]) / (endAt[1] - endAt[0])); end.style.visibility = t > 0 ? 'visible' : 'hidden'; if (t > 0) { lines(endLines, t, 0); endRest.forEach((x, i) => { const k = ease3(clamp(t * 1.6 - 0.45 - i * 0.12)); x.style.opacity = String(k); x.style.transform = `translateY(${(1 - k) * 18}px)`; }); }
-  stand(shot ? scrollY : scroll.y); const f = clamp((w.away - 0.93) / 0.05); foot.style.opacity = String(f); foot.style.visibility = f > 0 ? 'visible' : 'hidden';
+  tick_(w); const t = clamp((w.away - endAt[0]) / (endAt[1] - endAt[0])); const y = shot ? scrollY : scroll.y, open = clamp((y - story()) / Math.max(1, lining.run)), left = clamp(open / 0.2); end.style.visibility = t > 0 && left < 1 ? 'visible' : 'hidden'; end.style.opacity = String(1 - left); end.style.translate = `0 ${-left * 40}px`; if (t > 0) { lines(endLines, t, 0); endRest.forEach((x, i) => { const k = ease3(clamp(t * 1.6 - 0.45 - i * 0.12)); x.style.opacity = String(k); x.style.transform = `translateY(${(1 - k) * 18}px)`; }); }
+  stand(y); lining.set(open, clamp((w.away - 0.93) / 0.05)); stage3d.style.translate = `0 ${-lining.up}px`;
   const s = clamp((w.film - 0.05) / 0.04) * (1 - clamp((w.film - 0.86) / 0.04)); skip.style.opacity = String(s); skip.style.visibility = s > 0 ? 'visible' : 'hidden';
 }
 /* ---------- panels: each set of words arrives once its scene has, and is gone before the next one starts ---------- */
@@ -166,22 +172,22 @@ function go(hash: string, push = true) {
   const el = document.getElementById(hash.slice(1)); if (!el) return false; const top = Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY)), far = Math.abs(top - scrollY) > innerHeight * 1.2, head = el.querySelector<HTMLElement>('h2,h1');
   if (push) history.pushState(null, '', hash); const land = () => head?.tabIndex === -1 && head.focus({ preventScroll: true });
   if (still || !engine) { scrollTo({ top, behavior: 'auto' }); land(); return true; } if (!far) { scrollTo({ top, behavior: 'smooth' }); land(); return true; }
-  const from = scrollY, h = engine.hand; gsap.timeline({ defaults: { data: 'scene' } }).to(h, { dip: 0, duration: 0.28, ease: 'power2.in' }).to('main', { opacity: 0, duration: 0.24, ease: 'power2.in' }, 0).add(() => { const travel = push || Math.abs(scrollY - from) < 4; if (travel) scrollTo({ top, behavior: 'instant' }); settle(); if (travel) land(); })          // after Back, the browser or the visitor may have moved on already
-    .to({}, { duration: 0.08 }).to(h, { dip: 1, duration: 0.6, ease: 'power2.out' }).to('main', { opacity: 1, duration: 0.5, ease: 'power2.out', clearProps: 'opacity' }, '<'); return true;
+  const from = scrollY, h = engine.hand; gsap.timeline({ defaults: { data: 'scene' } }).to(h, { dip: 0, duration: 0.28, ease: 'power2.in' }).to('main,footer', { opacity: 0, duration: 0.24, ease: 'power2.in' }, 0).add(() => { const travel = push || Math.abs(scrollY - from) < 4; if (travel) scrollTo({ top, behavior: 'instant' }); settle(); if (travel) land(); })          // after Back, the browser or the visitor may have moved on already
+    .to({}, { duration: 0.08 }).to(h, { dip: 1, duration: 0.6, ease: 'power2.out' }).to('main,footer', { opacity: 1, duration: 0.5, ease: 'power2.out', clearProps: 'opacity' }, '<'); return true;
 }
 document.addEventListener('click', (e) => { const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]'); if (a && !e.metaKey && !e.ctrlKey && go(a.hash)) e.preventDefault(); }); // the browser puts the page back by itself on Back and Forward: follow it, and only travel when it did not
 addEventListener('popstate', () => { const before = scrollY; requestAnimationFrame(() => { const el = document.getElementById(location.hash.slice(1) || 'arrival'); if (el && Math.abs(scrollY - before) < 4 && Math.abs(el.getBoundingClientRect().top) > 4 && location.hash) go(location.hash, false); else settle(); }); });
 
 /* ---------- the zip down the right edge ---------- */
-const zip = still ? null : createZip((h) => go(h), (p) => { root.style.scrollBehavior = 'auto'; scrollTo({ top: p * ScrollTrigger.maxScroll(window), behavior: 'instant' }); });
+const zip = still ? null : createZip((h) => go(h), (p) => { root.style.scrollBehavior = 'auto'; scrollTo({ top: p * story(), behavior: 'instant' }); });
 const CHAPTERS: [string, string][] = [['#arrival', 'Arrival'], ['#destinations', 'Destinations'], ['#inside', 'Inside'], ['#craft', 'Craft'], ['#materials', 'Materials'], ['#collection', 'Cabin 01'], ['#packing', 'Packing']];
-const measureZip = () => { const max = Math.max(1, document.documentElement.scrollHeight - innerHeight); zip?.measure(CHAPTERS.map(([hash, name]) => ({ hash, name, at: Math.min(1, $(hash).offsetTop / max) }))); };
+const measureZip = () => { const max = Math.max(1, story()); zip?.measure(CHAPTERS.map(([hash, name]) => ({ hash, name, at: Math.min(1, $(hash).offsetTop / max) }))); };
 
 let freeze = (_on: boolean) => {};                          // for taking pictures of the page
 async function boot() {
   if (still) return pictures();
   gsap.set('.hero h1 .line > span', { yPercent: 112 }); gsap.set('.film [data-rise]', { y: 18, opacity: 0 }); gsap.timeline({ delay: 0.05 }).to('.hero h1 .line > span', { yPercent: 0, duration: 1.05, stagger: 0.075, ease: 'power3.out' }).to('.film [data-rise]', { y: 0, opacity: 1, duration: 0.85, stagger: 0.075, ease: 'power3.out' }, 0.3);
-  measure(); let tries = 0; document.fonts.ready.then(() => { if (!still) { setPanels(); stand(scroll.y); } });
+  lining.measure(); measure(); let tries = 0; ScrollTrigger.addEventListener('refreshInit', () => lining.measure()); document.fonts.ready.then(() => { if (!still) { lining.measure(); ScrollTrigger.refresh(); setPanels(); stand(scroll.y); } });
   scrub = gsap.to(scroll, { y: () => ScrollTrigger.maxScroll(window), ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: coarse ? 0.25 : 0.7, invalidateOnRefresh: true } });
   // the picture follows the window at once; the scroll positions follow when ScrollTrigger refreshes a moment later
   let wide = 0, high = 0; new ResizeObserver(([e]) => { const { width, height } = e.contentRect; if (width === wide && height === high) return; wide = width; high = height; if (!engine) return; engine.resize(); engine.frame(where(shot ? scrollY : scroll.y), 0, true); }).observe($('#stage'));
@@ -192,7 +198,7 @@ async function boot() {
   if (shot) { await engine.loadRest(() => {}); await engine.loadPack(() => true); await expose(); document.title = 'ready'; return; }
   let slow = 0, quick = 0, seen = 0;
   const tick = (_t: number, ms: number) => {
-    const w = where(scroll.y); words(w); mark(w); zip?.set(scroll.y / ScrollTrigger.maxScroll(window), Math.min(0.05, ms / 1000)); craftSection.style.setProperty('--near', (engine!.hand.part * clamp((w.craft - 0.30) / 0.1) * (1 - clamp((w.craft - 0.74) / 0.08))).toFixed(3)); const drew = engine!.frame(w, ms / 1000); drawLeader(w); if (!drew || document.hidden || seen++ < 60 || ms > 200) return;
+    const w = where(scroll.y); words(w); mark(w); zip?.set(Math.min(1, scroll.y / story()), Math.min(0.05, ms / 1000), scroll.y > story() + 8); craftSection.style.setProperty('--near', (engine!.hand.part * clamp((w.craft - 0.30) / 0.1) * (1 - clamp((w.craft - 0.74) / 0.08))).toFixed(3)); const drew = engine!.frame(w, ms / 1000); drawLeader(w); if (!drew || document.hidden || seen++ < 60 || ms > 200) return;
     if (ms > 21) { slow++; quick = 0; } else if (ms < 17.5) { quick++; slow = Math.max(0, slow - 0.5); } if (slow > 22 && engine!.scale > 0.63) { engine!.setScale(engine!.scale * 0.86); slow = 0; tries++; } else if (quick > 420 && engine!.scale < 1 && tries < 4) { engine!.setScale(engine!.scale * 1.12); quick = 0; }
   };
   gsap.ticker.lagSmoothing(0); gsap.ticker.add(tick); freeze = (on) => (on ? gsap.ticker.remove(tick) : gsap.ticker.add(tick)); gsap.to(engine.hand, { light: 1, duration: 2.2, ease: 'power2.inOut', data: 'scene' }); if (scrollY < 40 && !(location.hash && location.hash !== '#arrival')) engine.enter();
@@ -202,7 +208,7 @@ async function boot() {
 }
 /** The same page as pictures. Used for reduced motion, for browsers without WebGL, and if 3D fails. */
 function pictures() {
-  still = true; root.classList.add('still'); zip?.el.remove(); engine = null; ScrollTrigger.getAll().forEach((s) => s.kill()); for (const p of panels) { p.tl?.kill(); p.hold.classList.remove('on'); gsap.set([...p.lines, ...p.items], { clearProps: 'all' }); } foot.removeAttribute('style'); gsap.set('.hero h1 .line > span, .film [data-rise]', { clearProps: 'all' }); hero.removeAttribute('style'); hero.inert = false; $$('.end, .end *').forEach((x) => x.removeAttribute('style'));
+  still = true; root.classList.add('still'); zip?.el.remove(); engine = null; ScrollTrigger.getAll().forEach((s) => s.kill()); for (const p of panels) { p.tl?.kill(); p.hold.classList.remove('on'); gsap.set([...p.lines, ...p.items], { clearProps: 'all' }); } lining.lay(); stage3d.style.translate = ''; gsap.set('.hero h1 .line > span, .film [data-rise]', { clearProps: 'all' }); hero.removeAttribute('style'); hero.inert = false; $$('.end, .end *').forEach((x) => x.removeAttribute('style'));
   $$<HTMLImageElement>('[data-poster]').forEach((i, k) => { if (k) i.loading = 'lazy'; i.src = still_(i.dataset.poster!); }); [placePoster, matPoster, finPoster].forEach((i) => (i.loading = 'lazy')); choosePlace(state.place); chooseMaterial(state.material, false, true); finishPicture(); root.classList.add('ready');
 }
 async function expose() { if (query.has('debug') || query.has('shot')) Object.assign(window, { __up: { FINISH: (await import('./scene/engine.ts')).FINISH, freeze: (on: boolean) => freeze(on), engine, where, scroll, measure, words, go, state } }); }

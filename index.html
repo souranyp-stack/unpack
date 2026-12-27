@@ -134,7 +134,6 @@
           <h2 id="departure-title" tabindex="-1"><span class="line"><span>Packed.</span></span><span class="line"><span>Now go.</span></span></h2>
           <p class="lead final"><span data-final-place></span> <span data-final-finish></span></p>
           <div class="actions"><button class="button solid" type="button" data-final-add>Add Cabin 01 to bag</button><a class="button line-button" href="#arrival">Travel again</a></div>
-          <p class="others"><span>Changed your mind?</span> <span data-others></span></p>
         </div>
       </div>
       <span class="mark" id="departure" data-at="0.995"></span>
@@ -142,8 +141,15 @@
   </main>
 
   <footer>
-    <nav aria-label="Footer"><a href="#experience">Experience</a><a href="#destinations">Destinations</a><a href="#inside">Inside</a><a href="#craft">Craft</a><a href="#collection">Collection</a></nav>
-    <p data-notice></p>
+    <div class="lining" data-lining>
+      <section class="onward" aria-labelledby="onward-title"><h2 id="onward-title">Changed your mind?</h2><ul data-others></ul></section>
+      <div class="pocket">
+        <nav aria-label="Footer"><a href="#experience">Experience</a><a href="#destinations">Destinations</a><a href="#inside">Inside</a><a href="#craft">Craft</a><a href="#materials">Materials</a><a href="#collection">Collection</a></nav>
+        <div class="carried"><h2>In the case</h2><p data-carried></p></div>
+      </div>
+      <div class="hem"><a class="wordmark" href="#arrival" aria-label="UNPACK, back to the start">UNPACK</a><p data-notice></p><a class="again" href="#arrival">Unpack it again</a></div>
+    </div>
+    <canvas data-zip aria-hidden="true"></canvas><i class="pull" data-pull aria-hidden="true"></i>
   </footer>
 
   <dialog class="bag" data-bag aria-labelledby="bag-title">
