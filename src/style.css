@@ -64,9 +64,9 @@ main, footer { position: relative; z-index: 1; }
 /* ---- sections: each one is only a length of scroll. Its words stand still over the one stage, so no edge ever passes by ---- */
 section[data-stage] { position: relative; }
 .hold { position: fixed; inset: 0; pointer-events: none; }
-.hold.on > *, .film .hold > *, .inside .hold > *, .departure .hold > * { pointer-events: auto; } .hold > .leader { pointer-events: none !important; }
-html.js:not(.still, .set) section:not(.film, .inside, .departure) .hold { opacity: 0; }
-.film { height: 520vh; } .atlas { height: 210vh; } .inside { height: 620vh; } .craft { height: 290vh; } .closer { height: 150vh; } .collection { height: 140vh; } .departure { height: 1080vh; }
+.hold.on > *, .film .hold > *, .nightfall .hold > *, .inside .hold > *, .departure .hold > * { pointer-events: auto; } .hold > .leader { pointer-events: none !important; }
+html.js:not(.still, .set) section:not(.film, .nightfall, .inside, .departure) .hold { opacity: 0; }
+.film { height: 520vh; } .nightfall { height: 420vh; } .atlas { height: 210vh; } .inside { height: 620vh; } .craft { height: 290vh; } .closer { height: 150vh; } .collection { height: 140vh; } .departure { height: 1080vh; }
 .mark { position: absolute; left: 0; width: 1px; height: 1px; }
 .poster, [data-still-only] { display: none; }
 .line { display: block; overflow: clip; overflow-clip-margin: .02em; padding-bottom: .2em; margin-bottom: -.2em; } .line > span { display: block; will-change: transform; }
@@ -81,6 +81,13 @@ html.js:not(.still, .set) section:not(.film, .inside, .departure) .hold { opacit
 .note { position: absolute; left: var(--gutter); bottom: 72px; width: min(40vw, 520px); visibility: hidden; } .note h2, .note .big { font: 500 clamp(40px, 4.6vw, 68px)/1.02 var(--display); letter-spacing: -.034em; } .note h2 { font-size: clamp(56px, 7.2vw, 112px); } .note p:not(.big, .serif) { margin-top: 18px; color: var(--ivory); max-width: 25em; }
 .note::before { content: ''; position: absolute; z-index: -1; inset: -90px -140px -110px -160px; background: radial-gradient(closest-side, rgb(6 6 7 / .72), rgb(6 6 7 / .5) 45%, transparent); }
 .note.last { width: max-content; } .note .serif { padding-right: .1em; font: italic 400 clamp(52px, 6.4vw, 96px)/1 var(--serif); letter-spacing: -.015em; white-space: nowrap; }
+/* hold the sun: its path over the sea, with the sun itself as the handle */
+.sundial { position: absolute; right: calc(var(--gutter) + 28px); bottom: 60px; width: 264px; visibility: hidden; text-shadow: 0 1px 14px rgb(0 0 0 / .45); }
+.sundial label { display: flex; justify-content: space-between; font-size: 15px; } .sundial output { font-variant-numeric: tabular-nums; }
+.arc { position: relative; aspect-ratio: 240 / 76; margin-top: 12px; } .arc svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--ivory); stroke-width: 1.5; } .arc path:first-child { stroke-dasharray: 5 6; opacity: .75; } .arc path + path { opacity: .5; } .arc path { vector-effect: non-scaling-stroke; }
+.arc i { position: absolute; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: #ffd08a; box-shadow: 0 0 26px 6px rgb(255 170 80 / .65); transition: background .5s, box-shadow .5s, scale .3s var(--ease); }
+.arc i.moon { background: #e8ecf3; box-shadow: 0 0 22px 2px rgb(170 195 240 / .28); } .arc:hover i { scale: 1.16; }
+.arc input { position: absolute; inset: 0; height: 100%; opacity: 0; } .arc:has(input:focus-visible) { outline: 2px solid var(--ivory); outline-offset: 8px; border-radius: 3px; }
 .skip-film { position: absolute; right: var(--gutter); bottom: 66px; padding: 12px 0; font-size: 15px; text-decoration: none; color: var(--ivory); transition: opacity .3s; } .skip-film::after { clip-path: none; opacity: .5; } .skip-film:hover::after { opacity: 1; animation: sew .6s var(--ease); }
 
 .panel { position: absolute; top: 50%; transform: translateY(-50%); width: min(30vw, 400px); z-index: 2; padding-top: 34px; }
@@ -183,10 +190,11 @@ footer.live .lining { position: fixed; inset: auto 0 0; clip-path: inset(100% 0 
   .top { --in: 16px; top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px; height: 54px; border-radius: 14px; grid-template-columns: 1fr auto; } .top nav { display: none; } .wordmark { font-size: 20px; }
   h1, .hero h2 { font-size: clamp(46px, 15.4vw, 96px); line-height: .96; } h2 { font-size: clamp(34px, 10vw, 60px); line-height: 1; }
   .hero { top: auto; bottom: max(28px, env(safe-area-inset-bottom)); width: auto; right: var(--gutter); transform: none; } .lead { margin-top: 14px; font-size: 18px; } .actions { margin-top: 22px; gap: 10px; } .actions .button { flex: 1 1 150px; padding: 0 14px; white-space: nowrap; }
-  .film { height: 380vh; } .departure { height: 800vh; } .inside { height: 480vh; }
+  .film { height: 380vh; } .nightfall { height: 320vh; } .departure { height: 800vh; } .inside { height: 480vh; }
   .list { bottom: max(26px, env(safe-area-inset-bottom)); display: grid; font: 500 26px/1.2 var(--display); letter-spacing: -.02em; } .list li { grid-area: 1 / 1; justify-self: center; opacity: 0; transition: opacity .35s; } .list .now { opacity: 1; } .list li::after { display: none; }
   .note { bottom: 64px; width: auto; right: var(--gutter); } .note h2 { font-size: clamp(52px, 15vw, 84px); } .note .big { font-size: clamp(38px, 10.6vw, 58px); } .note .serif { font-size: clamp(38px, 11.4vw, 80px); } .craft { height: 240vh; } .atlas { height: 180vh; }
   .caption { bottom: 104px; right: var(--gutter); font-size: 32px; } .caption .serif { font-size: clamp(42px, 12.4vw, 80px); } .skip-film { right: auto; left: var(--gutter); bottom: 34px; } .arrive { bottom: 88px; }
+  .sundial { left: var(--gutter); right: var(--gutter); bottom: max(30px, env(safe-area-inset-bottom)); width: auto; } .arc { aspect-ratio: auto; height: 84px; } .nightfall .caption { bottom: 176px; }
   .panel, .panel.left, .panel.right { top: auto; bottom: 0; left: 0; right: 0; width: auto; transform: none; padding: 40px var(--gutter) max(22px, env(safe-area-inset-bottom)); }
   .panel h2 { margin-bottom: 14px; }
   .places, .materials, .parts { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(var(--gutter) * -1); padding: 4px var(--gutter); scrollbar-width: none; scroll-snap-type: x proximity; margin-top: 14px; } .places::-webkit-scrollbar, .materials::-webkit-scrollbar, .parts::-webkit-scrollbar { display: none; }
@@ -214,6 +222,7 @@ footer.live .lining { position: fixed; inset: auto 0 0; clip-path: inset(100% 0 
   html:not(.still) .panel, html:not(.still) .panel.right, html:not(.still) .panel.left { top: var(--head); bottom: 0; width: 46vw; max-width: 420px; transform: none; padding: 4px 0 10px; background: none; } html:not(.still) .panel.right { left: auto; right: var(--gutter); } html:not(.still) .panel.left { right: auto; left: var(--gutter); }
   .panel h2 { font-size: 30px; margin-bottom: 8px; } .pager { top: 0; right: 0; } .atlas .panel h2 { padding-right: 104px; } .places, .materials, .parts { margin: 8px 0 0; padding: 4px 0; } .light { margin-top: 0; }
   .craft .panel > .body, .part-text.open { top: 112px; bottom: auto; left: 0; right: 22%; } .arrive { bottom: 34px; }
+  .sundial { left: auto; right: calc(var(--gutter) + 10px); width: 220px; bottom: 26px; } .arc { height: 62px; } .nightfall .caption { bottom: 40px; }
   .caption { font-size: 26px; bottom: 74px; } .caption .serif { font-size: 48px; } .skip-film { bottom: 18px; }
   .buy fieldset { margin-top: 4px; padding-top: 6px; } .buy legend { margin-bottom: 6px; } .swatches i { height: 28px; } .swatches label { font-size: 13px; gap: 3px; } .quantity { margin: 4px 0; } .buy .button { min-height: 44px; } .notice { margin-top: 6px; line-height: 1.35; }
   .viewer { width: 50%; bottom: 0; } .viewer-tools { top: auto; bottom: 14px; right: auto; }
@@ -221,7 +230,7 @@ footer.live .lining { position: fixed; inset: auto 0 0; clip-path: inset(100% 0 
 }
 
 /* ---- without motion, or without 3D: the same page as pictures that sit still ---- */
-.still #stage, .still .drag, .still .viewer, .still .leader, .still .skip-film, .still [data-live-only], .still .film .caption, .still .note ~ .note, .still .list { display: none; }
+.still #stage, .still .drag, .still .viewer, .still .leader, .still .skip-film, .still [data-live-only], .still .film .caption, .still .nightfall, .still .note ~ .note, .still .list { display: none; }
 .still section[data-stage] { height: auto; } .still .hold { position: relative; inset: auto; pointer-events: auto; height: auto; min-height: min(100svh, 900px); display: grid; align-items: center; overflow: clip; }
 .still .poster { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .still footer canvas { top: -60px; } .still .lining { padding-top: 84px; }

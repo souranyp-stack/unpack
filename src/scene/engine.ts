@@ -9,20 +9,23 @@ import { buckled, createPack, landed, LOCKED, pack, type Pack } from './pack.ts'
 import { bakeEnv, studioScene } from './light.ts';
 import { Mirror } from './mirror.ts';
 import { createPost } from './post.ts';
-import { arrive, config, craft, film, MACROS, mix, PARTS, RUN, type Shot } from './shots.ts';
+import { ajar, arrive, config, craft, dusk, film, hourAt, MACROS, mix, PARTS, RUN, type Shot } from './shots.ts';
 import { createStraps } from './straps.ts';
 import { createSlab } from './slab.ts';
+import { HOUR, light as lit, setHour } from './hour.ts';
 import { SUN } from './sky.ts';
 import { clamp, lerp, mech, out3, smooth } from './tracks.ts';
 import { loadWorld, SEA, type World } from './world.ts';
 
-export type Where = { film: number; toAtlas: number; atlas: number; toInside: number; inside: number; toCraft: number; craft: number; toCloser: number; closer: number; toConfig: number; config: number; toFinale: number; finale: number; away: number };
-export const START: Where = { film: 0, toAtlas: 0, atlas: 0, toInside: 0, inside: 0, toCraft: 0, craft: 0, toCloser: 0, closer: 0, toConfig: 0, config: 0, toFinale: 0, finale: 0, away: 0 };
+export type Where = { film: number; dusk: number; toAtlas: number; atlas: number; toInside: number; inside: number; toCraft: number; craft: number; toCloser: number; closer: number; toConfig: number; config: number; toFinale: number; finale: number; away: number };
+export const START: Where = { film: 0, dusk: 0, toAtlas: 0, atlas: 0, toInside: 0, inside: 0, toCraft: 0, craft: 0, toCloser: 0, closer: 0, toConfig: 0, config: 0, toFinale: 0, finale: 0, away: 0 };
 export const FINISH: Record<string, { shell: THREE.Color; trim: THREE.Color }> = {
   graphite: { shell: new THREE.Color(0.112, 0.116, 0.122), trim: new THREE.Color(0.50, 0.49, 0.47) },
   titanium: { shell: new THREE.Color(0.66, 0.655, 0.64), trim: new THREE.Color(0.60, 0.595, 0.58) },
   dune: { shell: new THREE.Color(0.58, 0.455, 0.315), trim: new THREE.Color(0.66, 0.56, 0.42) },
 };
+/** How far the shut case stands open while it waits at the top of the page; 1 while it is being looked at. */
+export const AJAR = 0.8;
 const PM = new THREE.Vector3(), mark = (n: string) => performance.mark(`up:${n}`);
 
 export async function createEngine(canvas: HTMLCanvasElement, base: string, photos: string[], covers: Cover[], title: string, opt: { lite: boolean; still: boolean }) {
@@ -39,6 +42,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   const hand = {
     light: opt.still ? 1 : 0, part: 0, partKey: 'shell', prevPart: 'shell', partMix: 1, macro: 'shell', macroPrev: 'shell', macroMix: 1, lamp: 0, yaw: -36, open: 0,
     gone: 0, grip: 0, rock: 0, fold: 0, spin: 0, tiltX: 0, tiltY: 0, develop: 1, dip: 1, dirty: true,
+    peek: opt.still ? AJAR : 0, hour: 0, held: 0,          // hour: where the visitor has put the sun; held: how much that counts over the page's own time
   };
   const finish = { shell: FINISH.graphite.shell.clone(), trim: FINISH.graphite.trim.clone() };
   let world: World | null = null, atlas: Atlas | null = null, things: Pack | null = null, land: Away | null = null, place = 0, worldIn = 0, ready = false, warming = false, W = 1, H = 1, scale = 1, sig = '', last = '', time = 0, wake = 0;
@@ -61,9 +65,12 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     const x = tall ? s.x * 0.0 : s.x, y = tall ? s.y + Math.abs(s.x) * 0.62 + (s.tall ?? 0) : s.y; c.projectionMatrix.elements[8] -= x; c.projectionMatrix.elements[9] -= y; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.updateMatrixWorld();
   }
 
+  /** What time it is on the coast: the page's, unless the visitor is holding the sun. */
+  const hour = (w: Where) => (w.toInside > 0 ? 0 : lerp(hourAt(w.dusk), hand.hour, hand.held * (w.film >= 1 ? 1 : smooth(0.86, 0.93, w.film))));
+  const evening = (w: Where) => { const s = w.dusk > 0 ? dusk(w.dusk, hour(w)) : film(w.film), k = smooth(0.93, 1, w.film) * (1 - smooth(0.58, 0.68, w.dusk)); if (k > 0) { s.at[0] += hand.tiltX * 0.10 * k; s.at[1] -= hand.tiltY * 0.045 * k; s.eye[0] += hand.tiltX * 0.022 * k; } return s; };
   /* the whole page, as one list of shots */
   function shotAt(w: Where): Shot {
-    if (w.toInside <= 0) return arrive(film(w.film), w.film, hand.gone, hand.grip, hand.rock);
+    if (w.toInside <= 0) return w.film > 0.2 ? evening(w) : ajar(arrive(film(w.film), w.film, hand.gone, hand.grip, hand.rock), w.film, hand.peek);
     let s: Shot;
     if (w.toCraft <= 0) {                                   // the lights come up on the open case while the map is still in the air
       s = inside(w.inside); s.at[0] += hand.tiltX * 0.16; s.at[1] -= hand.tiltY * 0.10; const k = smooth(0.22, 0.95, w.toInside), t = mech(0.0, 1, w.toInside); s.env *= k; s.sun *= k; s.eye = [lerp(0.30, s.eye[0], t), lerp(3.35, s.eye[1], t), lerp(5.6, s.eye[2], t)]; s.at = [lerp(0.30, s.at[0], t), lerp(3.1, s.at[1], t), s.at[2]]; s.fov = lerp(30, s.fov, t); s.wide = lerp(4, s.wide, t); s.exposure = lerp(1.12, s.exposure, k); s.blur *= smooth(0.6, 1, w.toInside); s.bloom = lerp(0.08, s.bloom, k); return s;
@@ -81,16 +88,17 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     return s;
   }
 
-  const placeSun = (s: Shot) => {
+  const GOLD = new THREE.Color(1.0, 0.80, 0.56), placeSun = (s: Shot) => {
+    const coast = s.grow.rock > 0.02 && !now_.away; sun.color.copy(coast ? lit.colour : GOLD);
     if (now_.away > 0) {                                    // out here one wide light walks along with the case
       const c = sun.shadow.camera, z = s.pose.z ?? 0, R = 21, g = smooth(0.10, 0.36, now_.away); sun.target.position.set(lerp(0, -4, g), 2.5, z - 9 * g); sun.position.copy(sun.target.position).addScaledVector(SUN, 40); sun.target.updateMatrixWorld();
       if (c.right !== R) { c.left = c.bottom = -R; c.right = c.top = R; c.near = 4; c.far = 80; c.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.045; }
       sun.intensity = land ? land.sun(now_.away, s.sun) : s.sun; return;
     }
     const tight = s.grow.rock > 0.02, near = !!s.near || !!s.close, c = sun.shadow.camera, R = near ? 3.9 : tight ? 2.95 : 8.2, cx = tight || near ? 0 : -2.6, cy = near ? 1.7 : tight ? SEA : 2.5;
-    sun.target.position.set(cx, cy, 0); sun.position.copy(sun.target.position).addScaledVector(SUN, 14); sun.target.updateMatrixWorld();
+    sun.target.position.set(cx, cy, 0); sun.position.copy(sun.target.position).addScaledVector(coast ? HOUR.sunDir.value : SUN, 14); sun.target.updateMatrixWorld();
     if (c.right !== R) { c.left = c.bottom = -R; c.right = c.top = R; c.near = 4; c.far = 26; c.updateProjectionMatrix(); sun.shadow.bias = near ? -0.0004 : tight ? -0.0004 : -0.0012; sun.shadow.normalBias = near ? 0.006 : tight ? 0.0042 : 0.034; }
-    sun.intensity = s.sun;
+    sun.intensity = s.sun * (coast ? lit.power : 1);
   };
 
   // stitches are thinner than a shadow's grain and than the blur of the wet stone, so neither draws them
@@ -99,9 +107,10 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   function draw3d(s: Shot, target: THREE.WebGLRenderTarget) {
     const inside = s.grow.inside > 0.5; cabin.stand.visible = slab.mesh.visible = !inside; scene.environmentIntensity = s.env * hand.light; scene.environmentRotation.y = s.turn - (1 - hand.light) * 1.5;
     cabin.pose(s.pose); cabin.ground(s.pose, s.lift); cabin.tilt.position.y += s.lift; cabin.shell.color.copy(finish.shell); cabin.trim.color.copy(finish.trim); sun.intensity = 0; lamp.intensity = s.lamp ?? 0; slab.u.uCut.value = now_.away > 0.257 ? DOOR.z : -99; if (now_.away > 0.257 && s.eye[2] < DOOR.z) slab.mesh.visible = false;  if (s.lampAt) lamp.position.fromArray(s.lampAt); dust.set(s.dust ?? 0, time, H * base_.dpr * scale);
-    if (world) { const k = ready ? smooth(0, 1, worldIn) : warming ? 1 : 0; world.set({ rock: s.grow.rock * k, sea: s.grow.sea * k, town: s.grow.town * k, plants: s.grow.plants * k, inside: s.grow.inside }, time); }
+    setHour(hour(now_)); cabin.glow(s.glow ?? 0, time);
+    if (world) { world.lamps.size((H * base_.dpr * scale) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)));  const k = ready ? smooth(0, 1, worldIn) : warming ? 1 : 0; world.set({ rock: s.grow.rock * k, sea: s.grow.sea * k, town: s.grow.town * k, plants: s.grow.plants * k, inside: s.grow.inside }, time); }
     aim(camera, s); if (land) scene.environment = land.set(now_.away, s.pose.z ?? 0, time, camera); placeSun(s); sun.intensity *= hand.light; scene.updateMatrixWorld(); placeMap(); placeThings(s);
-    const g = s.grow, now = [...Object.values(s.pose), s.lift, g.rock * worldIn, g.town, g.plants, g.inside > 0.5].map((v) => (typeof v === 'number' ? v.toFixed(4) : v)).join(); if (now !== sig) { sig = now; r.shadowMap.needsUpdate = true; }
+    const g = s.grow, now = [...Object.values(s.pose), s.lift, g.rock * worldIn, g.town, g.plants, g.inside > 0.5, ...(g.rock > 0.02 ? HOUR.sunDir.value.toArray() : [])].map((v) => (typeof v === 'number' ? v.toFixed(4) : v)).join(); if (now !== sig) { sig = now; r.shadowMap.needsUpdate = true; }
     if (s.near) slab.u.uGlow.value = clamp(scene.environmentIntensity);          // the mirror rests while we are in the case: its last picture dims with the light
     if (slab.mesh.visible && !s.near && s.fade > 0.01) { const hide: THREE.Object3D[] = [slab.mesh, ...fine]; if (s.pose.lid > 0) hide.push(cabin.nodes.BASE_LINING); if (things?.group.visible) { const f = now_.finale, l = landed(f); things.things.forEach((t, i) => l[i] && hide.push(t.g)); } if (world) hide.push(world.group, world.sea); r.setRenderTarget(null); if (r.shadowMap.needsUpdate) { r.setRenderTarget(target); r.render(scene, nobody); } floor.render(r, scene, camera, 0, hide); slab.u.uGlow.value = 1; }
     if (world && world.sea.visible && s.fade > 0.01) world.reflect(scene, camera, inside ? world.small : [slab.mesh, ...world.small, ...world.trees]);
@@ -160,7 +169,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     if (wake < 0) return false; last = key; hand.dirty = false; time += Math.min(dt, 0.05); r.info.reset();
     if (atlas && w.toInside >= 0.20 && w.toInside < 1) drawAtlas(w, false); else if (atlas && w.toInside >= 1 && !w.away) atlas.set({ fold: 1, rest: 0, develop: 1, live: 0, paper: 1, relief: 0 });
     atlas?.detach(w.toInside > 0);
-    if (inAtlas) { const live = w.toAtlas < 0.95; if (live) draw3d(film(1), post.A); drawAtlas(w); return true; }
+    if (inAtlas) { const live = w.toAtlas < 0.95; if (live) draw3d(evening({ ...w, dusk: 1 }), post.A); drawAtlas(w); return true; }
     const s = shotAt(w); draw3d(s, post.A);
     const d = s.blur > 0 ? s.focus : 10; post.finish(post.A, camera, { focus: d, blur: s.blur * (portrait() ? 0.4 : 1), fade: s.fade * hand.dip, bloom: s.bloom, exposure: s.exposure, vignette: 0.34 * (w.toInside > 0 ? smooth(0.2, 1, w.toInside) : 1), time, shade: portrait() ? s.shade * 0.5 : s.shade, veil: portrait() ? [0, 0, low(w)] : s.veil }); return true;
   }
@@ -201,7 +210,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     Object.assign(hand, { gone: RUN, grip: 1, rock: 0 });
     // rolling friction slows it at a steady rate, so it covers less and less ground each moment, then stops
     return tl.to(hand, { gone: 0, duration: 4.4, ease: 'power1.out' }, 0).to(hand, { rock: 0.30, duration: 0.9, ease: 'sine.inOut' }, 0.1).to(hand, { rock: 0.36, duration: 3.3, ease: 'none' }, 1.0)
-      .to(hand, { rock: 0, duration: 1.3, ease: 'elastic.out(1.15, 0.38)' }, 4.34).to(hand, { grip: 0, duration: 0.9, ease: 'power3.inOut' }, 4.55);
+      .to(hand, { rock: 0, duration: 1.3, ease: 'elastic.out(1.15, 0.38)' }, 4.34).to(hand, { grip: 0, duration: 0.9, ease: 'power3.inOut' }, 4.55).to(hand, { peek: AJAR, duration: 0.8, ease: 'back.out(2.2)' }, 4.8);
   }
   resize(); await ahead(); mark('first shaders');
   return {

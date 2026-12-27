@@ -109,6 +109,10 @@ export async function loadCabin(url: string, base: string) {
     foot.on.set(Math.max(0, 1 - p.lie * 2.2) * (1 - e) / (1 + lift * 2), Math.max(0, p.lie - 0.72) / 0.28);
     foot.tyres.forEach((t, i) => { const k = touch[i], far = k.z > 0.1 ? 0.170 : -0.105; v.set(k.x, k.y - p.explode * 0.085, k.z + p.explode * far).applyQuaternion(q).multiplyScalar(UNIT).add(tilt.position).add(stand.position); t.set(v.x, v.z, Math.max(0, v.y - 0.262 + lift)); });
   }
+  /* the light that leaks out of a case left a finger open */
+  const G = { uOn: { value: 0 }, uTime: { value: 0 } }, ember = new THREE.Mesh(new THREE.BoxGeometry(0.312, 0.462, 0.05), new THREE.ShaderMaterial({ uniforms: G, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'varying vec3 p;uniform float uOn,uTime;void main(){float a=abs(p.y)/.231,k=.5+.5*sin(p.y*17.+uTime*.55)*sin(p.y*7.-uTime*.31+1.);float e=(1.-smoothstep(.55,1.,a))*(.55+.45*k);gl_FragColor=vec4(mix(vec3(.55,.13,.02),mix(vec3(1.,.36,.07),vec3(1.,.55,.18),k),e)*(.35+2.3*e)*uOn,1.);}' }));
+  ember.position.set(0, 0, 0.115); ember.visible = false; root.add(ember); const glow = (on: number, time: number) => { ember.visible = on > 0.01; G.uOn.value = on; G.uTime.value = time; };
   pose(REST);
-  return { foot, ground, stand, tilt, root, nodes: N, mats, shell: mats['Graphite anodized alloy'] as THREE.MeshPhysicalMaterial, trim: mats['Satin titanium edge'] as THREE.MeshPhysicalMaterial, pose };
+  return { foot, ground, glow, stand, tilt, root, nodes: N, mats, shell: mats['Graphite anodized alloy'] as THREE.MeshPhysicalMaterial, trim: mats['Satin titanium edge'] as THREE.MeshPhysicalMaterial, pose };
 }

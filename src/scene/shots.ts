@@ -1,6 +1,6 @@
 /* Every shot in the film, written as keyframes on the opening's progress (0..1, the brief's storyboard).
    Move a camera here; nothing else needs to change. Units are 10 cm, y = 0 is the top of the stone. */
-import { lerp, mech, smooth, track, track3 } from './tracks.ts';
+import { clamp, lerp, mech, smooth, track, track3 } from './tracks.ts';
 import type { Pose } from './cabin.ts';
 import type { Growth } from './world.ts';
 
@@ -9,7 +9,7 @@ export type Shot = {
   fov: number; wide: number;                         // wide: the least horizontal angle, so tall screens still see the subject
   x: number; y: number;                              // where the subject sits: -1..1 across, -1..1 up
   env: number; turn: number; sun: number; blur: number; focus: number; exposure: number; shade: number; fade: number; bloom: number; veil: [number, number, number];          // darker air: left, right, bottom
-  near?: number; lamp?: number; lampAt?: [number, number, number]; dust?: number; tall?: number; close?: boolean;       // tall: how much higher the subject sits on tall screens; for shots within the case; close: sharp shadows around the open case
+  near?: number; lamp?: number; lampAt?: [number, number, number]; dust?: number; tall?: number; close?: boolean; glow?: number;       // tall: how much higher the subject sits on tall screens; for shots within the case; close: sharp shadows around the open case
 };
 export const NONE: Growth = { rock: 0, sea: 0, town: 0, plants: 0, inside: 0 };
 export const KEY = -1.05;                            // the studio's light turned so the front shell sees the big window
@@ -42,6 +42,19 @@ export function film(p: number): Shot {
     blur: BLUR(p), focus: FOCUS(p), exposure: lerp(1.35, 1.02, smooth(0.70, 0.80, p)), shade: 0.35 * (1 - smooth(0.05, 0.12, p)) + 0.42 * smooth(0.83, 0.92, p), fade: 1, bloom: lerp(0.10, 0.16, smooth(0.7, 0.8, p)), veil: [0, 0, 0.55 * smooth(0.83, 0.92, p)],
   };
 }
+/** The evening: the sun goes down over the coast while we stand there, the windows come on, then we back out through
+    the arch and find the suitcase standing open in the dark, lit by its own village. */
+export const hourAt = (t: number) => clamp((t - 0.05) / 0.47);
+export function dusk(t: number, h: number): Shot {
+  const out = smooth(0.62, 0.93, t), s = film(lerp(1, 0.655, out)), k = smooth(0.80, 1, t), walk = smooth(0, 0.60, t) * (1 - smooth(0.60, 0.74, t)), night = smooth(0.35, 0.95, h);
+  s.eye[0] += 0.045 * walk; s.eye[1] += 0.045 * walk; s.eye[2] -= 0.10 * walk; s.at[0] -= 0.055 * walk; s.at[1] -= 0.012 * walk;
+  s.eye = s.eye.map((v, i) => lerp(v, [2.6, 3.5, 10.4][i], k)) as Shot['eye']; s.at = s.at.map((v, i) => lerp(v, [0, 1.62, -0.4][i], k)) as Shot['at']; s.fov = lerp(s.fov, 30, k); s.wide = lerp(s.wide, 37, k);
+  s.shade *= 1 - 0.75 * night; s.veil = s.veil.map((v) => v * (1 - 0.72 * night)) as Shot['veil'];
+  s.env *= lerp(1, 0.55, night); s.turn = lerp(s.turn, -0.55, k); s.exposure = lerp(s.exposure, 1.30, smooth(0.25, 0.55, h)); s.bloom = lerp(s.bloom, 0.24, night); s.blur = lerp(s.blur, 0.55, k); s.focus = lerp(s.focus, 10.6, k); s.x = 0.10 * k;
+  const dark = smooth(0.80, 0.94, t) * night; s.lamp = 13 * dark; s.lampAt = [0.1, 1.95, -0.85]; return s;
+}
+/** Something in there is awake: before the journey starts the shut case stands a finger open and light comes out. */
+export function ajar(s: Shot, p: number, peek: number): Shot { const k = peek * (1 - smooth(0.012, 0.045, p)); s.pose.lid = Math.max(s.pose.lid, 0.066 * k); s.pose.latch = Math.max(s.pose.latch, 0.42 * k); s.glow = Math.min(1.15, k * 1.25); return s; }
 /** The case coasts in from the right on its own wheels. gone: how far it still has to roll; grip: how far its handle is up. */
 export const RUN = 7.8;
 export function arrive(s: Shot, p: number, gone: number, grip: number, rock: number): Shot {

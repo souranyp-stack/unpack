@@ -6,7 +6,9 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { noiseTex } from './maps.ts';
 import { Mirror } from './mirror.ts';
-import { createSky, SKY, SUN } from './sky.ts';
+import { HOUR, setHour } from './hour.ts';
+import { createLamps } from './lamps.ts';
+import { createSky, SKY } from './sky.ts';
 import { smooth } from './tracks.ts';
 
 export const SEA = 0.93;                                                   // height of the water in the scene
@@ -25,7 +27,7 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
   ]);
   const noise = noiseTex();
   const U = {
-    uRise: { value: 0 }, uTown: { value: 0 }, uPlants: { value: 0 }, uIn: { value: 0 }, uTime: { value: 0 }, uFloor: { value: FLOOR }, sunDir: { value: SUN }, tNoise: { value: noise }, uSea: { value: SEA },
+    uRise: { value: 0 }, uTown: { value: 0 }, uPlants: { value: 0 }, uIn: { value: 0 }, uTime: { value: 0 }, uFloor: { value: FLOOR }, tNoise: { value: noise }, uSea: { value: SEA }, ...HOUR,
   };
   const group = new THREE.Group(); group.position.y = SEA; group.name = 'coast';
 
@@ -33,14 +35,21 @@ export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRende
   const VHEAD = 'uniform float uRise,uTown,uPlants,uTime,uIn;varying vec3 vL,vNW,vTag,vW,vB;';
   const FHEAD = `uniform float uIn,uTime,uFloor;uniform vec3 sunDir;uniform sampler2D tNoise;varying vec3 vL,vNW,vTag,vW,vB;
 #define AOV clamp(vTag.x,0.,1.)
-#define BNC clamp(vB,0.,1.)
-${SKY}`;
-  const HAZE = `{outgoingLight=clamp(outgoingLight,0.,8.);vec3 hv=vW-cameraPosition;float hd=length(hv);vec3 hk=(1.-exp(-max(0.,hd-1.3)*vec3(.050,.066,.092)*(.55+.45*exp(-max(0.,vW.y-1.)*.55))))*uIn;outgoingLight=mix(outgoingLight,haze(hv/hd,sunDir),clamp(hk,0.,.97));}`;
+#define BNC (clamp(vB,0.,1.)*uHour.w*mix(vec3(1.),vec3(1.,.55,.32),uHour.x))
+${SKY}
+uniform mediump sampler3D tLamps;uniform vec3 uLo,uSize;
+// what the lanterns and windows near a point give it: how much, and from which side
+vec3 lampAt(vec3 p,vec3 n){vec3 q=(p-uLo)/uSize;if(uLamp<=0.||any(lessThan(q,vec3(0.)))||any(greaterThan(q,vec3(1.))))return vec3(0.);vec4 t=texture(tLamps,q);vec3 d=t.xyz*2.-1.;return vec3(1.,.56,.25)*t.a*t.a*(max(dot(n,d),0.)+.16)*uLamp*5.6;}`;
+  // the lamp that lights the suitcase's lining leaves the coast alone: it has its own
+  const OWN = THREE.ShaderChunk.lights_fragment_begin.replace('( NUM_POINT_LIGHTS > 0 ) &&', '( 0 > 1 ) &&');
+  // the sky's own light goes blue and dim with the hour
+  const AIRY = '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse*=uAir;reflectedLight.indirectSpecular*=uAir;';
+  const HAZE = `{outgoingLight=clamp(outgoingLight,0.,8.);vec3 hv=vW-cameraPosition;float hd=length(hv);vec3 hk=(1.-exp(-max(0.,hd-1.3)*vec3(.050,.066,.092)*(.55+.45*exp(-max(0.,vW.y-1.)*.55))))*uIn;outgoingLight=mix(outgoingLight,haze(hv/hd,uSol),clamp(hk,0.,.97));}`;
   const CLIP = 'if(vW.y<uFloor&&uIn<.5)discard;';
   // sky light falls off in corners; the sun comes back off the stone around (baked with the model)
   // (clamped: thin triangles overshoot at multisampled edges, which left bright and black specks)
-  const AO = '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=mix(AOV*AOV,.10+.90*AOV*AOV,uIn);reflectedLight.indirectDiffuse+=diffuseColor.rgb*BNC*vec3(2.5,2.15,1.8)*mix(.55,1.,uIn);reflectedLight.indirectSpecular*=AOV*AOV;reflectedLight.directDiffuse*=smoothstep(.02,.30,vTag.x)*mix(vec3(1.),vec3(1.42,1.27,1.08),uIn);reflectedLight.directSpecular*=smoothstep(.02,.30,vTag.x);';
-  const wire = (m: THREE.Material, edit: (s: Shader) => void, key: string) => { m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); edit(s as unknown as Shader); }; m.customProgramCacheKey = () => key; return m; };
+  const AO = '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=mix(AOV*AOV,.10+.90*AOV*AOV,uIn);reflectedLight.indirectDiffuse+=diffuseColor.rgb*BNC*vec3(2.5,2.15,1.8)*mix(.55,1.,uIn);reflectedLight.indirectSpecular*=AOV*AOV;reflectedLight.directDiffuse*=smoothstep(.02,.30,vTag.x)*mix(vec3(1.),vec3(1.42,1.27,1.08),uIn);reflectedLight.directSpecular*=smoothstep(.02,.30,vTag.x);{float mk=mix(1.,smoothstep(.30,.85,vTag.x),uHour.y);reflectedLight.directDiffuse*=mk;reflectedLight.directSpecular*=mk;}reflectedLight.indirectDiffuse+=diffuseColor.rgb*lampAt(vL,normalize(vNW))*(.35+.65*AOV);';
+  const wire = (m: THREE.Material, edit: (s: Shader) => void, key: string) => { m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); edit(s as unknown as Shader); if (s.fragmentShader.includes('uAir')) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', AIRY).replace('#include <lights_fragment_begin>', OWN); }; m.customProgramCacheKey = () => key; return m; };
 
   // until the houses stand, the ground they will cover is not in their shade
   const RISE_ROCK = `#include <begin_vertex>\nvL=transformed;vB=_bounce;vTag=color;vTag.x=mix(max(color.r,.52),color.r,smoothstep(.15,.95,uTown));transformed.y+=uRise;`;
@@ -50,8 +59,8 @@ ${SKY}`;
   const depthOf = (body: string, key: string, attr?: string) => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); return wire(d, (s) => { head(s, body, attr); s.vertexShader = s.vertexShader.replace('vNW=objectNormal;', ''); s.fragmentShader = `varying vec3 vW;uniform float uFloor,uIn;\n${s.fragmentShader}`.replace('void main() {', `void main() {${CLIP}`); }, `depth-${key}`) as THREE.MeshDepthMaterial; };
 
   /* ----- light from the sky, for everything that belongs to the coast ----- */
-  const sky = createSky();
-  const envScene = new THREE.Scene(), envSky = createSky(); envSky.u.uIn.value = 1; envScene.add(envSky.mesh);
+  const sky = createSky(HOUR); setHour(0);
+  const envScene = new THREE.Scene(), envSky = createSky(HOUR); envSky.u.uIn.value = 1; envScene.add(envSky.mesh);
   { const g = new THREE.Mesh(new THREE.CircleGeometry(60, 40).rotateX(-Math.PI / 2).translate(0, -3, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.10, 0.13, 0.14) })); envScene.add(g); }
   const env = baker(r).fromScene(envScene, 0.006, 0.1, 100).texture;
   const std = (o: THREE.MeshStandardMaterialParameters) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, envMap: env, ...o }); lit.push(m); return m; };
@@ -96,12 +105,15 @@ ${SKY}`;
   const TOWN = `varying vec2 vU;vec3 tN;float tR;float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
     uniform sampler2D tSc,tSn,tRc,tRn,tPc,tPn;
     vec3 bend(vec3 n,vec3 pos,vec3 t){vec3 a=dFdx(pos),b=dFdy(pos);vec2 u=dFdx(vU),v=dFdy(vU);vec3 b1=cross(b,n),a1=cross(n,a),T=b1*u.x+a1*v.x,B=b1*u.y+a1*v.y;float k=max(dot(T,T),dot(B,B));k=k==0.?0.:inversesqrt(k);return normalize(T*k*t.x+B*k*t.y+n*t.z);}`;
-  const town = (o: THREE.MeshStandardMaterialParameters, key: string, code: string) => wire(std(o), (s) => {
+  const town = (o: THREE.MeshStandardMaterialParameters, key: string, code: string, glow = '') => wire(std(o), (s) => {
     Object.assign(s.uniforms, WALL); head(s, RISE_TOWN);
     s.fragmentShader = `${FHEAD}${TOWN}\n${s.fragmentShader}`.replace('#include <map_fragment>', `${CLIP}\n{vec4 nf=texture2D(tNoise,vL.xy*1.3+vL.zy*.9),ns=texture2D(tNoise,vec2(vU.x*.055+vTag.y*3.,vU.y*.013));float t=vTag.y;tN=vec3(0.,0.,1.);tR=roughness;${code}}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=tR;').replace('#include <normal_fragment_maps>', 'normal=bend(normal,-vViewPosition,tN);')
-      .replace('#include <aomap_fragment>', AO).replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`);
+      .replace('#include <emissivemap_fragment>', glow).replace('#include <aomap_fragment>', AO).replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`);
   }, `town-${key}`);
+  /** People come home one by one: each pane has its own moment, its own lamp, and some stay dark. */
+  const PANE = `if(uLamp>0.){float id=floor(vTag.y*255.+.5),a=hh(vec2(id,5.)),b=hh(vec2(id,9.)),e=hh(vec2(id,17.));float on=smoothstep(0.,.02,uLamp-a*1.35-.02);if(on>0.){vec2 u=clamp(vU-vec2(32.,24.),0.,1.);
+    float hang=exp(-3.*dot((u-vec2(.5,.72))*vec2(1.,.8),(u-vec2(.5,.72))*vec2(1.,.8))),drape=e>.45?mix(.35,1.,smoothstep(.12,.24,min(u.x,1.-u.x))):1.;totalEmissiveRadiance+=mix(vec3(1.,.42,.115),vec3(1.,.63,.29),b)*mix(.55,2.5,e*e)*(.45+.75*hang)*drape*on;}}`;
   const MASON = `vec3 c,m;float q=fract(t*17.3);
     if(t<.44){vec2 u=vU*.29;c=mix(texture2D(tSc,u).rgb,texture2D(tSc,u.yx*vec2(.31,-.31)+.4).rgb,.30);m=textureLod(tSc,u,9.).rgb;tN=texture2D(tSn,u).xyz*2.-1.;tN.xy*=1.25;c=mix(c/m,vec3(dot(c,vec3(.33))/dot(m,vec3(.33))),.25);c=pow(c,vec3(1.35))*mix(vec3(.60,.485,.325),vec3(.70,.60,.445),q);}
     else if(t<.60){vec2 u=vU*.31;c=texture2D(tRc,u).rgb;m=textureLod(tRc,u,9.).rgb;tN=texture2D(tRn,u).xyz*2.-1.;tN.xy*=1.3;c=pow(c/m,vec3(1.3))*mix(vec3(.54,.44,.305),vec3(.62,.53,.39),q);}
@@ -119,7 +131,7 @@ ${SKY}`;
     Rock: rock(false), Far: rock(true), Masonry: town({}, 'wall', MASON),
     Trim: town({}, 'trim', 'vec2 u=vU*.23;vec3 c=texture2D(tPc,u).rgb/textureLod(tPc,u,9.).rgb;tN=texture2D(tPn,u).xyz*2.-1.;tN.xy*=.5;c=mix(vec3(1.),c,.6)*mix(vec3(.58,.485,.345),vec3(.70,.61,.47),fract(t*5.7))*(.82+.36*nf.g);c*=mix(vec3(.60,.56,.48),vec3(1.),smoothstep(.12,.6,vTag.x));diffuseColor.rgb=c;'),
     Roof: town({ side: THREE.DoubleSide, roughness: 0.86 }, 'roof', TILE),
-    Glass: town({ color: '#0b0e10', roughness: 0.07 }, 'glass', 'float k=hh(vec2(t*91.,3.));vec3 c=vec3(.012,.014,.016);c=mix(c,vec3(.30,.27,.22),step(.62,k)*smoothstep(.5,.2,abs(abs(fract(vU.x/64.*1.)*1.-.0)-.0))*.5);diffuseColor.rgb=c;tN.xy=(vec2(hh(vec2(t,1.)),hh(vec2(t,2.)))-.5)*.10;'),
+    Glass: town({ color: '#0b0e10', roughness: 0.07 }, 'glass', 'float k=hh(vec2(t*91.,3.));vec3 c=vec3(.012,.014,.016);c=mix(c,vec3(.30,.27,.22),step(.62,k)*smoothstep(.5,.2,abs(abs(fract(vU.x/64.*1.)*1.-.0)-.0))*.5);diffuseColor.rgb=c;tN.xy=(vec2(hh(vec2(t,1.)),hh(vec2(t,2.)))-.5)*.10;', PANE),
     Shutter: town({ roughness: 0.72 }, 'shutter', 'bool fr=t>=.5;float k=fr?(t-.5)*2.:t*2.;vec3 c=pc(k);if(fr&&fract(k*13.)>.45)c=vec3(.52,.49,.42);float px=fwidth(vU.y*11.),l=fract(vU.y*11.);if(!fr){c*=mix(mix(.55,1.18,smoothstep(.0,.5,l)),.92,smoothstep(.3,.9,px));tN.y=.5*(1.-smoothstep(.3,.9,px));}c*=.75+.5*nf.g;c=mix(c,vec3(.30,.27,.22),smoothstep(.6,.8,nf.b)*.35);diffuseColor.rgb=c;'),
     Wood: town({ roughness: 0.8 }, 'wood', 'float g=texture2D(tNoise,vec2(vU.x*1.1,vU.y*.10)).a;vec3 c=mix(vec3(.115,.072,.040),vec3(.27,.185,.115),t*.8+.2*g);c*=.65+.6*g;c*=mix(1.,.6,smoothstep(.10,.0,abs(fract(vU.x*6.)-.5)*.0+fract(vU.x*6.))*.6);diffuseColor.rgb=c;'),
     Bell: town({ color: '#2a2621', roughness: 0.5, metalness: 0.5 }, 'bell', ''), Clay: town({ roughness: 0.85 }, 'clay', 'diffuseColor.rgb=vec3(.47,.215,.115)*(.7+.6*nf.g);'),
@@ -132,6 +144,7 @@ ${SKY}`;
   for (const k of ['Hull', 'Sail'] as const) wire(mats[k], (s) => { head(s, '#include <begin_vertex>\nvL=transformed;vTag=vec3(1.);vB=vec3(0.);'); s.fragmentShader = `${FHEAD}\n${s.fragmentShader}`.replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`); }, `boat-${k}`);
   const boatMats: Record<string, THREE.Material> = { ...mats };
   for (const k of ['Trim', 'Glass', 'Wood'] as const) boatMats[k] = std({ color: k === 'Wood' ? '#7a573a' : k === 'Glass' ? '#101416' : '#cfc8ba', roughness: k === 'Glass' ? 0.2 : 0.6 });
+  for (const k of ['Trim', 'Glass', 'Wood'] as const) wire(boatMats[k], (s) => { s.fragmentShader = `uniform vec3 uAir;\n${s.fragmentShader}`; }, 'boat-plain');
   const depthRock = depthOf(RISE_ROCK, 'rock'), depthTown = depthOf(RISE_TOWN, 'town');
   const node = (n: string) => gltf.scene.getObjectByName(n)!;
   const parts = { rock: node('ROCK'), town: node('VILLAGE'), far: node('BEYOND'), boat: node('BOAT') };
@@ -149,6 +162,9 @@ ${SKY}`;
       const c = new THREE.Mesh(q, m.material); c.name = m.name; c.castShadow = m.castShadow; c.receiveShadow = true; c.customDepthMaterial = m.customDepthMaterial; c.frustumCulled = false; up.add(c); squares.push(c); if (/^(Trim|Shutter)/.test(n)) small.push(c); }
   } }
 
+  /* ----- lamps ----- */
+  const boat = parts.boat, lamps = createLamps(parts.town, lite); Object.assign(U, lamps.uniforms); group.add(lamps.mesh); lamps.mesh.renderOrder = 5; const lantern = lamps.single(); lantern.position.set(0, 0.016, 0); boat.add(lantern);
+
   /* ----- plants ----- */
   const PLANT = `#include <begin_vertex>\nvTag=vec3(color.r,iTag.y,1.);vB=vec3(0.);{float e=clamp((uPlants*1.4-iTag.x)/.4,0.,1.);e=1.-pow(1.-e,3.);transformed*=e;float s=uTime*1.3+instanceMatrix[3].x*9.+instanceMatrix[3].z*7.;transformed.x+=sin(s)*.014*transformed.y*uIn;vL=(instanceMatrix*vec4(transformed,1.)).xyz;}`;
   const PROJ = `#include <project_vertex>\nvW=(modelMatrix*vec4(0.,uRise,0.,0.)).xyz+(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);`;
@@ -158,7 +174,7 @@ ${SKY}`;
     plantHead(s); s.fragmentShader = `${FHEAD}\n${s.fragmentShader}`.replace('#include <map_fragment>', `${CLIP}\n{vec3 lc=texture2D(map,vMapUv,-1.1).rgb;diffuseColor.rgb*=lc*(.55+.45*dot(lc,vec3(.33))/.09);}\ndiffuseColor.rgb*=mix(${a},${b},fract(vTag.y))*(.22+.78*vTag.x);`)
       // small in the picture, a sprig keeps its share of leaf
       .replace('#include <alphamap_fragment>', '{vec2 q=vAlphaMapUv*vec2(2048.,1024.);float l=max(0.,.5*log2(max(dot(dFdx(q),dFdx(q)),dot(dFdy(q),dFdy(q)))));diffuseColor.a*=texture2D(alphaMap,vAlphaMapUv,-.7).g*(1.+max(0.,l-.7)*.10);}')
-      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);nonPerturbedNormal=normal;').replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directDiffuse*=mix(vec3(1.),vec3(1.40,1.26,1.05),uIn);reflectedLight.indirectDiffuse*=.25+.75*vTag.x;reflectedLight.indirectSpecular*=.35*vTag.x;reflectedLight.directSpecular*=.5;{float bk=pow(max(dot(normalize(vW-cameraPosition),sunDir),0.),3.);reflectedLight.directDiffuse+=reflectedLight.directDiffuse*vec3(1.1,1.0,.35)*bk*1.5+diffuseColor.rgb*vec3(.55,.46,.16)*bk*uIn*vTag.x;}').replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`);
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);nonPerturbedNormal=normal;').replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directDiffuse*=mix(vec3(1.),vec3(1.40,1.26,1.05),uIn);reflectedLight.indirectDiffuse*=.25+.75*vTag.x;reflectedLight.indirectSpecular*=.35*vTag.x;reflectedLight.directSpecular*=.5;{float bk=pow(max(dot(normalize(vW-cameraPosition),sunDir),0.),3.);reflectedLight.directDiffuse+=reflectedLight.directDiffuse*vec3(1.1,1.0,.35)*bk*1.5+diffuseColor.rgb*vec3(.55,.46,.16)*bk*uIn*vTag.x*uHour.w;}reflectedLight.indirectDiffuse+=diffuseColor.rgb*lampAt(vL,vec3(0.,1.,0.))*1.2*vTag.x;').replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`);
   }, `leaf-${kind}`);
   const barkMat = wire(std({ color: '#4a3a2a' }), (s) => { plantHead(s); s.fragmentShader = `${FHEAD}\n${s.fragmentShader}`.replace('#include <map_fragment>', CLIP).replace('#include <opaque_fragment>', `${HAZE}\n#include <opaque_fragment>`); }, 'bark');
   const depthPlant = (() => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide, alphaMap: leafA, alphaTest: 0.36 }); return wire(d, (s) => { plantHead(s); s.vertexShader = s.vertexShader.replace('vNW=mat3(instanceMatrix)*objectNormal;', ''); s.fragmentShader = `varying vec3 vW;uniform float uFloor,uIn;\n${s.fragmentShader}`.replace('void main() {', `void main() {${CLIP}`); }, 'depth-plant') as THREE.MeshDepthMaterial; })();
@@ -199,7 +215,7 @@ ${SKY}`;
         float path=wD*(1.+.6*(1.-V.y));vec3 absb=exp(-path*vec3(19.,5.0,4.0));vec3 bed=mix(vec3(.54,.47,.34),vec3(.24,.225,.17),smoothstep(.02,.24,wD));
         vec3 body=vec3(.0035,.026,.044)*(1.-exp(-path*6.))+vec3(.0,.060,.062)*(1.-absb.g)*absb.b;body*=1.+.28*hgt;
         float caus=pow(1.-abs(texture2D(tNoise,vW.xz*4.2+sl*.5+uTime*.012).g*2.-1.),6.)*exp(-wD*16.);
-        diffuseColor.rgb=bed*absb*(1.+caus*.9)+body;
+        diffuseColor.rgb=bed*absb*(1.+caus*.9*uHour.w)+body;diffuseColor.rgb*=mix(1.,.30,uHour.y);
         float sh=texture2D(tNoise,vW.xz*7.+uTime*.02).a;wFoam=smoothstep(.020+.012*sin(uTime*.9+vW.x*7.),.0,wD+(sh-.5)*.022)*step(edge,0.)*.75*smoothstep(.35,.6,sh);
         {float lap=.009+.0045*sin(uTime*.45+vW.x*4.+sh*3.);wFoam=max(wFoam,smoothstep(.0075,.0015,abs(wD-lap))*smoothstep(.25,.55,texture2D(tNoise,vW.xz*19.+uTime*.01).b)*.85*step(edge,0.));}
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.80,.78),wFoam);`)
@@ -208,11 +224,13 @@ ${SKY}`;
       .replace('#include <opaque_fragment>', `
         wF=.02+.98*pow(1.-max(dot(V,wN),0.),5.);wF*=mix(.85,.72,uIn);
         vec4 rp=uRefl*vec4(vW,1.);vec2 ruv=rp.xy/rp.w+wN.xz*vec2(.12,.30)*mix(.45,1.,uIn);vec3 rf=(textureLod(tRefl,ruv,1.2).rgb+textureLod(tRefl,ruv+vec2(0.,.018),1.8).rgb+textureLod(tRefl,ruv-vec2(0.,.018),1.8).rgb)*.3333;
+        // at night each lamp is drawn out into a streak that breaks up on the ripples
+        if(uHour.y>0.){vec3 st=vec3(0.);float w=0.;for(int i=0;i<7;i++){float k=(float(i)-1.)*.030,g=exp(-float(i)*.34);st+=textureLod(tRefl,ruv+vec2(wN.x*.05*float(i),k*(1.+wN.z*3.)),1.6+float(i)*.22).rgb*g;w+=g;}rf=mix(rf,st/w*vec3(1.30,1.42,1.62),uHour.y);wF=mix(wF,max(wF,.16),uHour.y);}
         outgoingLight=outgoingLight*(1.-wF)+rf*wF*(1.-wFoam);${HAZE}
         #include <opaque_fragment>`);
   }, 'sea') as THREE.MeshStandardMaterial);
   sea.scale.set(70, 1, 70); sea.receiveShadow = true; sea.frustumCulled = false;
-  const boatHome = new THREE.Vector3(-0.62, 0, 0.98), boat = parts.boat;
+  const boatHome = new THREE.Vector3(-0.62, 0, 0.98);
 
   const state = { visible: false, whole: true };                               // whole: draw every square, seen or not, while the page warms up
   function set(g: Growth, time: number) {
@@ -220,9 +238,11 @@ ${SKY}`;
     const still = !state.whole && g.rock > 0.9999 && g.town > 0.9999 && g.plants > 0.9999; for (const q of squares) q.frustumCulled = still;          // while it rises it is not where its bounds say
     U.uRise.value = -(1 - g.rock) * SUNK; U.uTown.value = g.town; U.uPlants.value = g.plants; U.uIn.value = g.inside; U.uTime.value = time; sky.u.uIn.value = g.inside; sky.u.uTime.value = time;
     const level = SEA - (1 - g.sea) * 0.60; sea.position.y = level; W.uSpread.value = g.inside > 0.02 ? 90 : 0;
-    for (const m of lit) m.envMapIntensity = 0.34 + 0.64 * g.inside;
-    const t = time * 0.5; boat.visible = g.sea > 0.75; boat.scale.setScalar(smooth(0.8, 1, g.sea)); boat.position.set(boatHome.x + Math.sin(time * 0.06) * 0.05, level - SEA - 0.002 + Math.sin(t * 1.7) * 0.0012, boatHome.z + Math.cos(time * 0.05) * 0.03); boat.rotation.set(Math.sin(t * 1.3) * 0.018, 2.35 + Math.sin(time * 0.05) * 0.1, Math.sin(t * 1.1) * 0.035);
+    for (const m of lit) m.envMapIntensity = 0.34 + 0.64 * Math.max(g.inside, HOUR.uHour.value.y);
+    lamps.set(time, g.inside); const t = time * 0.5; boat.visible = g.sea > 0.75; boat.scale.setScalar(smooth(0.8, 1, g.sea)); boat.position.set(boatHome.x + Math.sin(time * 0.06) * 0.05, level - SEA - 0.002 + Math.sin(t * 1.7) * 0.0012, boatHome.z + Math.cos(time * 0.05) * 0.03); boat.rotation.set(Math.sin(t * 1.3) * 0.018, 2.35 + Math.sin(time * 0.05) * 0.1, Math.sin(t * 1.1) * 0.035);
   }
-  return { small, trees, group, sea, sky, set, mirror, state, reflect: (scene: THREE.Scene, cam: THREE.PerspectiveCamera, hide: THREE.Object3D[]) => mirror.render(r, scene, cam, sea.position.y, [sea, ...hide]) };
+  /** What the water leaves out. Once the windows are lit it has to show them. */
+  const dark = small.filter((o) => !/Glass/.test(o.name));
+  return { get small() { return HOUR.uLamp.value > 0 ? dark : small; }, lamps, trees, group, sea, sky, set, mirror, state, reflect: (scene: THREE.Scene, cam: THREE.PerspectiveCamera, hide: THREE.Object3D[]) => mirror.render(r, scene, cam, sea.position.y, [sea, ...hide]) };
 }
 export type World = Awaited<ReturnType<typeof loadWorld>>;
