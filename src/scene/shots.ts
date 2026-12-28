@@ -3,13 +3,14 @@
 import { clamp, lerp, mech, smooth, track, track3 } from './tracks.ts';
 import type { Pose } from './cabin.ts';
 import type { Growth } from './world.ts';
+import type { Test } from './proof.ts';
 
 export type Shot = {
   pose: Pose; lift: number; grow: Growth; eye: [number, number, number]; at: [number, number, number];
   fov: number; wide: number;                         // wide: the least horizontal angle, so tall screens still see the subject
   x: number; y: number;                              // where the subject sits: -1..1 across, -1..1 up
   env: number; turn: number; sun: number; blur: number; focus: number; exposure: number; shade: number; fade: number; bloom: number; veil: [number, number, number];          // darker air: left, right, bottom
-  near?: number; lamp?: number; lampAt?: [number, number, number]; dust?: number; tall?: number; close?: boolean; glow?: number;       // tall: how much higher the subject sits on tall screens; for shots within the case; close: sharp shadows around the open case
+  near?: number; lamp?: number; lampAt?: [number, number, number]; dust?: number; tall?: number; close?: boolean; glow?: number; test?: Test;       // tall: how much higher the subject sits on tall screens; for shots within the case; close: sharp shadows around the open case
 };
 export const NONE: Growth = { rock: 0, sea: 0, town: 0, plants: 0, inside: 0 };
 export const KEY = -1.05;                            // the studio's light turned so the front shell sees the big window

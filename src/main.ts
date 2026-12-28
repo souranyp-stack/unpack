@@ -119,7 +119,7 @@ choosePlace(0); chooseMaterial('shell', false, true); chooseFinish('graphite'); 
 const first = window as unknown as { early?: EventListener; held?: HTMLFormElement }; if (first.early) removeEventListener('submit', first.early); first.held?.requestSubmit();          // an order pressed while this script was still loading
 
 /* ---------- where we are on the page ---------- */
-const NAMES = ['film', 'dusk', 'atlas', 'inside', 'craft', 'closer', 'config', 'finale'] as const, stages = NAMES.map((n) => $(`[data-stage=${n}]`)), scroll = { y: 0 }; let spots: { top: number; span: number }[] = [], vh = 1, scrub: gsap.core.Tween | null = null;
+const NAMES = ['film', 'dusk', 'atlas', 'inside', 'craft', 'closer', 'proof', 'config', 'finale'] as const, stages = NAMES.map((n) => $(`[data-stage=${n}]`)), scroll = { y: 0 }; let spots: { top: number; span: number }[] = [], vh = 1, scrub: gsap.core.Tween | null = null;
 const stage3d = $('#stage'), lining = createLining($('footer'), (y, smooth) => scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' }));
 /** The end of the last chapter. Below it the picture stays and the zip along its foot opens. */
 const story = () => { const s = spots[spots.length - 1]; return s.top + s.span; };
@@ -127,10 +127,10 @@ const measure = () => { vh = innerHeight; spots = stages.map((s) => ({ top: s.of
 const PACKED = 0.562;                                      // how much of the last chapter is packing; the rest is the way out
 function where(y: number): Where {
   const o = {} as Record<(typeof NAMES)[number], { h: number; g: number }>; NAMES.forEach((n, i) => { const s = spots[i]; o[n] = { h: clamp((y - s.top) / s.span), g: clamp((y - s.top + vh) / vh) }; }); const D = spots[1], end = o.finale.h, k = Math.min(end / PACKED, 1) * 0.8598;          // h: how far through a chapter; g: how far it has come up
-  return { film: o.film.h, dusk: clamp((y - D.top + vh) / (D.span + vh)), toAtlas: o.atlas.g, atlas: o.atlas.h, toInside: o.inside.g, inside: o.inside.h, toCraft: o.craft.g, craft: o.craft.h, toCloser: o.closer.g, closer: o.closer.h, toConfig: o.config.g, config: o.config.h, toFinale: o.finale.g * 0.42 + clamp(k / 0.15) * 0.58, finale: k < 0.15 ? k * 0.4 : 0.06 + ((k - 0.15) / 0.85) * 0.94, away: clamp((end - PACKED) / (1 - PACKED)) };
+  return { film: o.film.h, dusk: clamp((y - D.top + vh) / (D.span + vh)), toAtlas: o.atlas.g, atlas: o.atlas.h, toInside: o.inside.g, inside: o.inside.h, toCraft: o.craft.g, craft: o.craft.h, toCloser: o.closer.g, closer: o.closer.h, toProof: o.proof.g, proof: o.proof.h, toConfig: o.config.g, config: o.config.h, toFinale: o.finale.g * 0.42 + clamp(k / 0.15) * 0.58, finale: k < 0.15 ? k * 0.4 : 0.06 + ((k - 0.15) / 0.85) * 0.94, away: clamp((end - PACKED) / (1 - PACKED)) };
 }          // the case takes its time to lie down and open
 const ease3 = (t: number) => 1 - (1 - t) ** 3;
-const ranges = $$('[data-range]').map((el) => ({ el, of: (el.dataset.of ?? 'film') as 'film' | 'dusk' | 'inside', r: el.dataset.range!.split(',').map(Number), lines: $$('.line > span', el), rest: $$('.text-link,.note > p:not(.big,.serif)', el) })), hero = $('[data-hero]'), end = $('[data-range-finale]'), endAt = end.dataset.rangeFinale!.split(',').map(Number), endLines = $$('.line > span', end), endRest = [...end.children].slice(1) as HTMLElement[], skip = $('[data-skip]');
+const ranges = $$('[data-range]').map((el) => ({ el, of: (el.dataset.of ?? 'film') as 'film' | 'dusk' | 'inside' | 'proof', r: el.dataset.range!.split(',').map(Number), lines: $$('.line > span', el), rest: $$('.text-link,.note > p:not(.big,.serif)', el) })), hero = $('[data-hero]'), end = $('[data-range-finale]'), endAt = end.dataset.rangeFinale!.split(',').map(Number), endLines = $$('.line > span', end), endRest = [...end.children].slice(1) as HTMLElement[], skip = $('[data-skip]');
 function lines(ls: HTMLElement[], t: number, away: number) { ls.forEach((l, i) => { const k = ease3(clamp(t * 1.35 - i * 0.18)); l.style.transform = `translateY(${(1 - k) * 112 - away * 112}%)`; }); }
 /* the packing list: a name is crossed off, in thread, when its things have landed */
 const names = $$('[data-list] li'), list = $('[data-list]'); let done = -1;
@@ -214,7 +214,7 @@ async function boot() {
   words(where(scrollY));
   try { const { createEngine } = await import('./scene/engine.ts'); PACK = await import('./scene/pack.ts'); TIME = await import('./scene/hour.ts'); HOURS = await import('./scene/shots.ts'); engine = await createEngine($<HTMLCanvasElement>('#stage'), BASE, destinations.map((d) => photo(d.image)), destinations.map((d, i) => ({ title: d.title, line: d.subtitle, no: `0${i + 1}`, place: d.map })), packing.title, { lite, still: query.has('shot') }); } catch (e) { console.warn('3D could not start, showing pictures instead.', e); return pictures(); }
   $('#stage').addEventListener('webglcontextlost', (e) => { e.preventDefault(); gsap.ticker.remove(tick); pictures(); });
-  if (shot) { await engine.loadRest(() => {}); await engine.loadPack(() => true); await expose(); document.title = 'ready'; return; }
+  if (shot) { await engine.loadRest(() => {}); await engine.loadTests(() => true); await engine.loadPack(() => true); await expose(); document.title = 'ready'; return; }
   let slow = 0, quick = 0, seen = 0;
   const tick = (_t: number, ms: number) => {
     const w = where(scroll.y); words(w); mark(w); zip?.set(Math.min(1, scroll.y / story()), Math.min(0.05, ms / 1000), scroll.y > story() + 8); craftSection.style.setProperty('--near', (engine!.hand.part * clamp((w.craft - 0.30) / 0.1) * (1 - clamp((w.craft - 0.74) / 0.08))).toFixed(3)); const drew = engine!.frame(w, ms / 1000); drawLeader(w); if (!drew || document.hidden || seen++ < 60 || ms > 200) return;
@@ -222,7 +222,7 @@ async function boot() {
   };
   gsap.ticker.lagSmoothing(0); gsap.ticker.add(tick); freeze = (on) => (on ? gsap.ticker.remove(tick) : gsap.ticker.add(tick)); gsap.to(engine.hand, { light: 1, duration: 2.2, ease: 'power2.inOut', data: 'scene' }); if (scrollY < 40 && !(location.hash && location.hash !== '#arrival')) engine.enter(); else engine.hand.peek = 0.8;
   try { await engine.loadRest(() => {}); } catch (e) { console.warn('The coast could not load, showing pictures instead.', e); gsap.ticker.remove(tick); return pictures(); }
-  let still_at = 0, last_at = -1; const resting = () => { if (scrollY !== last_at) { last_at = scrollY; still_at = performance.now(); } return performance.now() - still_at > 450; }; engine.loadPack(resting).then(() => root.classList.add('packed')).catch((e) => console.warn('The things to pack could not load.', e));
+  let still_at = 0, last_at = -1; const resting = () => { if (scrollY !== last_at) { last_at = scrollY; still_at = performance.now(); } return performance.now() - still_at > 450; }; engine.loadTests(resting).catch((e) => console.warn('The tests could not load.', e)).then(() => engine!.loadPack(resting)).then(() => root.classList.add('packed')).catch((e) => console.warn('The things to pack could not load.', e));
   expose(); if (location.hash && location.hash !== '#arrival') go(location.hash, false); document.title === 'UNPACK: The Cabin 01' && root.classList.add('ready');
 }
 /** The same page as pictures. Used for reduced motion, for browsers without WebGL, and if 3D fails. */

@@ -66,7 +66,7 @@ section[data-stage] { position: relative; }
 .hold { position: fixed; inset: 0; pointer-events: none; }
 .hold.on > *, .film .hold > *, .nightfall .hold > *, .inside .hold > *, .departure .hold > * { pointer-events: auto; } .hold > .leader { pointer-events: none !important; }
 html.js:not(.still, .set) section:not(.film, .nightfall, .inside, .departure) .hold { opacity: 0; }
-.film { height: 520vh; } .nightfall { height: 420vh; } .atlas { height: 210vh; } .inside { height: 620vh; } .craft { height: 290vh; } .closer { height: 150vh; } .collection { height: 140vh; } .departure { height: 1080vh; }
+.film { height: 520vh; } .nightfall { height: 420vh; } .atlas { height: 210vh; } .inside { height: 620vh; } .craft { height: 290vh; } .closer { height: 150vh; } .proof { height: 760vh; } .collection { height: 140vh; } .departure { height: 1080vh; }
 .mark { position: absolute; left: 0; width: 1px; height: 1px; }
 .poster, [data-still-only] { display: none; }
 .line { display: block; overflow: clip; overflow-clip-margin: .02em; padding-bottom: .2em; margin-bottom: -.2em; } .line > span { display: block; will-change: transform; }

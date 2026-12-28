@@ -5,6 +5,9 @@ import { createAtlas, type Atlas, type Cover } from './atlas.ts';
 import { loadCabin, type Cabin } from './cabin.ts';
 import { away as leave, createAway, door, DOOR, LANDS, type Away } from './away.ts';
 import { createDust, inside } from './inside.ts';
+import { createFlight, type Flight } from './flight.ts';
+import { createTests, FALL, LIP, proof, SKY } from './proof.ts';
+import { model } from './model.ts';
 import { buckled, createPack, landed, LOCKED, pack, type Pack } from './pack.ts';
 import { bakeEnv, studioScene } from './light.ts';
 import { Mirror } from './mirror.ts';
@@ -17,8 +20,8 @@ import { SUN } from './sky.ts';
 import { clamp, lerp, mech, out3, smooth } from './tracks.ts';
 import { loadWorld, SEA, type World } from './world.ts';
 
-export type Where = { film: number; dusk: number; toAtlas: number; atlas: number; toInside: number; inside: number; toCraft: number; craft: number; toCloser: number; closer: number; toConfig: number; config: number; toFinale: number; finale: number; away: number };
-export const START: Where = { film: 0, dusk: 0, toAtlas: 0, atlas: 0, toInside: 0, inside: 0, toCraft: 0, craft: 0, toCloser: 0, closer: 0, toConfig: 0, config: 0, toFinale: 0, finale: 0, away: 0 };
+export type Where = { film: number; dusk: number; toAtlas: number; atlas: number; toInside: number; inside: number; toCraft: number; craft: number; toCloser: number; closer: number; toProof: number; proof: number; toConfig: number; config: number; toFinale: number; finale: number; away: number };
+export const START: Where = { film: 0, dusk: 0, toAtlas: 0, atlas: 0, toInside: 0, inside: 0, toCraft: 0, craft: 0, toCloser: 0, closer: 0, toProof: 0, proof: 0, toConfig: 0, config: 0, toFinale: 0, finale: 0, away: 0 };
 export const FINISH: Record<string, { shell: THREE.Color; trim: THREE.Color }> = {
   graphite: { shell: new THREE.Color(0.112, 0.116, 0.122), trim: new THREE.Color(0.50, 0.49, 0.47) },
   titanium: { shell: new THREE.Color(0.66, 0.655, 0.64), trim: new THREE.Color(0.60, 0.595, 0.58) },
@@ -36,16 +39,16 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   const sun = new THREE.DirectionalLight(new THREE.Color(1.0, 0.80, 0.56), 0.5); sun.castShadow = true; sun.shadow.mapSize.setScalar(opt.lite ? 2048 : 4096); sun.shadow.radius = 2.2; scene.add(sun, sun.target);
   const floor = new Mirror(opt.lite ? 256 : 768), cabin = await loadCabin(`${base}models/cabin.glb`, base), _a = mark('suitcase'), slab = await createSlab(base, { tex: floor.target.texture, matrix: floor.matrix }, cabin.foot);
   void _a; mark('stone'); scene.add(cabin.stand, slab.mesh);
-  const straps = createStraps(cabin.mats['Cognac leather'], cabin.mats['Brushed brass'], (() => { const m = cabin.mats['Linen thread'].clone(); m.vertexColors = false; return m; })()), dust = createDust(opt.lite ? 140 : 320), lamp = new THREE.PointLight('#ffc48a', 0, 6, 1.6); cabin.nodes.BASE_LINING.add(straps.group); straps.set([1, 1], 0.062); scene.add(dust.mesh, lamp);
+  const straps = createStraps(cabin.mats['Cognac leather'], cabin.mats['Brushed brass'], (() => { const m = cabin.mats['Linen thread'].clone(); m.vertexColors = false; return m; })()), dust = createDust(opt.lite ? 140 : 320), tests = createTests(cabin, slab.u, opt.lite), lamp = new THREE.PointLight('#ffc48a', 0, 6, 1.6); cabin.nodes.BASE_LINING.add(straps.group); straps.set([1, 1], 0.062); scene.add(dust.mesh, lamp, tests.group);
 
   /* what visitors change by hand. Tweens move these; the frame reads them */
   const hand = {
     light: opt.still ? 1 : 0, part: 0, partKey: 'shell', prevPart: 'shell', partMix: 1, macro: 'shell', macroPrev: 'shell', macroMix: 1, lamp: 0, yaw: -36, open: 0,
     gone: 0, grip: 0, rock: 0, fold: 0, spin: 0, tiltX: 0, tiltY: 0, develop: 1, dip: 1, dirty: true,
-    peek: opt.still ? AJAR : 0, hour: 0, held: 0,          // hour: where the visitor has put the sun; held: how much that counts over the page's own time
+    peek: opt.still ? AJAR : 0, hour: 0, held: 0, again: 0, play: 0, auto: 0, autoHeld: 0, size: 0, sizeHeld: 0,          // the tests: again and play: a drop replayed by hand; auto, size: what the visitor set, and how much that counts; hour: where the visitor has put the sun; held: how much that counts over the page's own time
   };
   const finish = { shell: FINISH.graphite.shell.clone(), trim: FINISH.graphite.trim.clone() };
-  const cast = new THREE.Vector3(0, 1, 0); let since = 9, world: World | null = null, atlas: Atlas | null = null, things: Pack | null = null, land: Away | null = null, place = 0, worldIn = 0, ready = false, warming = false, W = 1, H = 1, scale = 1, sig = '', last = '', time = 0, wake = 0;
+  const cast = new THREE.Vector3(0, 1, 0); let since = 9, world: World | null = null, atlas: Atlas | null = null, things: Pack | null = null, land: Away | null = null, plane: Flight | null = null, raining = false, testing: Shot['test'], place = 0, worldIn = 0, ready = false, warming = false, W = 1, H = 1, scale = 1, sig = '', last = '', time = 0, wake = 0;
   const base_ = { dpr: 1, out: 1 };
 
   function resize() {
@@ -80,7 +83,11 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     const c = craft(w.craft), near = smooth(0.30, 0.40, w.craft) * (1 - smooth(0.74, 0.82, w.craft)) * hand.part;
     if (near > 0.001) { const a = PARTS[hand.prevPart], b = PARTS[hand.partKey], t = hand.partMix, k = Math.sin(t * Math.PI) * 0.16 * (hand.prevPart === hand.partKey ? 0 : 1); const to = { ...c, eye: a.eye.map((v, i) => lerp(v, b.eye[i], t) + (c.eye[i] - v) * k) as Shot['eye'], at: a.at.map((v, i) => lerp(v, b.at[i], t)) as Shot['at'], fov: lerp(a.fov, b.fov, t) }; s = mix(c, to, near); s.veil = [0.93 * near, 0, 0]; } else s = c;
     if (w.toCloser > 0) { const a = MACROS[hand.macroPrev], b = MACROS[hand.macro], t = hand.macroMix, m = mix(a, b, t), away = Math.sin(t * Math.PI) * (hand.macro === hand.macroPrev ? 0 : 0.55); m.eye = m.eye.map((v, i) => v + (v - m.at[i]) * away) as Shot['eye']; m.focus *= 1 + away; m.x = -0.32; m.veil = [0, 0.93, 0]; m.turn += hand.lamp; s = mix(s, m, smooth(0.0, 1, w.toCloser)); s.pose.lie = mech(0.10, 0.85, w.toCloser); }
-    if (w.toConfig > 0) { const g = config(hand.yaw, hand.open), t = smooth(0, 1, w.toConfig), l = s.pose.lie; g.veil = [0, 0.72, 0]; s = mix(s, g, t); s.pose.lie = l * (1 - mech(0.12, 0.88, w.toConfig)); s.pose.lid = Math.max(s.pose.lid * (1 - smooth(0, 0.2, w.toConfig)), g.pose.lid * smooth(0.9, 1, w.toConfig)); }
+    if (w.toProof > 0) { const g = proof(w.proof, hand), t = smooth(0, 1, w.toProof), l = s.pose; if (t >= 1) s = g; else { s = mix(s, g, t); s.pose.lie = l.lie * (1 - mech(0.12, 0.88, w.toProof)); s.pose.lid = l.lid * (1 - smooth(0, 0.2, w.toProof)); s.pose.latch = l.latch * (1 - smooth(0, 0.3, w.toProof)); } }
+    if (w.toConfig > 0) {                                   // the cabin lights go down; when they come up again the case is back on its stone
+      const u = w.toConfig, dark = 0.46; if (u < dark) { s.fade = 1 - smooth(0.10, dark - 0.02, u); s.eye[0] += 2.4 * smooth(0, dark, u); }
+      else { const k = out3(dark, 1, u); s = config(hand.yaw, hand.open); s.veil = [0, 0.72, 0]; s.fade = smooth(dark + 0.02, 0.86, u); s.eye[2] -= (1 - k) * 3.4; s.eye[1] += (1 - k) * 0.7; s.turn -= (1 - k) * 0.8; }
+    }
     const up = smooth(0.08, 0.92, w.toCraft); s.env *= up; s.sun *= up; s.eye[2] += (1 - out3(0, 1, w.toCraft)) * 3.2; s.turn -= (1 - up) * 0.9;          // out of the dark: the lid has just shut over us
     if (w.toFinale > 0) {                                   // the case tips over and opens; its things drift in around it
       const t = w.toFinale, g = pack(w.finale), l = s.pose, lie = mech(0.02, 0.44, t), open = mech(0.54, 0.96, t); s = mix(s, g, smooth(0, 0.86, t)); s.pose = { yaw: lerp(l.yaw, -90, smooth(0.02, 0.40, t)), lie, lid: Math.max(open, l.lid * (1 - smooth(0, 0.25, t))), latch: Math.max(mech(0.46, 0.55, t), l.latch * (1 - smooth(0, 0.25, t))), explode: 0, handle: 0 }; s.close = lie > 0.999;
@@ -88,12 +95,15 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     return s;
   }
 
-  const GOLD = new THREE.Color(1.0, 0.80, 0.56), placeSun = (s: Shot) => {
+  const AISLE = new THREE.Vector3(12, 13, 9), GOLD = new THREE.Color(1.0, 0.80, 0.56), placeSun = (s: Shot) => {
     const coast = s.grow.rock > 0.02 && !now_.away; sun.color.copy(coast ? lit.colour : GOLD);
     if (now_.away > 0) {                                    // out here one wide light walks along with the case
       const c = sun.shadow.camera, z = s.pose.z ?? 0, R = 21, g = smooth(0.10, 0.36, now_.away); sun.target.position.set(lerp(0, -4, g), 2.5, z - 9 * g); sun.position.copy(sun.target.position).addScaledVector(SUN, 40); sun.target.updateMatrixWorld();
       if (c.right !== R) { c.left = c.bottom = -R; c.right = c.top = R; c.near = 4; c.far = 80; c.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.045; }
       sun.intensity = land ? land.sun(now_.away, s.sun) : s.sun; return;
+    }
+    if (s.test && s.test.plane > 0.6) {                       // in the airplane the light falls from the ceiling over the aisle
+      const c = sun.shadow.camera, R = 26; sun.target.position.set(LIP - 1.5, SKY - 1.5, 0); sun.position.copy(sun.target.position).add(AISLE); sun.target.updateMatrixWorld(); if (c.right !== R) { c.left = c.bottom = -R; c.right = c.top = R; c.near = -20; c.far = 60; c.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; } sun.color.setRGB(1, 0.85, 0.68); sun.intensity = s.sun; return;
     }
     const tight = s.grow.rock > 0.02, near = !!s.near || !!s.close, c = sun.shadow.camera, R = near ? 3.9 : tight ? 2.95 : 8.2, cx = tight || near ? 0 : -2.6, cy = near ? 1.7 : tight ? SEA : 2.5;
     sun.target.position.set(cx, cy, 0); sun.position.copy(sun.target.position).addScaledVector(coast ? HOUR.sunDir.value : SUN, 14); sun.target.updateMatrixWorld();
@@ -109,8 +119,8 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     cabin.pose(s.pose); cabin.ground(s.pose, s.lift); cabin.tilt.position.y += s.lift; cabin.shell.color.copy(finish.shell); cabin.trim.color.copy(finish.trim); sun.intensity = 0; lamp.intensity = s.lamp ?? 0; slab.u.uCut.value = now_.away > 0.257 ? DOOR.z : -99; if (now_.away > 0.257 && s.eye[2] < DOOR.z) slab.mesh.visible = false;  if (s.lampAt) lamp.position.fromArray(s.lampAt); dust.set(s.dust ?? 0, time, H * base_.dpr * scale);
     setHour(hour(now_)); cabin.glow(s.glow ?? 0, time);
     if (world) { world.lamps.size((H * base_.dpr * scale) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)));  const k = ready ? smooth(0, 1, worldIn) : warming ? 1 : 0; world.set({ rock: s.grow.rock * k, sea: s.grow.sea * k, town: s.grow.town * k, plants: s.grow.plants * k, inside: s.grow.inside }, time); }
-    aim(camera, s); if (land) scene.environment = land.set(now_.away, s.pose.z ?? 0, time, camera); placeSun(s); sun.intensity *= hand.light; scene.updateMatrixWorld(); placeMap(); placeThings(s);
-    const g = s.grow, now = [...Object.values(s.pose), s.lift, g.rock * worldIn, g.town, g.plants, g.inside > 0.5].map((v) => (typeof v === 'number' ? v.toFixed(4) : v)).join(); const low = g.rock > 0.02 && lit.power > 0.004 ? HOUR.sunDir.value : null, turned = low ? cast.angleTo(low) : 0; since++;
+    aim(camera, s); { const t = s.test, up = t && t.plane > 0.6; if (up) slab.mesh.visible = false; plane?.set(t?.plane ?? 0, t?.lit ?? 0, t?.door ?? 1); cabin.root.updateWorldMatrix(true, false); raining = tests.set(t, time, (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / (H * base_.dpr * scale)); } if (land) scene.environment = land.set(now_.away, s.pose.z ?? 0, time, camera); placeSun(s); sun.intensity *= hand.light; scene.updateMatrixWorld(); placeMap(); placeThings(s);
+    const g = s.grow, now = [...Object.values(s.pose), s.lift, s.test?.door ?? 0, s.test ? clamp(s.test.drop, -1, 3) : -1, (s.test?.plane ?? 0) > 0.6, (s.test?.lit ?? 0) > 0.001, g.rock * worldIn, g.town, g.plants, g.inside > 0.5].map((v) => (typeof v === 'number' ? v.toFixed(4) : v)).join(); const low = g.rock > 0.02 && lit.power > 0.004 ? HOUR.sunDir.value : null, turned = low ? cast.angleTo(low) : 0; since++;
     if (now !== sig || turned > 0.06 || (turned > 1e-5 && since > 2)) { sig = now; r.shadowMap.needsUpdate = true; since = 0; if (low) cast.copy(low); }          // while only the sun moves, its shadows follow on every third frame
     if (s.near) slab.u.uGlow.value = clamp(scene.environmentIntensity);          // the mirror rests while we are in the case: its last picture dims with the light
     if (slab.mesh.visible && !s.near && s.fade > 0.01) { const hide: THREE.Object3D[] = [slab.mesh, ...fine]; if (s.pose.lid > 0) hide.push(cabin.nodes.BASE_LINING); if (things?.group.visible) { const f = now_.finale, l = landed(f); things.things.forEach((t, i) => l[i] && hide.push(t.g)); } if (world) hide.push(world.group, world.sea); r.setRenderTarget(null); if (r.shadowMap.needsUpdate) { r.setRenderTarget(target); r.render(scene, nobody); } floor.render(r, scene, camera, 0, hide); slab.u.uGlow.value = 1; }
@@ -165,13 +175,13 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   const low = (w: Where) => 0.97 * smooth(0.35, 0.85, w.toCraft) * (1 - smooth(0.05, 0.4, w.toFinale)) + 0.985 * smooth(0.80, 0.92, w.away);
   function frame(w: Where, dt: number, force = false) {
     if (world && ready && worldIn < 1) worldIn = Math.min(1, worldIn + dt / 1.1);
-    now_ = w; const inAtlas = w.toAtlas > 0 && w.toInside < 0.20 && !!atlas, moving = (w.film > 0.4 && w.toAtlas < 0.95) || (w.toFinale > 0 && w.finale < 0.72) || w.away > 0.28 || worldIn < 1 || (w.toInside > 0 && w.toCraft <= 0) || gsap.globalTimeline.getChildren(true, true, false).some((t) => t.isActive() && t.data === 'scene');
+    now_ = w; const inAtlas = w.toAtlas > 0 && w.toInside < 0.20 && !!atlas, moving = (w.film > 0.4 && w.toAtlas < 0.95) || (w.toFinale > 0 && w.finale < 0.72) || w.away > 0.28 || worldIn < 1 || (raining && w.toProof > 0 && w.toConfig <= 0) || (w.toInside > 0 && w.toCraft <= 0) || gsap.globalTimeline.getChildren(true, true, false).some((t) => t.isActive() && t.data === 'scene');
     const key = Object.values(w).map((v) => v.toFixed(5)).join(); if (key !== last || moving || hand.dirty || force) wake = 3; else wake--;
     if (wake < 0) return false; last = key; hand.dirty = false; time += Math.min(dt, 0.05); r.info.reset();
     if (atlas && w.toInside >= 0.20 && w.toInside < 1) drawAtlas(w, false); else if (atlas && w.toInside >= 1 && !w.away) atlas.set({ fold: 1, rest: 0, develop: 1, live: 0, paper: 1, relief: 0 });
     atlas?.detach(w.toInside > 0);
     if (inAtlas) { const live = w.toAtlas < 0.95; if (live) draw3d(evening({ ...w, dusk: 1 }), post.A); drawAtlas(w); return true; }
-    const s = shotAt(w); draw3d(s, post.A);
+    const s = shotAt(w); testing = s.test; draw3d(s, post.A);
     const d = s.blur > 0 ? s.focus : 10; post.finish(post.A, camera, { focus: d, blur: s.blur * (portrait() ? 0.4 : 1), fade: s.fade * hand.dip, bloom: s.bloom, exposure: s.exposure, vignette: 0.34 * (w.toInside > 0 ? smooth(0.2, 1, w.toInside) : 1), time, shade: portrait() ? s.shade * 0.5 : s.shade, veil: portrait() ? [0, 0, low(w)] : s.veil }); return true;
   }
 
@@ -189,6 +199,14 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
     world.group.clear(); world.group.add(...kids); world.state.whole = false;
     ready = true; worldIn = opt.still ? 1 : 0; hand.dirty = true; sig = ''; mark('warm frames'); progress(); if (!opt.lite) { const sharp = atlas.sharpen(r, breathe).then(() => { hand.dirty = true; mark('4K prints'); }); if (opt.still) await sharp; }
   }
+  /** The collar and the airplane: small, and wanted before the shop. */
+  async function loadTests(resting: () => boolean) {
+    const [c, f] = await Promise.all([model(`${base}models/collar.glb`), createFlight(base, cabin)]); cabin.wear(c.scene, new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0.050, 0.052, 0.058), roughness: 0.82, sheen: 0.5, sheenRoughness: 0.55, sheenColor: new THREE.Color(0.10, 0.105, 0.12), vertexColors: true, normalMap: (cabin.mats['Wool lining'] as THREE.MeshPhysicalMaterial).normalMap, normalScale: new THREE.Vector2(0.35, 0.35) })); scene.add(f.group); f.group.visible = true; await ahead(); f.group.visible = false; sew(f.group); plane = f; mark('airplane');
+    const all = { ...START, film: 1, dusk: 1, toAtlas: 1, atlas: 1, toInside: 1, inside: 1, toCraft: 1, craft: 1, toCloser: 1, closer: 1, toProof: 1 };          // drawn once while the page is at rest, so the first look does not stutter
+    for (const t of [0.16, 0.28, 0.66, 0.90]) { while (!opt.still && !resting() && now_.toCloser < 0.3) await new Promise((ok) => setTimeout(ok, 120)); if (now_.toProof > 0) break; const back = now_; now_ = { ...all, proof: t }; draw3d(proof(t, hand), post.A); now_ = back; hand.dirty = true; sig = ''; await new Promise((ok) => setTimeout(ok, opt.still ? 0 : 40)); }
+  }
+  /** Pick it up and let it go again, at the speed things fall. */
+  function drop() { if (hand.play) return; hand.play = 1; hand.again = 0; gsap.to(hand, { again: 1, duration: FALL, ease: 'none', data: 'scene', onComplete() { hand.play = 0; hand.again = 0; hand.dirty = true; } }); }
   /** The things to pack belong to the last chapter, so they arrive after everything else, and are first drawn while the page is at rest, or at the latest when the shop comes up. */
   async function loadPack(resting: () => boolean) {
     const p = await createPack(base, cabin, title), rest = async () => { while (!opt.still && !resting() && now_.toConfig < 0.3) await new Promise((ok) => setTimeout(ok, 150)); }; p.group.visible = true; for (const t of p.things) t.g.visible = true; scene.add(p.group); await ahead(); p.group.visible = false; await rest();
@@ -215,7 +233,7 @@ export async function createEngine(canvas: HTMLCanvasElement, base: string, phot
   }
   resize(); await ahead(); mark('first shaders');
   return {
-    r, hand, finish, enter, choose, prepare, fetch: async (i: number) => { await land?.load(i, warm); }, get land() { return land; }, frame, resize, loadRest, loadPack, scene, camera, cabin, get world() { return world; }, get atlas() { return atlas; }, get things() { return things; }, shotAt,
+    r, hand, finish, enter, choose, prepare, fetch: async (i: number) => { await land?.load(i, warm); }, get land() { return land; }, get test() { return testing; },  frame, resize, loadRest, loadTests, drop, loadPack, scene, camera, cabin, get world() { return world; }, get atlas() { return atlas; }, get things() { return things; }, shotAt,
     get scale() { return scale; }, setScale(v: number) { scale = clamp(v, opt.lite ? 0.5 : 0.62, 1); apply(); },
     /** Where a named joint is on screen, in CSS pixels. */
     project(n: keyof Cabin['nodes'], o: [number, number, number] = [0, 0, 0]) { cabin.nodes[n].localToWorld(PM.fromArray(o)); PM.project(camera); return { x: (PM.x * 0.5 + 0.5) * W, y: (-PM.y * 0.5 + 0.5) * H }; },
