@@ -18,7 +18,7 @@ const state = { place: 0, part: '', material: 'shell', finish: 'graphite', qty: 
 const bag = createBag(still, BASE);
 
 /* ---------- buttons close like the case: a flap over a brass plate, lifted by the pointer ---------- */
-$$('.button').forEach((b) => b.insertAdjacentHTML('beforeend', `<span class="latch" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="${b.matches('a') ? 'M2 8h11M9 4l4 4-4 4' : 'M8 3v10M3 8h10'}"/></svg><i></i></span>`));
+$$('.button').forEach((b) => b.insertAdjacentHTML('beforeend', `<span class="latch" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="${(b as HTMLElement).dataset.icon ?? (b.matches('a') ? 'M2 8h11M9 4l4 4-4 4' : 'M8 3v10M3 8h10')}"/></svg><i></i></span>`));
 if (!coarse) document.addEventListener('pointermove', (e) => { const b = (e.target as Element).closest?.<HTMLElement>('.button,.swatches label'); if (b) { const r = b.getBoundingClientRect(); b.style.setProperty('--x', `${((e.clientX - r.left) / r.width) * 100}%`); } }, { passive: true });
 
 if (!coarse) $('#top').addEventListener('pointermove', (e) => { const t = $('#top'), r = t.getBoundingClientRect(); t.style.setProperty('--px', `${e.clientX - r.left}px`); t.style.setProperty('--py', `${e.clientY - r.top}px`); }, { passive: true });
@@ -26,6 +26,8 @@ if (!coarse) $('#top').addEventListener('pointermove', (e) => { const t = $('#to
 /* ---------- copy from content.json ---------- */
 const { product, destinations, parts, materials, packing } = content;
 $$('[data-notice]').forEach((n) => (n.textContent = product.notice)); $('[data-product-name]').textContent = product.name; $('[data-price]').textContent = money(product.price);
+const SIZE = product.size, deep = (v: number) => Math.round(SIZE.depth[0] + (SIZE.depth[1] - SIZE.depth[0]) * v), holds = (v: number) => Math.round(SIZE.litres[0] + (SIZE.litres[1] - SIZE.litres[0]) * v);
+$('[data-more]').textContent = String(SIZE.depth[1] - SIZE.depth[0]); $('[data-spec]').textContent = `${SIZE.height} × ${SIZE.width} × ${SIZE.depth[0]} cm with its wheels, ${SIZE.litres[0]} to ${SIZE.litres[1]} litres`;
 $('[data-places]').innerHTML = destinations.map((d, i) => `<button type="button" role="tab" id="place-${d.id}" aria-controls="place-panel" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${d.title}</button>`).join('');
 $('[data-parts]').innerHTML = parts.map((p) => `<div class="part"><button class="part-name" type="button" aria-expanded="false" aria-controls="part-${p.id}" data-part="${p.id}">${p.title}</button><div class="part-text" id="part-${p.id}"><p>${p.text}</p></div></div>`).join('');
 $('[data-materials]').innerHTML = materials.map((m, i) => `<button type="button" role="radio" aria-checked="${i === 0}" tabindex="${i ? -1 : 0}" data-material="${m.id}">${m.title}</button>`).join('');
@@ -130,7 +132,7 @@ function where(y: number): Where {
   return { film: o.film.h, dusk: clamp((y - D.top + vh) / (D.span + vh)), toAtlas: o.atlas.g, atlas: o.atlas.h, toInside: o.inside.g, inside: o.inside.h, toCraft: o.craft.g, craft: o.craft.h, toCloser: o.closer.g, closer: o.closer.h, toProof: o.proof.g, proof: o.proof.h, toConfig: o.config.g, config: o.config.h, toFinale: o.finale.g * 0.42 + clamp(k / 0.15) * 0.58, finale: k < 0.15 ? k * 0.4 : 0.06 + ((k - 0.15) / 0.85) * 0.94, away: clamp((end - PACKED) / (1 - PACKED)) };
 }          // the case takes its time to lie down and open
 const ease3 = (t: number) => 1 - (1 - t) ** 3;
-const ranges = $$('[data-range]').map((el) => ({ el, of: (el.dataset.of ?? 'film') as 'film' | 'dusk' | 'inside' | 'proof', r: el.dataset.range!.split(',').map(Number), lines: $$('.line > span', el), rest: $$('.text-link,.note > p:not(.big,.serif)', el) })), hero = $('[data-hero]'), end = $('[data-range-finale]'), endAt = end.dataset.rangeFinale!.split(',').map(Number), endLines = $$('.line > span', end), endRest = [...end.children].slice(1) as HTMLElement[], skip = $('[data-skip]');
+const ranges = $$('[data-range]').map((el) => ({ el, of: (el.dataset.of ?? 'film') as 'film' | 'dusk' | 'inside' | 'proof', r: el.dataset.range!.split(',').map(Number), lines: $$('.line > span', el), rest: $$('.text-link,.note > p:not(.big,.serif),.tool', el) })), hero = $('[data-hero]'), end = $('[data-range-finale]'), endAt = end.dataset.rangeFinale!.split(',').map(Number), endLines = $$('.line > span', end), endRest = [...end.children].slice(1) as HTMLElement[], skip = $('[data-skip]');
 function lines(ls: HTMLElement[], t: number, away: number) { ls.forEach((l, i) => { const k = ease3(clamp(t * 1.35 - i * 0.18)); l.style.transform = `translateY(${(1 - k) * 112 - away * 112}%)`; }); }
 /* the packing list: a name is crossed off, in thread, when its things have landed */
 const names = $$('[data-list] li'), list = $('[data-list]'); let done = -1;
@@ -141,8 +143,8 @@ function tick_(w: Where) {
 let PACK: typeof import('./scene/pack.ts') | null = null;
 function words(w: Where) {
   const gone = clamp((w.film - 0.018) / 0.05); hero.style.opacity = String(1 - gone); hero.style.translate = `0 ${-gone * 24}px`; hero.style.visibility = gone >= 1 ? 'hidden' : 'visible'; hero.inert = gone >= 1;
-  for (const { el, of, r: [a, b, c, d], lines: ls, rest } of ranges) { const at = w[of], t = clamp((at - a) / (b - a)), o = clamp((at - c) / (d - c || 1)) + (of === 'film' ? clamp(w.dusk * 12) : of === 'dusk' ? clamp(w.toAtlas * 3.2) : 0), on = t > 0 && o < 1; el.style.visibility = on ? 'visible' : 'hidden'; if (!on) continue; lines(ls, t, ease3(clamp(o))); rest.forEach((x) => { x.style.opacity = String(clamp(t * 2 - 1) * (1 - clamp(o * 2))); }); }
-  sundial(w); tick_(w); const t = clamp((w.away - endAt[0]) / (endAt[1] - endAt[0])); const y = shot ? scrollY : scroll.y, open = clamp((y - story()) / Math.max(1, lining.run)), left = clamp(open / 0.2); end.style.visibility = t > 0 && left < 1 ? 'visible' : 'hidden'; end.style.opacity = String(1 - left); end.style.translate = `0 ${-left * 40}px`; if (t > 0) { lines(endLines, t, 0); endRest.forEach((x, i) => { const k = ease3(clamp(t * 1.6 - 0.45 - i * 0.12)); x.style.opacity = String(k); x.style.transform = `translateY(${(1 - k) * 18}px)`; }); }
+  for (const { el, of, r: [a, b, c, d], lines: ls, rest } of ranges) { const at = of === 'proof' ? w.proof + (w.toProof - 1) * 0.12 : w[of], t = clamp((at - a) / (b - a)), o = clamp((at - c) / (d - c || 1)) + (of === 'film' ? clamp(w.dusk * 12) : of === 'dusk' ? clamp(w.toAtlas * 3.2) : of === 'proof' ? clamp(w.toConfig * 4) : 0), on = t > 0 && o < 1; el.style.visibility = on ? 'visible' : 'hidden'; if (!on) continue; lines(ls, t, ease3(clamp(o))); rest.forEach((x) => { x.style.opacity = String(clamp(t * 2 - 1) * (1 - clamp(o * 2))); }); }
+  sundial(w); trials(w); tick_(w); const t = clamp((w.away - endAt[0]) / (endAt[1] - endAt[0])); const y = shot ? scrollY : scroll.y, open = clamp((y - story()) / Math.max(1, lining.run)), left = clamp(open / 0.2); end.style.visibility = t > 0 && left < 1 ? 'visible' : 'hidden'; end.style.opacity = String(1 - left); end.style.translate = `0 ${-left * 40}px`; if (t > 0) { lines(endLines, t, 0); endRest.forEach((x, i) => { const k = ease3(clamp(t * 1.6 - 0.45 - i * 0.12)); x.style.opacity = String(k); x.style.transform = `translateY(${(1 - k) * 18}px)`; }); }
   stand(y); lining.set(open, clamp((w.away - 0.93) / 0.05)); stage3d.style.translate = `0 ${-lining.up}px`;
   const s = clamp((w.film - 0.05) / 0.04) * (1 - clamp((w.film - 0.86) / 0.04)); skip.style.opacity = String(s); skip.style.visibility = s > 0 ? 'visible' : 'hidden';
 }
@@ -161,6 +163,20 @@ function sundial(w: Where) {
   orb.style.left = `${(bx / 240) * 100}%`; orb.style.top = `${(by / 76) * 100}%`; orb.classList.toggle('moon', night); const c = TIME.clock(h); clockText.textContent = c; hourInput.setAttribute('aria-valuetext', c);
 }
 hourInput.addEventListener('input', () => { if (!engine) return; const e = engine.hand, v = Number(hourInput.value) / 100; heldAt = scrollY; if (e.held < 1) { e.hour = HOURS!.hourAt(where(scroll.y).dusk) * (1 - e.held) + e.hour * e.held; gsap.killTweensOf(e, 'held'); e.held = 1; } gsap.to(e, { hour: v, duration: 0.5, ease: 'power2.out', data: 'scene', overwrite: 'auto' }); });
+
+/* ---------- the tests: drop it, open it, stretch it by hand ---------- */
+const again = $<HTMLButtonElement>('[data-again]'), auto = $<HTMLButtonElement>('[data-auto]'), sizes = $$<HTMLInputElement>('[data-size]'), says = $$('[data-size-say]'), verdict = $('[data-verdict]'), kept = { auto: 0, size: 0 }; let told = '';
+/** Scroll on and the page takes the case back from the visitor. */
+const release = (k: 'auto' | 'size') => { const h = engine!.hand, n = `${k}Held` as const; if (h[n] === 1 && Math.abs(scrollY - kept[k]) > 90) gsap.to(h, { [n]: 0, duration: 1.1, ease: 'power2.inOut', data: 'scene', overwrite: 'auto' }); };
+const take = (k: 'auto' | 'size', now: number) => { const h = engine!.hand, n = `${k}Held` as const; kept[k] = scrollY; if (h[n] < 1) { gsap.killTweensOf(h, n); h[k] = now; h[n] = 1; } };
+function trials(w: Where) {
+  if (!engine || w.toProof <= 0 || w.toConfig >= 1) return; release('auto'); release('size'); const t = engine.test; if (!t) return; const open = t.open > 0.5, v = Math.round(t.size * 100), key = `${open}${v}${w.proof > 0.8}${engine.hand.play}`; if (key === told) return; told = key;
+  auto.setAttribute('aria-pressed', String(open)); auto.firstChild!.textContent = open ? 'Close it' : 'Open it'; again.setAttribute('aria-disabled', String(engine.hand.play > 0));
+  const s = `${deep(v / 100)} cm deep, ${holds(v / 100)} litres`; says.forEach((o) => (o.textContent = s)); sizes.forEach((i) => { if (document.activeElement !== i || engine!.hand.sizeHeld < 1) i.value = String(v); i.setAttribute('aria-valuetext', s); }); const says_ = v < 12 ? 'Fits above your seat.' : 'Too deep for the bin. Push it slim, or check it in.'; if (w.proof > 0.8 && verdict.textContent !== says_) verdict.textContent = says_;
+}
+again.addEventListener('click', () => engine?.drop());
+auto.addEventListener('click', () => { const t = engine?.test; if (!t) return; const to = t.open > 0.5 ? 0 : 1; take('auto', t.open); gsap.to(engine!.hand, { auto: to, duration: 1.9, ease: 'power2.inOut', data: 'scene', overwrite: 'auto' }); });
+sizes.forEach((i) => i.addEventListener('input', () => { const t = engine?.test; if (!t) return; const v = Number(i.value) / 100; take('size', t.size); gsap.to(engine!.hand, { size: v, duration: 0.6, ease: 'power2.out', data: 'scene', overwrite: 'auto' }); }));
 
 /* ---------- panels: each set of words arrives once its scene has, and is gone before the next one starts ---------- */
 type Panel = { hold: HTMLElement; stage: number; lines: Element[]; items: Element[]; on: boolean; tl?: gsap.core.Timeline }; let panels: Panel[] = []; const shot = query.has('shot');
@@ -182,7 +198,7 @@ function stand(y: number) {
 document.addEventListener('focusin', (e) => { if (still || !engine) return; const hold = (e.target as Element).closest?.('.hold'), p = panels.find((x) => x.hold === hold); if (p && !p.on) { scrollTo({ top: spots[p.stage].top, behavior: 'instant' }); settle(); } });
 
 const navs = $$('[data-nav]'); let current = '';
-function mark(w: Where) { const n = w.toFinale > 0.3 ? 'packing' : w.toConfig > 0.5 ? 'collection' : w.toCraft > 0.5 ? 'craft' : w.toInside > 0.5 ? 'inside' : w.film > 0.03 ? 'experience' : ''; if (n === current) return; current = n; navs.forEach((a) => (a.dataset.nav === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); }
+function mark(w: Where) { const n = w.toFinale > 0.3 ? 'packing' : w.toConfig > 0.5 ? 'collection' : w.toProof > 0.5 ? 'tests' : w.toCraft > 0.5 ? 'craft' : w.toInside > 0.5 ? 'inside' : w.film > 0.03 ? 'experience' : ''; if (n === current) return; current = n; navs.forEach((a) => (a.dataset.nav === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); }
 
 /* ---------- anchors: far jumps dim the lights instead of racing through every scene ---------- */
 /** Put the scene exactly where the page is, without the smoothing in between. */
@@ -199,7 +215,7 @@ addEventListener('popstate', () => { const before = scrollY; requestAnimationFra
 
 /* ---------- the zip down the right edge ---------- */
 const zip = still ? null : createZip((h) => go(h), (p) => { root.style.scrollBehavior = 'auto'; scrollTo({ top: p * story(), behavior: 'instant' }); });
-const CHAPTERS: [string, string][] = [['#arrival', 'Arrival'], ['#destinations', 'Destinations'], ['#inside', 'Inside'], ['#craft', 'Craft'], ['#materials', 'Materials'], ['#collection', 'Cabin 01'], ['#packing', 'Packing']];
+const CHAPTERS: [string, string][] = [['#arrival', 'Arrival'], ['#destinations', 'Destinations'], ['#inside', 'Inside'], ['#craft', 'Craft'], ['#materials', 'Materials'], ['#tests', 'Tests'], ['#collection', 'Cabin 01'], ['#packing', 'Packing']];
 const measureZip = () => { const max = Math.max(1, story()); zip?.measure(CHAPTERS.map(([hash, name]) => ({ hash, name, at: Math.min(1, $(hash).offsetTop / max) }))); };
 
 let freeze = (_on: boolean) => {};                          // for taking pictures of the page

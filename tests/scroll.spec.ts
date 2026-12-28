@@ -30,7 +30,7 @@ test('the zip shows the way, takes you to a chapter and can be pulled', async ({
 });
 test('header links, skip links and the browser back button land on their sections', async ({ page }) => {
   const bad = await visit(page); const top = (id: string) => page.evaluate((id) => Math.abs(document.querySelector(id)!.getBoundingClientRect().top), id);
-  for (const [name, id] of [['Packing', '#packing'], ['Collection', '#collection'], ['Inside', '#inside'], ['Craft', '#craft'], ['Experience', '#experience']] as const) {
+  for (const [name, id] of [['Packing', '#packing'], ['Collection', '#collection'], ['Inside', '#inside'], ['Tests', '#tests'], ['Craft', '#craft'], ['Experience', '#experience']] as const) {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click(); await expect.poll(() => top(id), { timeout: 5000 }).toBeLessThan(4);
     await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name })).toHaveAttribute('aria-current', 'true');
   }

@@ -5,6 +5,7 @@
     "name": "The Cabin 01",
     "currency": "USD",
     "price": 395,
+    "size": { "height": 55, "width": 34, "depth": [20, 26], "litres": [32, 41] },
     "finishes": [
       { "id": "graphite", "label": "Graphite", "hex": "#5b5e62" },
       { "id": "titanium", "label": "Titanium", "hex": "#A8AAA9" },

@@ -8,7 +8,7 @@ import type { Cabin, Pose } from './cabin.ts';
 export type Test = { drop: number; rain: number; wet: number; crack: number; plane: number; lit: number; door: number; open: number; size: number };          // open, size: how far the lid and the collar are, for the buttons beside them
 export type Held = { again: number; play: number; auto: number; autoHeld: number; size: number; sizeHeld: number };
 /** When each test runs, on the chapter's own progress. */
-export const AT = { drop: [0.050, 0.205], rain: [0.210, 0.372], open: [0.415, 0.545], grow: [0.590, 0.725], rise: [0.735, 0.800], stow: [0.820, 0.935] } as const;
+export const AT = { drop: [0.050, 0.205], rain: [0.210, 0.372], open: [0.415, 0.545], grow: [0.590, 0.725], rise: [0.735, 0.800], stow: [0.815, 0.985] } as const;
 const part = (k: keyof typeof AT, t: number) => clamp((t - AT[k][0]) / (AT[k][1] - AT[k][0]));
 
 /* ---- one: a metre down onto stone ---- */
@@ -32,11 +32,11 @@ export const fits = (v: number) => v < 0.12;
 
 const YAW = track([[0, -36], [0.205, -36], [0.255, -52], [0.330, -58], [0.365, -58], [0.430, 16], [0.545, 16], [0.600, -66], [0.735, -66], [0.785, -90], [1, -90]]);
 const EYE = track3([
-  [0.00, [-3.1, 3.0, 21.5]], [0.05, [-3.1, 2.9, 22.5]], [0.10, [-2.4, 2.6, 30.0]], [0.200, [-2.6, 2.6, 25.0]], [0.245, [-1.6, 5.4, 19.0]], [0.285, [-0.9, 5.4, 17.5]], [0.325, [0.9, 5.9, 10.2]], [0.355, [0.3, 6.6, 9.0]], [0.425, [-2.9, 3.6, 23.5]], [0.545, [-2.9, 3.4, 24.0]],
+  [0.00, [-3.1, 3.0, 21.5]], [0.05, [-3.1, 2.9, 22.5]], [0.10, [-2.4, 2.6, 30.0]], [0.200, [-2.6, 2.6, 25.0]], [0.245, [-1.6, 5.4, 19.0]], [0.285, [-0.9, 5.4, 17.5]], [0.325, [0.9, 5.9, 10.2]], [0.355, [0.3, 6.6, 9.0]], [0.425, [-2.9, 3.8, 26.0]], [0.545, [-2.9, 3.6, 26.4]],
   [0.600, [-2.0, 4.6, 20.0]], [0.735, [-2.4, 4.4, 20.4]], [0.800, [16.4, SKY + 0.6, 11.5]], [0.86, [16.8, SKY + 0.2, 9.5]], [1, [15.6, SKY - 0.5, 8.6]],
 ]);
 const LOOK = track3([
-  [0.00, [CASE_X, 3.2, 0]], [0.05, [CASE_X, 3.3, 0]], [0.10, [CASE_X, 6.7, 0]], [0.135, [CASE_X, 6.5, 0]], [0.160, [CASE_X, 5.0, 0]], [0.200, [CASE_X, 3.4, 0]], [0.245, [CASE_X, 2.5, 0]], [0.285, [CASE_X, 2.6, 0]], [0.325, [-3.4, 4.5, 0.6]], [0.355, [-3.4, 4.7, 0.6]], [0.425, [CASE_X, 3.3, 0]], [0.545, [CASE_X, 3.3, 0]],
+  [0.00, [CASE_X, 3.2, 0]], [0.05, [CASE_X, 3.3, 0]], [0.10, [CASE_X, 6.7, 0]], [0.135, [CASE_X, 6.5, 0]], [0.160, [CASE_X, 5.0, 0]], [0.200, [CASE_X, 3.4, 0]], [0.245, [CASE_X, 2.5, 0]], [0.285, [CASE_X, 2.6, 0]], [0.325, [-3.4, 4.5, 0.6]], [0.355, [-3.4, 4.7, 0.6]], [0.425, [CASE_X, 3.95, 0]], [0.545, [CASE_X, 3.95, 0]],
   [0.600, [CASE_X, 3.2, 0]], [0.735, [CASE_X, 3.2, 0]], [0.800, [1.0, SKY - 0.6, 0]], [1, [1.4, SKY - 0.1, 0]],
 ]);
 const FOV = track([[0, 24], [0.05, 24.5], [0.10, 31], [0.140, 31], [0.200, 26], [0.265, 25], [0.355, 25], [0.425, 24], [0.735, 24], [0.80, 36], [1, 34]]), WIDE = track([[0, 20], [0.10, 30], [0.14, 30], [0.20, 25], [0.265, 22], [0.355, 22], [0.425, 26], [0.545, 26], [0.60, 21], [0.735, 21], [0.80, 32], [1, 30]]);
@@ -45,7 +45,7 @@ const SIDE = track([[0, 0.34], [0.05, 0.34], [0.10, 0.20], [0.20, 0.24], [0.265,
 export function proof(t: number, h: Held): Shot {
   const d = h.play > 0 ? h.again : part('drop', t), f = fall(d), high = smooth(0.735, 0.790, t), o = part('open', t), own = mech(0.10, 0.52, o) * (1 - mech(0.80, 1, o)), lid = lerp(own, h.auto, h.autoHeld), g = part('grow', t), near = smooth(0.735, 0.765, t);
   const want = lerp(mech(0.05, 0.42, g) * (1 - mech(0.82, 1, g)), h.size, h.sizeHeld), q = fit(want), up = smooth(0.74, 0.80, t), s_ = part('stow', t), size = lerp(want, q.size, up);
-  const door = Math.max(1 - mech(0.72, 0.97, s_), smooth(0, 0.30, q.out)), k = mech(0.02, 0.70, s_) * (1 - 0.54 * smooth(0.25, 1, q.out)), soaked = smooth(0.225, 0.275, t) * (1 - smooth(0.395, 0.470, t)), rain = smooth(0.215, 0.245, t) * (1 - smooth(0.340, 0.372, t)), lit = smooth(0.795, 0.835, t);
+  const door = Math.max(1 - mech(0.78, 1, s_), smooth(0, 0.30, q.out)), k = mech(0.0, 0.50, s_) * (1 - 0.54 * smooth(0.25, 1, q.out)), soaked = smooth(0.225, 0.275, t) * (1 - smooth(0.395, 0.470, t)), rain = smooth(0.215, 0.245, t) * (1 - smooth(0.340, 0.372, t)), lit = smooth(0.795, 0.835, t);
   const eye = EYE(t), at = LOOK(t), air = smooth(0.735, 0.800, t); eye[1] += f.shake * 0.16; at[1] += f.shake * 0.10; eye[0] += f.shake * 0.05;
   { const k = q.out * up; eye[0] += 5.2 * k; eye[2] += 1.2 * k; at[0] += 3.6 * k; }          // step back when the case will not go in
   if (h.play > 0) { const w = smooth(0.02, 0.36, d) * (1 - smooth(0.60, 0.95, d)); at[1] += 1.6 * w; eye[2] += 1.5 * w; }

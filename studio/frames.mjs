@@ -12,7 +12,7 @@ for (const a of at) {
   await p.evaluate(({ stage, t, js }) => {
     const { engine, where, measure, words } = window.__up; measure(); const s = document.querySelector(`[data-stage=${stage}]`), vh = innerHeight, y = t < 0 ? s.offsetTop + t * vh : s.offsetTop + t * (s.offsetHeight - vh);
     scrollTo({ top: y, behavior: 'instant' }); engine.hand.light = 1; const h = engine.hand; new Function('h', 'e', 'part', 'macro', js)(h, engine, (k) => { h.part = h.partMix = 1; h.partKey = h.prevPart = k; document.querySelector('.craft').style.setProperty('--near', 1); }, (k) => { h.macroMix = 1; h.macro = h.macroPrev = k; }); const w = where(y); words(w); document.querySelectorAll('.hero h1 .line>span,.film [data-rise]').forEach((x) => (x.style.cssText = ''));
-    engine.frame(w, 0.016, true); engine.frame(w, 0.016, true);
+    engine.frame(w, 0.016, true); engine.frame(w, 0.016, true); words(w);
   }, { stage, t: +t, js: js.join(':') });
   if (!o.ui) await p.addStyleTag({ content: 'main,header{opacity:0}' });
   const f = `shots/f/${process.pid}-${files.length}.png`; writeFileSync(f, await p.screenshot()); files.push(f);

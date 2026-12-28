@@ -21,6 +21,7 @@
       <a href="#experience" data-nav="experience">Experience</a>
       <a href="#inside" data-nav="inside">Inside</a>
       <a href="#craft" data-nav="craft">Craft</a>
+      <a href="#tests" data-nav="tests">Tests</a>
       <a href="#collection" data-nav="collection">Collection</a>
       <a href="#packing" data-nav="packing">Packing</a>
     </nav>
@@ -115,7 +116,21 @@
 
     <section class="proof" id="tests" data-stage="proof" aria-labelledby="tests-title">
       <div class="hold">
+        <img class="poster" data-poster="test-drop" alt="The Cabin 01 bouncing off a slab of basalt, dust and chips of stone flying where its corner came down">
+        <div class="note test" data-of="proof" data-range="-0.02,0.004,0.046,0.066"><h2 id="tests-title" tabindex="-1"><span class="line"><span>Go on.</span></span><span class="line"><span>Test it.</span></span></h2><p>Five things every trip does to a suitcase, done to this one.</p></div>
+        <div class="note test" data-of="proof" data-range="0.085,0.110,0.205,0.225"><h3 class="big"><span class="line"><span>Drop it.</span></span></h3><p>From table height, corner first, onto basalt. The corner guards take the hit and the frame stays shut. The stone comes off worse.</p><div class="tool" data-live-only><button class="button line-button" type="button" data-again data-icon="M8 2v11M4 9l4 4 4-4">Drop it again</button></div></div>
+        <div class="note test" data-of="proof" data-range="0.245,0.270,0.375,0.395"><h3 class="big"><span class="line"><span>Soak it.</span></span></h3><p>Rain looks for a zip. This case has none, only two metal rails that close on a rubber seal.</p></div>
+        <div class="note test" data-of="proof" data-range="0.425,0.450,0.548,0.568"><h3 class="big"><span class="line"><span>Touch it.</span></span></h3><p>The latches turn, the lid lifts itself and the handle comes up to meet your hand. Inside, everything is still dry.</p><div class="tool" data-live-only><button class="button line-button" type="button" data-auto aria-pressed="false">Open it</button></div></div>
+        <div class="note test" data-of="proof" data-range="0.600,0.625,0.728,0.745"><h3 class="big"><span class="line"><span>Stretch it.</span></span></h3><p>A pleated collar hides in the seam. Pull, and the case grows by <span data-more></span> cm for everything you bring home.</p><label class="tool size" for="size-1" data-live-only><span>Pull it wider</span><output for="size-1" data-size-say></output><input id="size-1" type="range" min="0" max="100" step="1" value="0" data-size></label></div>
+        <div class="note test stow" data-of="proof" data-range="0.850,0.880,2,2"><h3 class="big"><span class="line"><span>Stow it.</span></span></h3><p>Pushed slim again, it goes wheels first into the bin above your seat.</p><label class="tool size" for="size-2" data-live-only><span>Try it wider</span><output for="size-2" data-size-say></output><input id="size-2" type="range" min="0" max="100" step="1" value="0" data-size></label><p class="verdict" role="status" data-verdict data-live-only></p></div>
       </div>
+    </section>
+
+    <section class="stills" aria-label="The tests, in pictures" data-still-only>
+      <figure><img data-poster="test-rain" alt="Beads of water on the brushed shell and the closed seam of the suitcase in heavy rain"><figcaption>Rain looks for a zip. This case has none.</figcaption></figure>
+      <figure><img data-poster="test-open" alt="The suitcase standing open, its handle raised and its wool lining dry"><figcaption>One touch and it opens itself. Still dry.</figcaption></figure>
+      <figure><img data-poster="test-size" alt="The suitcase from the side with a pleated collar pulled out between its two halves"><figcaption>A pleated collar for the way home.</figcaption></figure>
+      <figure><img data-poster="test-plane" alt="The suitcase lying in an open overhead bin above a row of leather airplane seats"><figcaption>Pushed slim, it goes above your seat.</figcaption></figure>
     </section>
 
     <section class="collection" id="collection" data-stage="config" aria-labelledby="config-title">
@@ -131,6 +146,7 @@
         <form class="panel right buy" data-buy>
           <h2 id="config-title" data-lines tabindex="-1">Make it yours.</h2>
           <div class="product-line"><span data-product-name></span><span data-price></span></div>
+          <p class="spec" data-spec></p>
           <fieldset><legend>Finish <output data-finish-name></output></legend><div class="swatches" data-finishes></div></fieldset>
           <div class="quantity"><span id="qty-label">Quantity</span><div role="group" aria-labelledby="qty-label"><button type="button" data-qty="-1" aria-label="One fewer">&minus;</button><output data-qty-value aria-live="polite">1</output><button type="button" data-qty="1" aria-label="One more">+</button></div></div>
           <button class="button solid full" type="submit">Add to bag <span data-total></span></button>
@@ -162,7 +178,7 @@
     <div class="lining" data-lining>
       <section class="onward" aria-labelledby="onward-title"><h2 id="onward-title">Changed your mind?</h2><ul data-others></ul></section>
       <div class="pocket">
-        <nav aria-label="Footer"><a href="#experience">Experience</a><a href="#destinations">Destinations</a><a href="#inside">Inside</a><a href="#craft">Craft</a><a href="#materials">Materials</a><a href="#collection">Collection</a></nav>
+        <nav aria-label="Footer"><a href="#experience">Experience</a><a href="#destinations">Destinations</a><a href="#inside">Inside</a><a href="#craft">Craft</a><a href="#materials">Materials</a><a href="#tests">Tests</a><a href="#collection">Collection</a></nav>
         <div class="carried"><h2>In the case</h2><p data-carried></p></div>
       </div>
       <div class="hem"><a class="wordmark" href="#arrival" aria-label="UNPACK, back to the start">UNPACK</a><p data-notice></p><a class="again" href="#arrival">Unpack it again</a></div>
