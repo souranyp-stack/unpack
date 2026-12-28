@@ -2,7 +2,7 @@
 
 Every file served from `public/`. Written by `python3 studio/manifest.py` (needs `webpinfo`, part of the WebP tools); the same list is in [assets.json](assets.json).
 
-85 files, 41.0 MB. A live 3D visit loads no stills except the bag thumbnails; they are for reduced motion and for browsers without WebGL.
+92 files, 42.1 MB. A live 3D visit loads no stills except the bag thumbnails; they are for reduced motion and for browsers without WebGL.
 
 | File | Source | Licence | Size | Bytes | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -42,11 +42,18 @@ Every file served from `public/`. Written by `python3 studio/manifest.py` (needs
 | `public/img/stills/macro-shell.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 55,844 | final |
 | `public/img/stills/open.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 120,276 | final |
 | `public/img/stills/packing.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 126,302 | final |
+| `public/img/stills/test-drop.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 30,364 | final |
+| `public/img/stills/test-open.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 45,600 | final |
+| `public/img/stills/test-plane.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 79,566 | final |
+| `public/img/stills/test-rain.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 126,550 | final |
+| `public/img/stills/test-size.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 57,940 | final |
 | `public/img/stills/world.webp` | Rendered from the live scene: `node studio/stills.mjs` | Original, made for this template | 1920 x 1200 | 319,294 | final |
 | `public/models/cabin.glb` | `npx tsx studio/cabin.ts`, from the kit starter dimensions and node names | Original, made for this template | 538,308 triangles | 4,329,752 | final |
 | `public/models/camera.glb` | https://polyhaven.com/a/Camera_01, strap removed, maker's name painted out, trimmed with `studio/props.ts` | CC0 1.0 | 19,122 triangles | 670,136 | final |
 | `public/models/coast.glb` | `npx tsx studio/coast.ts` | Original, made for this template |  | 8,331,516 | final |
 | `public/models/coast.json` | `npx tsx studio/coast.ts` | Original, made for this template |  | 322,498 | final |
+| `public/models/collar.glb` | `npx tsx studio/flight.ts`: the pleated collar | Original, made for this template | 17,560 triangles | 132,296 | final |
+| `public/models/flight.glb` | `npx tsx studio/flight.ts`: the airplane, its seats and its bins | Original, made for this template | 63,670 triangles | 613,216 | final |
 | `public/models/pack.glb` | `npx tsx studio/pack.ts`: the clothes, washbag, belt, passport and sunglasses | Original, made for this template | 298,516 triangles | 2,601,232 | final |
 | `public/models/place-alpine.glb` | Poly Haven models wooden_lantern_01, rock_moss_set_02, fern_02, trimmed with `studio/places.ts` | CC0 1.0 |  | 1,019,720 | final |
 | `public/models/place-kyoto.glb` | Poly Haven models rock_moss_set_02, fern_02, trimmed with `studio/places.ts` | CC0 1.0 |  | 774,632 | final |

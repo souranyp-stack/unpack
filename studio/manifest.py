@@ -21,6 +21,7 @@ for d, _, fs in os.walk('public'):
         elif '/stills' in d: src = 'Rendered from the live scene: `node studio/stills.mjs`'; size = dims(p)
         elif n.removesuffix('-s') in KIT: src = f'Creator kit `assets/images/{n.removesuffix("-s")}.png` (1672 x 941), ' + ('small copy for the first look' if n.endswith('-s') else 'enlarged on this computer with `studio/upscale.swift`'); lic = 'Generated concept image from the kit'; size = dims(p)
         elif f == 'cabin.glb': src = '`npx tsx studio/cabin.ts`, from the kit starter dimensions and node names'; size = '538,308 triangles'
+        elif f in ('collar.glb', 'flight.glb'): src = '`npx tsx studio/flight.ts`: ' + ('the pleated collar' if f[0] == 'c' else 'the airplane, its seats and its bins'); size = '17,560 triangles' if f[0] == 'c' else '63,670 triangles'
         elif f.startswith('place-'): src = f'Poly Haven models {PLACE[n[6:]]}, trimmed with `studio/places.ts`'; lic = 'CC0 1.0'
         elif f == 'pack.glb': src = '`npx tsx studio/pack.ts`: the clothes, washbag, belt, passport and sunglasses'; size = '298,516 triangles'
         elif f == 'shoe.glb': src = 'MaterialsVariantsShoe by Shopify, Khronos glTF sample assets, one colour kept and recoloured, trimmed with `studio/props.ts`'; lic = 'CC BY 4.0, credit required'; size = '16,344 triangles'

@@ -288,6 +288,46 @@
   "status": "final"
  },
  {
+  "path": "public/img/stills/test-drop.webp",
+  "source": "Rendered from the live scene: `node studio/stills.mjs`",
+  "licence": "Original, made for this template",
+  "size": "1920 x 1200",
+  "bytes": 30364,
+  "status": "final"
+ },
+ {
+  "path": "public/img/stills/test-open.webp",
+  "source": "Rendered from the live scene: `node studio/stills.mjs`",
+  "licence": "Original, made for this template",
+  "size": "1920 x 1200",
+  "bytes": 45600,
+  "status": "final"
+ },
+ {
+  "path": "public/img/stills/test-plane.webp",
+  "source": "Rendered from the live scene: `node studio/stills.mjs`",
+  "licence": "Original, made for this template",
+  "size": "1920 x 1200",
+  "bytes": 79566,
+  "status": "final"
+ },
+ {
+  "path": "public/img/stills/test-rain.webp",
+  "source": "Rendered from the live scene: `node studio/stills.mjs`",
+  "licence": "Original, made for this template",
+  "size": "1920 x 1200",
+  "bytes": 126550,
+  "status": "final"
+ },
+ {
+  "path": "public/img/stills/test-size.webp",
+  "source": "Rendered from the live scene: `node studio/stills.mjs`",
+  "licence": "Original, made for this template",
+  "size": "1920 x 1200",
+  "bytes": 57940,
+  "status": "final"
+ },
+ {
   "path": "public/img/stills/world.webp",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
@@ -325,6 +365,22 @@
   "licence": "Original, made for this template",
   "size": "",
   "bytes": 322498,
+  "status": "final"
+ },
+ {
+  "path": "public/models/collar.glb",
+  "source": "`npx tsx studio/flight.ts`: the pleated collar",
+  "licence": "Original, made for this template",
+  "size": "17,560 triangles",
+  "bytes": 132296,
+  "status": "final"
+ },
+ {
+  "path": "public/models/flight.glb",
+  "source": "`npx tsx studio/flight.ts`: the airplane, its seats and its bins",
+  "licence": "Original, made for this template",
+  "size": "63,670 triangles",
+  "bytes": 613216,
   "status": "final"
  },
  {

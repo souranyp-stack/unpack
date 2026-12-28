@@ -1,6 +1,6 @@
 # QA report
 
-27 December 2026, fourth round: the evening. Production build, Google Chrome 159, headless and muted, on an Apple M4 Pro.
+27 December 2026, fifth round: the tests. Production build, Google Chrome 159, headless and muted, on an Apple M4 Pro.
 
 ## Scores
 
@@ -13,12 +13,28 @@ These are the builder's own marks against `kit/docs/QA-SCORECARD.md`, not an out
 | Materials and realism | 9 | Close-ups 02 to 05, 07, 08, 10, 14, 15 | At full size cypresses look scaly, and two caves show the square end of a foundation wall. The destination pictures were enlarged from 1672 px |
 | UX and shop | 9 | Tests cover every destination, part, material and finish, the zip, the bag and changing your mind at the end | |
 | Accessibility and mobile | 8.5 | axe finds no WCAG A/AA problems on either version; 6 screen sizes; keyboard; touch | No screen reader or real phone used. axe cannot judge text drawn over the 3D canvas |
-| Performance | 8 | Tables below | 24.3 MB in all. No weak laptop or real phone to measure on |
+| Performance | 8 | Tables below | 24.6 MB in all. No weak laptop or real phone to measure on |
 | Reuse | 9 | README, content file, asset list, licences, a script for every picture | The sneakers need a credit line |
 
 The look and the motion reach the 9.5 that was asked for in the builder's own view; the whole does not. Real devices, a lighter download and an outside eye are the next steps.
 
-## The evening, new in this round
+## The tests, new in this round
+
+A chapter between "A closer look" and the shop. It answers "why buy this one" with the real 3D case instead of a list of claims.
+
+| Test | What happens | What the visitor can do |
+| --- | --- | --- |
+| Drop it | It is lifted to table height, falls on one corner, bounces and rocks upright. The stone cracks | Drop it again, at real speed |
+| Soak it | Rain, beads and running drops on the shell, rings on the wet stone | |
+| Touch it | The latches turn, the lid opens and the handle rises by themselves. The wool is dry | Open and close it |
+| Stretch it | A pleated collar comes out of the seam: 20 to 26 cm deep, 32 to 41 litres | Pull it wider or slimmer |
+| Stow it | It slides into the bin above the seats of an airplane and the door shuts | Pull it wider: the door opens, the case backs out, and the page says it will not fit |
+
+- **These are animations, not measurements.** Strength, water, automatic opening and all sizes are sample features of a concept product, as the notice in the shop says. For a real product, replace them with tested figures before publishing.
+- The sizes count the wheels. The model is drawn a little larger than life; its proportions match 55 x 34 x 20 cm. Limits differ between airlines, so the page promises none by name.
+- The collar and airplane add 0.25 MB. In the still version the five tests are pictures.
+
+## The evening, from the fourth round
 
 - Scrolling past the arrival turns the golden hour into dusk and then a moonlit night. Windows and lanterns light up one by one and are mirrored in the sea.
 - "Hold the sun" lets visitors set the hour by drag, touch or arrow keys. Scrolling on lets it go.
@@ -40,12 +56,13 @@ The page this round was measured against, on the same computer, headless and mut
 
 It is still far lighter, and its single idea is understood in a second.
 
-## Tests: 38 of 38 pass
+## Tests: 45 of 45 pass
 
 | File | Covers |
 | --- | --- |
 | `tests/departure.spec.ts` | The entrance and its wheels, the header, the way out to each of the three places without a jump, changing your mind at the end, the footer's zip by hand, scroll and keyboard |
 | `tests/evening.spec.ts` | Nightfall both ways, the camera without jumps from the arrival to the lantern, holding the sun by hand and by keyboard, the case that waits a finger open |
+| `tests/proof.spec.ts` | All five tests forward and back, dropping again, opening by hand, the wide case refused by the bin and the slim one accepted, by keyboard; the still version; words and controls inside the screen at three sizes |
 | `tests/scroll.spec.ts` | Film forward and back, the ride inside the case, the packing order and the closing, the zip, header and skip links, Back button, links straight to a section, resizing at four places on the page |
 | `tests/choices.spec.ts` | Destinations, parts, materials and light by click, key and drag; finish, turning, opening, quantity, bag |
 | `tests/layouts.spec.ts` | 1440x900, 1280x800, 768x1024, 390x844, 360x800, 844x390; reduced motion; no WebGL |
@@ -85,7 +102,8 @@ The land, the houses and the plants are now cut into squares, so what is out of 
 | 3D ready | 1.5 s; 6.5 to 8.7 s when very busy (the version before this round took 7.1 to 9.4 s in the same minutes) | 1.5 s; 3.6 s when busy |
 | Longest freeze while loading | 0.14 s; 0.39 to 0.63 s when busy | 0.14 s; 0.29 s when busy |
 
-- Everything comes from a local server, so real network delay is left out. A full visit downloads 24.3 MB: models 10.3, textures 10.2, pictures 3.4, script 0.3. It was 32.5 MB in the third round. The things to pack and the chosen place load after the page is ready.
+- Measured again with the tests chapter in, computer quiet: 60 frames per second in every chapter, down and up, slowest frame 17 ms.
+- Everything comes from a local server, so real network delay is left out. A full visit downloads 24.6 MB: models 10.6, textures 10.2, pictures 3.4, script 0.3. It was 32.5 MB in the third round. The things to pack and the chosen place load after the page is ready.
 - On a 1.6 Mbps line the words and the shop work first and the 3D takes minutes.
 - When a computer is busy the page lowers its own resolution. It fell to 64 % on desktop in the busy run.
 - The phone column is this Mac drawing a phone-sized page. It says nothing about a phone's own speed.
@@ -138,7 +156,7 @@ Safari, Firefox, Edge, Windows, any real phone or tablet, screen readers, and a 
 
 ## Gallery
 
-Remade with `node studio/gallery.mjs desk1`, `desk2`, `desk3` and `small`.
+Remade with `node studio/gallery.mjs desk1`, `desk2`, `desk3`, `desk4` and `small`.
 
 | | |
 | --- | --- |
@@ -149,6 +167,9 @@ Remade with `node studio/gallery.mjs desk1`, `desk2`, `desk3` and `small`.
 | ![Map folding to Kyoto](gallery/06-map-folding.webp) | |
 | ![Inside the case, in the corner](gallery/07-inside-corner.webp) | ![Inside the case, under a strap](gallery/08-inside-brass.webp) |
 | ![Taken apart](gallery/09-craft.webp) | ![Close-up](gallery/10-closer-look.webp) |
+| ![Dropped on stone](gallery/20-test-drop.webp) | ![In the rain](gallery/21-test-rain.webp) |
+| ![Opens by itself](gallery/22-test-open.webp) | ![The collar pulled out](gallery/23-test-size.webp) |
+| ![In the bin above the seats](gallery/24-test-plane.webp) | |
 | ![Configurator](gallery/11-configurator.webp) | ![The art of packing](gallery/12-packing-title.webp) |
 | ![Things finding their places](gallery/13-packing.webp) | ![Packed](gallery/14-packed.webp) |
 | ![The map opens like a window](gallery/15-window.webp) | ![On the way](gallery/15-on-the-way.webp) |
