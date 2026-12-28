@@ -1,5 +1,9 @@
 # UNPACK
 
+![The Cabin 01 in the dark studio](docs/gallery/01-hero.webp)
+
+**[Watch how it was made](https://youtu.be/xWA4icyI0FY)** · **[The one-shot prompt and every prompt from the video](PROMPTS.md)**
+
 A dark, cinematic, scroll-driven landing page for a fictional suitcase, The Cabin 01. The case rolls in and waits a finger open, with light leaking out. It lies down, turns its latches and opens; a Mediterranean coast rises inside it and the camera flies through a sea arch to its village. Night falls there as you scroll, or as you drag the sun, and the camera backs out to find the open case glowing like a lantern. The view folds into a paper map where visitors choose a destination. After a ride through the inside of the case, its parts and the shop, everything is packed, the case locks and tilts onto its wheels, and it rolls through the unfolded map into the place that was chosen.
 
 ```bash
@@ -67,6 +71,7 @@ Useful addresses: `/?still` (still version), `/?lite` (phone settings), `/?nogl`
 
 ## Documents
 
+- [Prompts](PROMPTS.md): the one-shot prompt, then step by step
 - [QA report](docs/QA.md), with a screenshot gallery and known limits
 - [Assets](docs/ASSETS.md): source, licence, size and status of every file
 - [Third-party licences](THIRD_PARTY_LICENSES.md)
