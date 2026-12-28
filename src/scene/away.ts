@@ -60,6 +60,13 @@ const VIEW = /* glsl */ `uniform sampler2D tPic;uniform vec4 uDoor;uniform vec4 
 const TRI = /* glsl */ `vec4 tri(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy)*w.x+texture2D(t,p.xz)*w.y+texture2D(t,p.xy)*w.z;}
   vec3 triN(sampler2D t,vec3 p,vec3 w,vec3 n,float k){vec3 a=texture2D(t,p.zy).xyz*2.-1.,b=texture2D(t,p.xz).xyz*2.-1.,c=texture2D(t,p.xy).xyz*2.-1.;b.y=-b.y;a.xy*=k;b.xy*=k;c.xy*=k;a=vec3(a.xy+n.zy,abs(a.z)*n.x);b=vec3(b.xy+n.xz,abs(b.z)*n.y);c=vec3(c.xy+n.xy,abs(c.z)*n.z);return normalize(a.zyx*w.x+b.xzy*w.y+c.xyz*w.z);}`;
 
+/** A ground picture and its height, fetched as two small files, become one texture with the height in alpha. */
+function joined(r: THREE.WebGLRenderer, colour: THREE.Texture, height: THREE.Texture, aniso: number) {
+  colour.colorSpace = THREE.SRGBColorSpace; const { width, height: tall } = colour.image as HTMLImageElement, out = new THREE.WebGLRenderTarget(width, tall, { colorSpace: THREE.SRGBColorSpace, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: aniso, depthBuffer: false });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, blending: THREE.NoBlending, uniforms: { c: { value: colour }, h: { value: height } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D c,h;void main(){gl_FragColor=vec4(texture2D(c,u).rgb,texture2D(h,u).r);}' }));
+  colour.generateMipmaps = height.generateMipmaps = false; colour.minFilter = height.minFilter = THREE.LinearFilter; quad.frustumCulled = false; const was = r.getRenderTarget(); r.setRenderTarget(out); r.render(quad, new THREE.Camera()); r.setRenderTarget(was);
+  colour.dispose(); height.dispose(); quad.geometry.dispose(); quad.material.dispose(); return out.texture;
+}
 export async function createAway(base: string, r: THREE.WebGLRenderer, studioEnv: THREE.Texture, pics: { t: THREE.Texture }[], foot: { box: THREE.Vector4; on: THREE.Vector2; tyres: THREE.Vector3[] }, sun: THREE.DirectionalLight, lite: boolean) {
   const stands = Array.from({ length: 14 }, () => new THREE.Vector3(0, 99, 1)), aniso = Math.min(lite ? 4 : 16, r.capabilities.getMaxAnisotropy());
   const U = {
@@ -89,7 +96,7 @@ export async function createAway(base: string, r: THREE.WebGLRenderer, studioEnv
     };
     return m;
   }
-  const T = new THREE.TextureLoader(), load = async (n: string) => { const [c, b] = await Promise.all(['c', 'n'].map((k) => T.loadAsync(`${base}tex/way-${n}-${k}.webp`))); c.colorSpace = THREE.SRGBColorSpace; for (const t of [c, b]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; } return { c, n: b }; };
+  const T = new THREE.TextureLoader(), load = async (n: string) => { const [k, h, b] = await Promise.all(['c', 'h', 'n'].map((k) => T.loadAsync(`${base}tex/way-${n}-${k}.avif`))), c = joined(r, k, h, aniso); b.wrapS = b.wrapT = THREE.RepeatWrapping; b.anisotropy = aniso; return { c, n: b }; };
   type Tex = Awaited<ReturnType<typeof load>>;
   const GROUND = 'o*=under(vB);for(int i=0;i<14;i++){float d=length(vB.xz-uStand[i].xy)/uStand[i].z;if(d<2.6)o*=1.-.72*exp(-d*d*1.1);}';
   /** Stone laid in the world: its picture is fixed to the place, not to the block. */

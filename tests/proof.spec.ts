@@ -11,7 +11,7 @@ test('the case falls, cracks the stone, and every test plays the same backwards'
   await to(page, 'proof', 1); expect((await shot(page)).door).toBeLessThan(0.001); await to(page, 'proof', 0.12); same(await pose(page), up); expect(bad).toEqual([]);
 });
 test('it can be dropped again and opened by hand, and scrolling takes it back', async ({ page }) => {
-  await visit(page); await to(page, 'proof', 0.2); await page.getByRole('button', { name: 'Drop it again' }).click(); await expect.poll(async () => (await shot(page)).lift).toBeGreaterThan(5); await expect.poll(async () => (await state(page)).hand.play, { timeout: 12000 }).toBe(0); expect((await shot(page)).lift).toBeLessThan(0.001);
+  await visit(page); await to(page, 'proof', 0.2); await page.getByRole('button', { name: 'Drop it again' }).click(); await expect.poll(async () => (await shot(page)).lift, { intervals: [60] }).toBeGreaterThan(5); await expect.poll(async () => (await state(page)).hand.play, { timeout: 12000 }).toBe(0); expect((await shot(page)).lift).toBeLessThan(0.001);
   await to(page, 'proof', 0.5); await page.getByRole('button', { name: 'Close it' }).click(); await expect.poll(async () => (await shot(page)).lid, { timeout: 8000 }).toBeLessThan(0.01); await page.getByRole('button', { name: 'Open it' }).click(); await expect.poll(async () => (await shot(page)).lid, { timeout: 8000 }).toBeGreaterThan(0.9);
   await to(page, 'proof', 0.56); await expect.poll(async () => (await state(page)).hand.auto, { timeout: 8000 }).toBe(0); expect((await shot(page)).lid).toBeLessThan(0.05);
 });

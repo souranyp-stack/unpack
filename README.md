@@ -38,6 +38,18 @@ npm test         # 45 browser tests against the build (run the build first; need
 
 After changing the case, a finish, the light or a camera, run the dev server and then `node studio/stills.mjs a`, `b`, `c` and `d`. They redraw the pictures used by the version without motion and by the bag.
 
+After adding or remaking a picture or a borrowed model, run `npx tsx studio/shrink.ts`: it turns every new `.webp` in `public/` into the smaller `.avif` the page asks for (needs ffmpeg with SVT-AV1).
+
+## Put it on Aura
+
+Aura holds the page, but not its 3D files, so those live on a web host of your own.
+
+1. `HOST=https://your-host/folder/ npx vite build --outDir dist-aura` makes a build that looks for its files there.
+2. Upload everything in `dist-aura` except `index.html` to that address. The host must allow other sites to load the files (CORS); GitHub Pages does.
+3. Import `dist-aura/index.html` into Aura as an HTML project. The headlines and texts in it can be edited there.
+
+After a new build repeat all three steps: the code files get new names each time.
+
 ## Connect a shop
 
 The bag is a demo kept in the visitor's own browser, and the button says so. Replace the `[data-checkout]` handler in `src/ui/bag.ts` with a call to your shop, and remove the notices in `src/content.json` and `index.html`.

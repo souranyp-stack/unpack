@@ -29,7 +29,7 @@ export type SheetState = { fold: number; rest: number; develop: number; live: nu
 
 export async function createAtlas(urls: string[], covers: Cover[], live: THREE.Texture) {
   await Promise.all(['600 38px "Manrope Variable"', '500 84px "Manrope Variable"', '400 27px "Inter Variable"'].map((f) => document.fonts.load(f))).catch(() => {});
-  const pics = await Promise.all(urls.map(async (url, i) => { const im = new Image(); im.src = url.replace('.webp', '-s.webp'); await im.decode();          // a small print first, the 4K one once the page is up
+  const pics = await Promise.all(urls.map(async (url, i) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = url.replace('.avif', '-s.avif'); await im.decode();          // a small print first, the 4K one once the page is up
      const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return { t, h: await relief(im), c: cover(covers[i]) }; }));
   const paper = createPaper(ASPECT), U = { tPic: { value: pics[0].t }, tH: { value: pics[0].h }, tCover: { value: pics[0].c as THREE.Texture }, tLive: { value: live }, tShape: { value: paper.tex }, uMid: { value: paper.centre }, uFold: { value: 0 }, uDev: { value: 1 }, uLive: { value: 1 }, uPaper: { value: 0 }, uRel: { value: 0 }, uAsp: { value: ASPECT }, uScreen: { value: ASPECT }, uTime: { value: 0 }, uGain: { value: 1 }, uHole: { value: 0 }, uTo: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3(0, 0, 0.5 / Math.tan(Math.PI / 12)) } };
   const mat = new THREE.ShaderMaterial({
@@ -90,7 +90,7 @@ export async function createAtlas(urls: string[], covers: Cover[], live: THREE.T
     show(i: number) { U.tPic.value = pics[i].t; U.tH.value = pics[i].h; U.tCover.value = pics[i].c; },
     /** Swap each small print for its 4K one, one at a time, starting with the one that is showing. */
     async sharpen(r: THREE.WebGLRenderer, pause: () => Promise<void>) {
-      for (const [i, url] of urls.entries()) { const im = new Image(); im.src = url; try { await im.decode(); } catch { continue; } await pause(); const t = pics[i].t; t.dispose(); t.image = im; t.anisotropy = Math.min(16, r.capabilities.getMaxAnisotropy()); t.needsUpdate = true; r.initTexture(t); }
+      for (const [i, url] of urls.entries()) { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = url; try { await im.decode(); } catch { continue; } await pause(); const t = pics[i].t; t.dispose(); t.image = im; t.anisotropy = Math.min(16, r.capabilities.getMaxAnisotropy()); t.needsUpdate = true; r.initTexture(t); }
     },
     /** A picture cannot be drawn onto itself: let go of the live view while the sheet is in it. */
     detach(on: boolean) { U.tLive.value = on ? none : live; },

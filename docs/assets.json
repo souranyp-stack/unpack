@@ -8,331 +8,331 @@
   "status": "final"
  },
  {
-  "path": "public/img/alpine-lake-s.webp",
+  "path": "public/img/alpine-lake-s.avif",
   "source": "Creator kit `assets/images/alpine-lake.png` (1672 x 941), small copy for the first look",
   "licence": "Generated concept image from the kit",
   "size": "1280 x 720",
-  "bytes": 86966,
+  "bytes": 65265,
   "status": "final"
  },
  {
-  "path": "public/img/alpine-lake.webp",
+  "path": "public/img/alpine-lake.avif",
   "source": "Creator kit `assets/images/alpine-lake.png` (1672 x 941), enlarged on this computer with `studio/upscale.swift`",
   "licence": "Generated concept image from the kit",
   "size": "3840 x 2160",
-  "bytes": 476966,
+  "bytes": 243467,
   "status": "final"
  },
  {
-  "path": "public/img/kyoto-valley-s.webp",
+  "path": "public/img/kyoto-valley-s.avif",
   "source": "Creator kit `assets/images/kyoto-valley.png` (1672 x 941), small copy for the first look",
   "licence": "Generated concept image from the kit",
   "size": "1280 x 720",
-  "bytes": 195268,
+  "bytes": 179763,
   "status": "final"
  },
  {
-  "path": "public/img/kyoto-valley.webp",
+  "path": "public/img/kyoto-valley.avif",
   "source": "Creator kit `assets/images/kyoto-valley.png` (1672 x 941), enlarged on this computer with `studio/upscale.swift`",
   "licence": "Generated concept image from the kit",
   "size": "3840 x 2160",
-  "bytes": 976456,
+  "bytes": 562944,
   "status": "final"
  },
  {
-  "path": "public/img/mediterranean-coast-s.webp",
+  "path": "public/img/mediterranean-coast-s.avif",
   "source": "Creator kit `assets/images/mediterranean-coast.png` (1672 x 941), small copy for the first look",
   "licence": "Generated concept image from the kit",
   "size": "1280 x 720",
-  "bytes": 253168,
+  "bytes": 233735,
   "status": "final"
  },
  {
-  "path": "public/img/mediterranean-coast.webp",
+  "path": "public/img/mediterranean-coast.avif",
   "source": "Creator kit `assets/images/mediterranean-coast.png` (1672 x 941), enlarged on this computer with `studio/upscale.swift`",
   "licence": "Generated concept image from the kit",
   "size": "3840 x 2160",
-  "bytes": 1391812,
+  "bytes": 813361,
   "status": "final"
  },
  {
-  "path": "public/img/stills/bag-dune.webp",
+  "path": "public/img/stills/bag-dune.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "276 x 348",
-  "bytes": 12168,
+  "bytes": 5535,
   "status": "final"
  },
  {
-  "path": "public/img/stills/bag-graphite.webp",
+  "path": "public/img/stills/bag-graphite.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "276 x 348",
-  "bytes": 10342,
+  "bytes": 4825,
   "status": "final"
  },
  {
-  "path": "public/img/stills/bag-titanium.webp",
+  "path": "public/img/stills/bag-titanium.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "276 x 348",
-  "bytes": 12080,
+  "bytes": 5654,
   "status": "final"
  },
  {
-  "path": "public/img/stills/closing-alpine.webp",
+  "path": "public/img/stills/closing-alpine.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 154756,
+  "bytes": 65742,
   "status": "final"
  },
  {
-  "path": "public/img/stills/closing-kyoto.webp",
+  "path": "public/img/stills/closing-kyoto.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 274796,
+  "bytes": 125628,
   "status": "final"
  },
  {
-  "path": "public/img/stills/closing-mediterranean.webp",
+  "path": "public/img/stills/closing-mediterranean.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 376226,
+  "bytes": 187312,
   "status": "final"
  },
  {
-  "path": "public/img/stills/config-dune-0.webp",
+  "path": "public/img/stills/config-dune-0.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 52094,
+  "bytes": 19144,
   "status": "final"
  },
  {
-  "path": "public/img/stills/config-dune-1.webp",
+  "path": "public/img/stills/config-dune-1.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 37154,
+  "bytes": 13726,
   "status": "final"
  },
  {
-  "path": "public/img/stills/config-dune-2.webp",
+  "path": "public/img/stills/config-dune-2.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 45946,
+  "bytes": 17002,
   "status": "final"
  },
  {
-  "path": "public/img/stills/config-dune-3.webp",
+  "path": "public/img/stills/config-dune-3.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 33498,
+  "bytes": 12611,
   "status": "final"
  },
  {
-  "path": "public/img/stills/config-graphite-0.webp",
+  "path": "public/img/stills/config-graphite-0.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 47682,
+  "bytes": 16744,
   "status": "final"
  },
  {
-  "path": "public/img/stills/config-graphite-1.webp",
+  "path": "public/img/stills/config-graphite-1.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 36246,
+  "bytes": 12607,
   "status": "final"
  },
  {
-  "path": "public/img/stills/config-graphite-2.webp",
+  "path": "public/img/stills/config-graphite-2.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 42372,
+  "bytes": 15375,
   "status": "final"
  },
  {
-  "path": "public/img/stills/config-graphite-3.webp",
+  "path": "public/img/stills/config-graphite-3.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 32788,
+  "bytes": 12191,
   "status": "final"
  },
  {
-  "path": "public/img/stills/config-titanium-0.webp",
+  "path": "public/img/stills/config-titanium-0.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 51546,
+  "bytes": 18784,
   "status": "final"
  },
  {
-  "path": "public/img/stills/config-titanium-1.webp",
+  "path": "public/img/stills/config-titanium-1.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 36592,
+  "bytes": 13606,
   "status": "final"
  },
  {
-  "path": "public/img/stills/config-titanium-2.webp",
+  "path": "public/img/stills/config-titanium-2.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 45020,
+  "bytes": 16881,
   "status": "final"
  },
  {
-  "path": "public/img/stills/config-titanium-3.webp",
+  "path": "public/img/stills/config-titanium-3.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 33270,
+  "bytes": 12439,
   "status": "final"
  },
  {
-  "path": "public/img/stills/craft.webp",
+  "path": "public/img/stills/craft.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 51822,
+  "bytes": 22927,
   "status": "final"
  },
  {
-  "path": "public/img/stills/evening.webp",
+  "path": "public/img/stills/evening.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 177052,
+  "bytes": 91576,
   "status": "final"
  },
  {
-  "path": "public/img/stills/hero.webp",
+  "path": "public/img/stills/hero.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 45042,
+  "bytes": 18379,
   "status": "final"
  },
  {
-  "path": "public/img/stills/inside.webp",
+  "path": "public/img/stills/inside.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 171828,
+  "bytes": 54785,
   "status": "final"
  },
  {
-  "path": "public/img/stills/lantern.webp",
+  "path": "public/img/stills/lantern.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 134826,
+  "bytes": 60564,
   "status": "final"
  },
  {
-  "path": "public/img/stills/macro-latch.webp",
+  "path": "public/img/stills/macro-latch.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 58150,
+  "bytes": 15757,
   "status": "final"
  },
  {
-  "path": "public/img/stills/macro-lining.webp",
+  "path": "public/img/stills/macro-lining.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 137462,
+  "bytes": 43437,
   "status": "final"
  },
  {
-  "path": "public/img/stills/macro-seal.webp",
+  "path": "public/img/stills/macro-seal.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 55176,
+  "bytes": 12850,
   "status": "final"
  },
  {
-  "path": "public/img/stills/macro-shell.webp",
+  "path": "public/img/stills/macro-shell.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 55844,
+  "bytes": 11507,
   "status": "final"
  },
  {
-  "path": "public/img/stills/open.webp",
+  "path": "public/img/stills/open.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 120276,
+  "bytes": 64364,
   "status": "final"
  },
  {
-  "path": "public/img/stills/packing.webp",
+  "path": "public/img/stills/packing.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 126302,
+  "bytes": 54326,
   "status": "final"
  },
  {
-  "path": "public/img/stills/test-drop.webp",
+  "path": "public/img/stills/test-drop.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 30364,
+  "bytes": 10741,
   "status": "final"
  },
  {
-  "path": "public/img/stills/test-open.webp",
+  "path": "public/img/stills/test-open.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 45600,
+  "bytes": 19200,
   "status": "final"
  },
  {
-  "path": "public/img/stills/test-plane.webp",
+  "path": "public/img/stills/test-plane.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 79566,
+  "bytes": 30718,
   "status": "final"
  },
  {
-  "path": "public/img/stills/test-rain.webp",
+  "path": "public/img/stills/test-rain.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 126550,
+  "bytes": 81444,
   "status": "final"
  },
  {
-  "path": "public/img/stills/test-size.webp",
+  "path": "public/img/stills/test-size.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 57940,
+  "bytes": 24023,
   "status": "final"
  },
  {
-  "path": "public/img/stills/world.webp",
+  "path": "public/img/stills/world.avif",
   "source": "Rendered from the live scene: `node studio/stills.mjs`",
   "licence": "Original, made for this template",
   "size": "1920 x 1200",
-  "bytes": 319294,
+  "bytes": 176690,
   "status": "final"
  },
  {
@@ -340,7 +340,7 @@
   "source": "`npx tsx studio/cabin.ts`, from the kit starter dimensions and node names",
   "licence": "Original, made for this template",
   "size": "538,308 triangles",
-  "bytes": 4329752,
+  "bytes": 3749924,
   "status": "final"
  },
  {
@@ -348,7 +348,7 @@
   "source": "https://polyhaven.com/a/Camera_01, strap removed, maker's name painted out, trimmed with `studio/props.ts`",
   "licence": "CC0 1.0",
   "size": "19,122 triangles",
-  "bytes": 670136,
+  "bytes": 419840,
   "status": "final"
  },
  {
@@ -356,7 +356,7 @@
   "source": "`npx tsx studio/coast.ts`",
   "licence": "Original, made for this template",
   "size": "",
-  "bytes": 8331516,
+  "bytes": 7136792,
   "status": "final"
  },
  {
@@ -372,7 +372,7 @@
   "source": "`npx tsx studio/flight.ts`: the pleated collar",
   "licence": "Original, made for this template",
   "size": "17,560 triangles",
-  "bytes": 132296,
+  "bytes": 117216,
   "status": "final"
  },
  {
@@ -380,7 +380,7 @@
   "source": "`npx tsx studio/flight.ts`: the airplane, its seats and its bins",
   "licence": "Original, made for this template",
   "size": "63,670 triangles",
-  "bytes": 613216,
+  "bytes": 511100,
   "status": "final"
  },
  {
@@ -388,7 +388,7 @@
   "source": "`npx tsx studio/pack.ts`: the clothes, washbag, belt, passport and sunglasses",
   "licence": "Original, made for this template",
   "size": "298,516 triangles",
-  "bytes": 2601232,
+  "bytes": 2312164,
   "status": "final"
  },
  {
@@ -396,7 +396,7 @@
   "source": "Poly Haven models wooden_lantern_01, rock_moss_set_02, fern_02, trimmed with `studio/places.ts`",
   "licence": "CC0 1.0",
   "size": "",
-  "bytes": 1019720,
+  "bytes": 713592,
   "status": "final"
  },
  {
@@ -404,7 +404,7 @@
   "source": "Poly Haven models rock_moss_set_02, fern_02, trimmed with `studio/places.ts`",
   "licence": "CC0 1.0",
   "size": "",
-  "bytes": 774632,
+  "bytes": 592804,
   "status": "final"
  },
  {
@@ -412,7 +412,7 @@
   "source": "Poly Haven models potted_plant_01, potted_plant_02, planter_pot_clay, shrub_04, trimmed with `studio/places.ts`",
   "licence": "CC0 1.0",
   "size": "",
-  "bytes": 2097248,
+  "bytes": 1420508,
   "status": "final"
  },
  {
@@ -420,319 +420,367 @@
   "source": "MaterialsVariantsShoe by Shopify, Khronos glTF sample assets, one colour kept and recoloured, trimmed with `studio/props.ts`",
   "licence": "CC BY 4.0, credit required",
   "size": "16,344 triangles",
-  "bytes": 424368,
+  "bytes": 222716,
   "status": "final"
  },
  {
-  "path": "public/tex/basalt-c.webp",
+  "path": "public/tex/basalt-c.avif",
   "source": "https://polyhaven.com/a/dark_rock (colour), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 39300,
+  "bytes": 11052,
   "status": "final"
  },
  {
-  "path": "public/tex/basalt-n.webp",
+  "path": "public/tex/basalt-n.avif",
   "source": "https://polyhaven.com/a/dark_rock (normal), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 218248,
+  "bytes": 111259,
   "status": "final"
  },
  {
-  "path": "public/tex/boulder-c.webp",
+  "path": "public/tex/boulder-c.avif",
   "source": "https://polyhaven.com/a/rock_boulder_dry (colour), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 216772,
+  "bytes": 105983,
   "status": "final"
  },
  {
-  "path": "public/tex/boulder-n.webp",
+  "path": "public/tex/boulder-n.avif",
   "source": "https://polyhaven.com/a/rock_boulder_dry (normal), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 226308,
+  "bytes": 34399,
   "status": "final"
  },
  {
-  "path": "public/tex/cliff-c.webp",
+  "path": "public/tex/cliff-c.avif",
   "source": "https://polyhaven.com/a/marble_cliff_01 (colour), re-encoded",
   "licence": "CC0 1.0",
   "size": "2048 x 2048",
-  "bytes": 587230,
+  "bytes": 262064,
   "status": "final"
  },
  {
-  "path": "public/tex/cliff-n.webp",
+  "path": "public/tex/cliff-n.avif",
   "source": "https://polyhaven.com/a/marble_cliff_01 (normal), re-encoded",
   "licence": "CC0 1.0",
   "size": "2048 x 2048",
-  "bytes": 410218,
+  "bytes": 214595,
   "status": "final"
  },
  {
-  "path": "public/tex/denim-c.webp",
+  "path": "public/tex/denim-c.avif",
   "source": "https://polyhaven.com/a/denim_fabric_06 (colour), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 162658,
+  "bytes": 88381,
   "status": "final"
  },
  {
-  "path": "public/tex/denim-n.webp",
+  "path": "public/tex/denim-n.avif",
   "source": "https://polyhaven.com/a/denim_fabric_06 (normal), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 367350,
+  "bytes": 212404,
   "status": "final"
  },
  {
-  "path": "public/tex/knit-c.webp",
+  "path": "public/tex/knit-c.avif",
   "source": "https://polyhaven.com/a/knitted_fleece (colour), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 236922,
+  "bytes": 96120,
   "status": "final"
  },
  {
-  "path": "public/tex/knit-n.webp",
+  "path": "public/tex/knit-n.avif",
   "source": "https://polyhaven.com/a/knitted_fleece (normal), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 309214,
+  "bytes": 105357,
   "status": "final"
  },
  {
-  "path": "public/tex/leaf-a.webp",
+  "path": "public/tex/leaf-a.avif",
   "source": "Leaf sheet (cut-out): `node studio/leaves.mjs`, from Poly Haven plants island_tree_02, searsia_burchellii, searsia_lucida; pine, cypress and blossom are drawn",
   "licence": "CC0 1.0",
   "size": "2048 x 1024",
-  "bytes": 237584,
+  "bytes": 187275,
   "status": "final"
  },
  {
-  "path": "public/tex/leaf-c.webp",
+  "path": "public/tex/leaf-c.avif",
   "source": "Leaf sheet (colour): `node studio/leaves.mjs`, from Poly Haven plants island_tree_02, searsia_burchellii, searsia_lucida; pine, cypress and blossom are drawn",
   "licence": "CC0 1.0",
   "size": "2048 x 1024",
-  "bytes": 298390,
+  "bytes": 150896,
   "status": "final"
  },
  {
-  "path": "public/tex/leather-c.webp",
+  "path": "public/tex/leather-c.avif",
   "source": "https://polyhaven.com/a/brown_leather (colour), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 133288,
+  "bytes": 63142,
   "status": "final"
  },
  {
-  "path": "public/tex/leather-n.webp",
+  "path": "public/tex/leather-n.avif",
   "source": "https://polyhaven.com/a/brown_leather (normal), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 189850,
+  "bytes": 81744,
   "status": "final"
  },
  {
-  "path": "public/tex/linen-c.webp",
+  "path": "public/tex/linen-c.avif",
   "source": "https://polyhaven.com/a/rough_linen (colour), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 177254,
+  "bytes": 53815,
   "status": "final"
  },
  {
-  "path": "public/tex/linen-n.webp",
+  "path": "public/tex/linen-n.avif",
   "source": "https://polyhaven.com/a/rough_linen (normal), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 191768,
+  "bytes": 45213,
   "status": "final"
  },
  {
-  "path": "public/tex/plaster-c.webp",
+  "path": "public/tex/plaster-c.avif",
   "source": "https://polyhaven.com/a/sandstone_cracks (colour), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 291450,
+  "bytes": 178316,
   "status": "final"
  },
  {
-  "path": "public/tex/plaster-n.webp",
+  "path": "public/tex/plaster-n.avif",
   "source": "https://polyhaven.com/a/sandstone_cracks (normal), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 355548,
+  "bytes": 259814,
   "status": "final"
  },
  {
-  "path": "public/tex/rubble-c.webp",
+  "path": "public/tex/rubble-c.avif",
   "source": "https://polyhaven.com/a/coral_stone_wall (colour), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 164416,
+  "bytes": 66271,
   "status": "final"
  },
  {
-  "path": "public/tex/rubble-n.webp",
+  "path": "public/tex/rubble-n.avif",
   "source": "https://polyhaven.com/a/coral_stone_wall (normal), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 331844,
+  "bytes": 244201,
   "status": "final"
  },
  {
-  "path": "public/tex/sea-n.webp",
+  "path": "public/tex/sea-n.avif",
   "source": "Sea waves, computed: `node studio/waves.mjs`",
   "licence": "Original, made for this template",
   "size": "1024 x 1024",
-  "bytes": 197060,
+  "bytes": 90182,
   "status": "final"
  },
  {
-  "path": "public/tex/slab-c.webp",
+  "path": "public/tex/slab-c.avif",
   "source": "https://polyhaven.com/a/seaside_rock (colour), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 272906,
+  "bytes": 147744,
   "status": "final"
  },
  {
-  "path": "public/tex/slab-n.webp",
+  "path": "public/tex/slab-n.avif",
   "source": "https://polyhaven.com/a/seaside_rock (normal), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 468324,
+  "bytes": 169808,
   "status": "final"
  },
  {
-  "path": "public/tex/stone-c.webp",
+  "path": "public/tex/stone-c.avif",
   "source": "https://polyhaven.com/a/yellow_stone_wall (colour), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 250656,
+  "bytes": 122568,
   "status": "final"
  },
  {
-  "path": "public/tex/stone-n.webp",
+  "path": "public/tex/stone-n.avif",
   "source": "https://polyhaven.com/a/yellow_stone_wall (normal), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 297712,
+  "bytes": 205984,
   "status": "final"
  },
  {
-  "path": "public/tex/way-gravel-c.webp",
+  "path": "public/tex/way-gravel-c.avif",
   "source": "https://polyhaven.com/a/gravel_stones (colour), `studio/places.ts`",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 414866,
+  "bytes": 92330,
   "status": "final"
  },
  {
-  "path": "public/tex/way-gravel-n.webp",
+  "path": "public/tex/way-gravel-h.avif",
+  "source": "https://polyhaven.com/a/gravel_stones (height), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 58789,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-gravel-n.avif",
   "source": "https://polyhaven.com/a/gravel_stones (normal), `studio/places.ts`",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 453468,
+  "bytes": 395448,
   "status": "final"
  },
  {
-  "path": "public/tex/way-moss-c.webp",
+  "path": "public/tex/way-moss-c.avif",
   "source": "https://polyhaven.com/a/aerial_grass_rock (colour), `studio/places.ts`",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 305536,
+  "bytes": 125441,
   "status": "final"
  },
  {
-  "path": "public/tex/way-moss-n.webp",
+  "path": "public/tex/way-moss-h.avif",
+  "source": "https://polyhaven.com/a/aerial_grass_rock (height), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 20766,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-moss-n.avif",
   "source": "https://polyhaven.com/a/aerial_grass_rock (normal), `studio/places.ts`",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 230858,
+  "bytes": 157219,
   "status": "final"
  },
  {
-  "path": "public/tex/way-path-c.webp",
+  "path": "public/tex/way-path-c.avif",
   "source": "https://polyhaven.com/a/stone_tiles_02 (colour), `studio/places.ts`",
   "licence": "CC0 1.0",
   "size": "2048 x 2048",
-  "bytes": 1211496,
+  "bytes": 535531,
   "status": "final"
  },
  {
-  "path": "public/tex/way-path-n.webp",
+  "path": "public/tex/way-path-h.avif",
+  "source": "https://polyhaven.com/a/stone_tiles_02 (height), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "2048 x 2048",
+  "bytes": 59112,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-path-n.avif",
   "source": "https://polyhaven.com/a/stone_tiles_02 (normal), `studio/places.ts`",
   "licence": "CC0 1.0",
   "size": "2048 x 2048",
-  "bytes": 491564,
+  "bytes": 244880,
   "status": "final"
  },
  {
-  "path": "public/tex/way-planks-c.webp",
+  "path": "public/tex/way-planks-c.avif",
   "source": "https://polyhaven.com/a/wood_planks_grey (colour), `studio/places.ts`",
   "licence": "CC0 1.0",
   "size": "2048 x 2048",
-  "bytes": 725436,
+  "bytes": 377383,
   "status": "final"
  },
  {
-  "path": "public/tex/way-planks-n.webp",
+  "path": "public/tex/way-planks-h.avif",
+  "source": "https://polyhaven.com/a/wood_planks_grey (height), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "2048 x 2048",
+  "bytes": 24396,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-planks-n.avif",
   "source": "https://polyhaven.com/a/wood_planks_grey (normal), `studio/places.ts`",
   "licence": "CC0 1.0",
   "size": "2048 x 2048",
-  "bytes": 257928,
+  "bytes": 77848,
   "status": "final"
  },
  {
-  "path": "public/tex/way-rubble-c.webp",
+  "path": "public/tex/way-rubble-c.avif",
   "source": "https://polyhaven.com/a/yellow_stone_wall (colour), `studio/places.ts`",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 328300,
+  "bytes": 105622,
   "status": "final"
  },
  {
-  "path": "public/tex/way-rubble-n.webp",
+  "path": "public/tex/way-rubble-h.avif",
+  "source": "https://polyhaven.com/a/yellow_stone_wall (height), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "1024 x 1024",
+  "bytes": 28793,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-rubble-n.avif",
   "source": "https://polyhaven.com/a/yellow_stone_wall (normal), `studio/places.ts`",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 253030,
+  "bytes": 190658,
   "status": "final"
  },
  {
-  "path": "public/tex/way-terrace-c.webp",
+  "path": "public/tex/way-terrace-c.avif",
   "source": "https://polyhaven.com/a/rock_tile_floor (colour), `studio/places.ts`",
   "licence": "CC0 1.0",
   "size": "2048 x 2048",
-  "bytes": 1709480,
+  "bytes": 1042532,
   "status": "final"
  },
  {
-  "path": "public/tex/way-terrace-n.webp",
+  "path": "public/tex/way-terrace-h.avif",
+  "source": "https://polyhaven.com/a/rock_tile_floor (height), `studio/places.ts`",
+  "licence": "CC0 1.0",
+  "size": "2048 x 2048",
+  "bytes": 92448,
+  "status": "final"
+ },
+ {
+  "path": "public/tex/way-terrace-n.avif",
   "source": "https://polyhaven.com/a/rock_tile_floor (normal), `studio/places.ts`",
   "licence": "CC0 1.0",
   "size": "2048 x 2048",
-  "bytes": 820524,
+  "bytes": 534579,
   "status": "final"
  },
  {
-  "path": "public/tex/wool-c.webp",
+  "path": "public/tex/wool-c.avif",
   "source": "https://polyhaven.com/a/poly_wool_herringbone (colour), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 205838,
+  "bytes": 125253,
   "status": "final"
  },
  {
-  "path": "public/tex/wool-n.webp",
+  "path": "public/tex/wool-n.avif",
   "source": "https://polyhaven.com/a/poly_wool_herringbone (normal), re-encoded",
   "licence": "CC0 1.0",
   "size": "1024 x 1024",
-  "bytes": 238416,
+  "bytes": 80829,
   "status": "final"
  }
 ]

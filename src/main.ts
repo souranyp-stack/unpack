@@ -12,7 +12,7 @@ const $ = <T extends Element = HTMLElement>(q: string, r: ParentNode = document)
 const BASE = import.meta.env.BASE_URL, root = document.documentElement, query = new URLSearchParams(location.search), clamp = (x: number) => Math.min(1, Math.max(0, x));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || query.has('still'), webgl = (() => { if (query.has('nogl')) return false; try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 let still = reduced || !webgl; const coarse = matchMedia('(pointer: coarse)').matches, lite = query.has('lite') || (coarse && Math.min(screen.width, screen.height) < 900);
-const still_ = (n: string) => `${BASE}img/stills/${n}.webp`, photo = (n: string) => `${BASE}img/${n}`;
+const still_ = (n: string) => `${BASE}img/stills/${n}.avif`, photo = (n: string) => `${BASE}img/${n}`;
 let engine: Engine | null = null;
 const state = { place: 0, part: '', material: 'shell', finish: 'graphite', qty: 1, view: 0 };
 const bag = createBag(still, BASE);
@@ -39,7 +39,7 @@ $('[data-list]').innerHTML = packing.list.map((p) => `<li>${p.title}</li>`).join
 const tabs = $$<HTMLButtonElement>('[data-places] button'), placeText = $('[data-place-text]'), placePoster = $<HTMLImageElement>('[data-poster-destination]'); let folding: gsap.core.Timeline | null = null, shown = 0;
 /** The last picture names where the case is going, and lets you change your mind. */
 const closing = $<HTMLImageElement>('[data-poster-closing]'), others = $('[data-others]');
-others.innerHTML = destinations.map((d, k) => `<li><button type="button" data-other="${k}"><span class="name">${d.title}</span><span class="print"><img src="${photo(d.image.replace('.webp', '-s.webp'))}" alt="" width="1280" height="720" loading="lazy"></span><span class="say"></span></button></li>`).join('');
+others.innerHTML = destinations.map((d, k) => `<li><button type="button" data-other="${k}"><span class="name">${d.title}</span><span class="print"><img src="${photo(d.image.replace('.avif', '-s.avif'))}" alt="" width="1280" height="720" loading="lazy"></span><span class="say"></span></button></li>`).join('');
 { const t = packing.list.map((p, i) => (i ? p.title.toLowerCase() : p.title)); $('[data-carried]').textContent = `${t.slice(0, -1).join(', ')} and ${t.at(-1)}.`; }
 function destination(i: number) {
   $('[data-final-place]').textContent = `Next stop, ${destinations[i].stop}.`; [...others.querySelectorAll('button')].forEach((b, k) => { b.setAttribute('aria-current', String(k === i)); b.querySelector('.say')!.textContent = k === i ? 'You are here' : destinations[k].subtitle; });
@@ -53,7 +53,7 @@ others.addEventListener('click', async (e) => {
 function choosePlace(i: number, focus = false) {
   i = (i + tabs.length) % tabs.length; const d = destinations[i], same = i === state.place; state.place = i; destination(i);
   tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; }); if (focus) tabs[i].focus({ preventScroll: true }); tabs[i].parentElement!.scrollTo({ left: tabs[i].offsetLeft - 20, behavior: still ? 'auto' : 'smooth' });
-  $('#place-panel').setAttribute('aria-labelledby', tabs[i].id); placeText.innerHTML = `<strong>${d.subtitle}</strong><p>To pack: ${d.pack[0].toLowerCase()}${d.pack.slice(1)}</p>`; if (still) { placePoster.srcset = `${photo(d.image.replace('.webp', '-s.webp'))} 1280w, ${photo(d.image)} 3840w`; placePoster.sizes = '(max-width: 860px) 100vw, 56vw'; placePoster.src = photo(d.image); placePoster.alt = d.alt; }
+  $('#place-panel').setAttribute('aria-labelledby', tabs[i].id); placeText.innerHTML = `<strong>${d.subtitle}</strong><p>To pack: ${d.pack[0].toLowerCase()}${d.pack.slice(1)}</p>`; if (still) { placePoster.srcset = `${photo(d.image.replace('.avif', '-s.avif'))} 1280w, ${photo(d.image)} 3840w`; placePoster.sizes = '(max-width: 860px) 100vw, 56vw'; placePoster.src = photo(d.image); placePoster.alt = d.alt; }
   engine?.choose(i); if (same || still) return; gsap.fromTo(placeText.children, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.075, ease: 'power3.out' });
   if (!engine?.atlas) return; const h = engine.hand, at = engine.atlas; folding?.kill();
   // drain the picture back to its map, fold it up, turn the packet over to a new cover, open it on the new ground, let the picture flood in
@@ -205,7 +205,7 @@ function mark(w: Where) { const n = w.toFinale > 0.3 ? 'packing' : w.toConfig > 
 const settle = () => { ScrollTrigger.update(); scrub?.scrollTrigger?.getTween()?.progress(1); scroll.y = scrollY; };
 function go(hash: string, push = true) {
   const el = document.getElementById(hash.slice(1)); if (!el) return false; const top = Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY)), far = Math.abs(top - scrollY) > innerHeight * 1.2, head = el.querySelector<HTMLElement>('h2,h1');
-  if (push) history.pushState(null, '', hash); const land = () => head?.tabIndex === -1 && head.focus({ preventScroll: true });
+  if (push) try { history.pushState(null, '', hash); } catch { /* inside an editor's preview frame the address cannot change */ } const land = () => head?.tabIndex === -1 && head.focus({ preventScroll: true });
   if (still || !engine) { scrollTo({ top, behavior: 'auto' }); land(); return true; } if (!far) { scrollTo({ top, behavior: 'smooth' }); land(); return true; }
   const from = scrollY, h = engine.hand; gsap.timeline({ defaults: { data: 'scene' } }).to(h, { dip: 0, duration: 0.28, ease: 'power2.in' }).to('main,footer', { opacity: 0, duration: 0.24, ease: 'power2.in' }, 0).add(() => { const travel = push || Math.abs(scrollY - from) < 4; if (travel) scrollTo({ top, behavior: 'instant' }); settle(); if (travel) land(); })          // after Back, the browser or the visitor may have moved on already
     .to({}, { duration: 0.08 }).to(h, { dip: 1, duration: 0.6, ease: 'power2.out' }).to('main,footer', { opacity: 1, duration: 0.5, ease: 'power2.out', clearProps: 'opacity' }, '<'); return true;

@@ -18,7 +18,7 @@ export type Growth = { rock: number; sea: number; town: number; plants: number; 
 
 export async function loadWorld(base: string, lite: boolean, r: THREE.WebGLRenderer) {
   const T = new THREE.TextureLoader(), aniso = Math.min(8, r.capabilities.getMaxAnisotropy());
-  const tex = async (n: string, srgb = false) => { const t = await T.loadAsync(`${base}tex/${n}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const tex = async (n: string, srgb = false) => { const t = await T.loadAsync(`${base}tex/${n}.avif`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   const [gltf, data, cliffC, cliffN, boulderC, boulderN, stoneC, stoneN, rubbleC, rubbleN, plasterC, plasterN, leafC, leafA, seaN] = await Promise.all([
     model(`${base}models/coast.glb`),
     fetched(`${base}models/coast.json`).then((b) => JSON.parse(new TextDecoder().decode(b))) as Promise<{ depth: { w: number; h: number; x: number; z: number; max: number; data: string }; grow: Record<string, number[][]> }>,

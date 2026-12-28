@@ -11,7 +11,7 @@ export const UNDER = `float rb(vec2 p,vec2 h,float r){vec2 q=abs(p)-h+r;return l
         float l=rb(d,vec2(2.75,1.9),.35);o*=1.-uOn.y*(.62*smoothstep(1.5,0.,l)+.36*smoothstep(.30,-.02,l));
         for(int i=0;i<4;i++){float r=length(w.xz-uTy[i].xy),h=uTy[i].z;o*=1.-(.85*exp(-r*r*17.)+.35*exp(-r*r*3.2))*exp(-h*3.6);}return o;}`;
 export async function createSlab(base: string, mirror: { tex: THREE.Texture; matrix: THREE.Matrix4 }, foot: { box: THREE.Vector4; on: THREE.Vector2; tyres: THREE.Vector3[] }) {
-  const T = new THREE.TextureLoader(), load = async (n: string, srgb = false) => { const t = await T.loadAsync(`${base}tex/${n}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const T = new THREE.TextureLoader(), load = async (n: string, srgb = false) => { const t = await T.loadAsync(`${base}tex/${n}.avif`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   const [bc, bn, sc, sn] = await Promise.all([load('basalt-c', true), load('basalt-n'), load('slab-c', true), load('slab-n')]);
   const na = 420, top = 46, side = 34, pos: number[] = [], ix: number[] = [], cx = -1.6;
   const rim = (a: number) => { const c = Math.cos(a), s = Math.sin(a), hw = 5.4, hd = 3.9, p = 5; const r = 1 / (Math.abs(c / hw) ** p + Math.abs(s / hd) ** p) ** (1 / p); const facet = Math.round(fb(c * 5 + 9, s * 5 + 4, 2) * 9) / 9; return r * (0.90 + 0.13 * facet + 0.045 * fb(c * 16, s * 16, 3)); };

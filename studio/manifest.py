@@ -6,15 +6,14 @@ WAY = {'terrace': 'rock_tile_floor', 'rubble': 'yellow_stone_wall', 'planks': 'w
 PLACE = {'mediterranean': 'potted_plant_01, potted_plant_02, planter_pot_clay, shrub_04', 'alpine': 'wooden_lantern_01, rock_moss_set_02, fern_02', 'kyoto': 'rock_moss_set_02, fern_02'}
 KIT = {'alpine-lake', 'kyoto-valley', 'mediterranean-coast'}
 def dims(p):
-    o = subprocess.run(['webpinfo', p], capture_output=True, text=True).stdout
-    w, h = re.search(r'Width: (\d+)', o), re.search(r'Height: (\d+)', o)
-    return f'{w[1]} x {h[1]}' if w and h else ''
+    o = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout.split()
+    return ' x '.join(o[0].split(',')[:2]) if o else ''
 rows = []
 for d, _, fs in os.walk('public'):
     for f in sorted(fs):
         if f.startswith('.'): continue
         p = os.path.join(d, f); n = f.rsplit('.', 1)[0]; size = ''; lic = 'Original, made for this template'
-        if '/tex' in d and n.startswith('way-'): _, k, t = n.split('-'); src = f'https://polyhaven.com/a/{WAY[k]} ({"colour" if t == "c" else "normal"}), `studio/places.ts`'; lic = 'CC0 1.0'; size = dims(p)
+        if '/tex' in d and n.startswith('way-'): _, k, t = n.split('-'); src = f'https://polyhaven.com/a/{WAY[k]} ({dict(c="colour", h="height", n="normal")[t]}), `studio/places.ts`'; lic = 'CC0 1.0'; size = dims(p)
         elif n in ('leaf-c', 'leaf-a'): src = f'Leaf sheet ({"colour" if n[-1] == "c" else "cut-out"}): `node studio/leaves.mjs`, from Poly Haven plants island_tree_02, searsia_burchellii, searsia_lucida; pine, cypress and blossom are drawn'; lic = 'CC0 1.0'; size = dims(p)
         elif n == 'sea-n': src = 'Sea waves, computed: `node studio/waves.mjs`'; size = dims(p)
         elif '/tex' in d: k, t = n.split('-'); src = f'https://polyhaven.com/a/{PH[k]} ({"colour" if t == "c" else "normal"}), re-encoded'; lic = 'CC0 1.0'; size = dims(p)
@@ -30,7 +29,7 @@ for d, _, fs in os.walk('public'):
         else: src = 'Drawn by hand'
         rows.append(dict(path=p, source=src, licence=lic, size=size, bytes=os.path.getsize(p), status='final'))
 rows.sort(key=lambda r: r['path']); json.dump(rows, open('docs/assets.json', 'w'), indent=1)
-out = ['# Assets', '', 'Every file served from `public/`. Written by `python3 studio/manifest.py` (needs `webpinfo`, part of the WebP tools); the same list is in [assets.json](assets.json).', '', f'{len(rows)} files, {sum(r["bytes"] for r in rows)/1e6:.1f} MB. A live 3D visit loads no stills except the bag thumbnails; they are for reduced motion and for browsers without WebGL.', '', '| File | Source | Licence | Size | Bytes | Status |', '| --- | --- | --- | --- | --- | --- |']
+out = ['# Assets', '', 'Every file served from `public/`. Written by `python3 studio/manifest.py` (needs `ffprobe`, part of ffmpeg); the same list is in [assets.json](assets.json).', '', f'{len(rows)} files, {sum(r["bytes"] for r in rows)/1e6:.1f} MB. A live 3D visit loads no stills except the bag thumbnails; they are for reduced motion and for browsers without WebGL.', '', '| File | Source | Licence | Size | Bytes | Status |', '| --- | --- | --- | --- | --- | --- |']
 out += [f'| `{r["path"]}` | {r["source"]} | {r["licence"]} | {r["size"]} | {r["bytes"]:,} | {r["status"]} |' for r in rows]
 out += ['', 'The kit\'s other pictures and its starter model were used as reference only and are not served. They stay in `kit/`.', '', 'The three destination pictures are served at 3840 x 2160. The kit supplies them at 1672 x 941; the extra detail was reconstructed on this computer, not photographed. Real 4K masters under the same file names would be sharper still.']
 open('docs/ASSETS.md', 'w').write('\n'.join(out) + '\n')

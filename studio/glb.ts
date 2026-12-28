@@ -4,6 +4,7 @@ import { Document, NodeIO, type Material, type Node } from '@gltf-transform/core
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, meshopt, weld } from '@gltf-transform/functions';
 import { MeshoptEncoder } from 'meshoptimizer';
+import { PACKING } from './packing';
 
 export type Part = { mat: string; geo: THREE.BufferGeometry; bare?: boolean };          // bare: leave it out of the baked shadow
 export type Branch = { name: string; at?: [number, number, number]; parts?: Part[]; kids?: Branch[] };
@@ -79,7 +80,8 @@ export async function writeGLB(file: string, root: Branch, mats: Record<string, 
     return node;
   };
   doc.createScene('scene').addChild(walk(root)).setExtras(extras as Record<string, unknown>);
-  await doc.transform(weld(), dedup({ keepUniqueNames: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16, quantizeNormal: 14, quantizeTexcoord: 16, quantizeColor: 8, quantizeGeneric: 12 }));
+  await doc.transform(weld(), dedup({ keepUniqueNames: true }), meshopt({ encoder: MeshoptEncoder, ...PACKING }));
+  doc.getRoot().getAsset().extras = { packed: true };
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
   const bin = await io.writeBinary(doc);
   const { writeFileSync } = await import('node:fs');

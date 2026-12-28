@@ -20,7 +20,7 @@ const WATER = /* glsl */ `uniform float uWet,uRun;varying vec3 vO,vON;
 export type Cabin = Awaited<ReturnType<typeof loadCabin>>;
 
 export async function loadCabin(url: string, base: string) {
-  const T = new THREE.TextureLoader(), cloth = async (n: string) => { const [c, b] = await Promise.all([T.loadAsync(`${base}tex/${n}-c.webp`), T.loadAsync(`${base}tex/${n}-n.webp`)]); c.colorSpace = THREE.SRGBColorSpace; for (const t of [c, b]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 12; } return { c, b }; };
+  const T = new THREE.TextureLoader(), cloth = async (n: string) => { const [c, b] = await Promise.all([T.loadAsync(`${base}tex/${n}-c.avif`), T.loadAsync(`${base}tex/${n}-n.avif`)]); c.colorSpace = THREE.SRGBColorSpace; for (const t of [c, b]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 12; } return { c, b }; };
   const [gltf, hide, wool] = await Promise.all([model(url), cloth('leather'), cloth('wool')]);
   const root = gltf.scene.getObjectByName('UNPACK_CABIN_ROOT')!;
   const grain = brushed(), UV_SPAN = 4;

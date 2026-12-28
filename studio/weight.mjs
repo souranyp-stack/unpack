@@ -1,0 +1,6 @@
+// How much one visit downloads: until the page is ready, and after scrolling all of it.  PORT=5311 node studio/weight.mjs [url]   (use a build, not the dev server)
+import { open } from './shoot.mjs';
+const { b, p, log } = await open('/icon.svg', { wait: '' }); let n = 0; const kinds = {}; p.on('response', async (r) => { const s = +(r.headers()['content-length'] ?? 0) || (await r.body().catch(() => '')).length, k = r.url().match(/\/(models|tex|img|assets)\//)?.[1] ?? 'page'; n += s; kinds[k] = (kinds[k] ?? 0) + s; });
+const mb = (x) => (x / 1048576).toFixed(1); await p.goto(process.argv[2] ?? `http://localhost:${process.env.PORT || 5311}/?debug`); await p.waitForFunction("document.documentElement.classList.contains('ready')", null, { timeout: 45000 }); console.log('ready', mb(n), 'MB'); await p.waitForTimeout(3000);
+for (let i = 1; i <= 40; i++) { await p.evaluate((k) => scrollTo({ top: k * (document.documentElement.scrollHeight - innerHeight), behavior: 'instant' }), i / 40); await p.waitForTimeout(350); } await p.waitForTimeout(3000);
+console.log('whole visit', mb(n), 'MB', Object.entries(kinds).map(([k, v]) => `${k} ${mb(v)}`).join(', ')); if (log.length) console.log([...new Set(log)].slice(0, 5).join('\n')); await b.close(); process.exit(0);

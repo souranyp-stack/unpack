@@ -13,7 +13,7 @@ These are the builder's own marks against `kit/docs/QA-SCORECARD.md`, not an out
 | Materials and realism | 9 | Close-ups 02 to 05, 07, 08, 10, 14, 15 | At full size cypresses look scaly, and two caves show the square end of a foundation wall. The destination pictures were enlarged from 1672 px |
 | UX and shop | 9 | Tests cover every destination, part, material and finish, the zip, the bag and changing your mind at the end | |
 | Accessibility and mobile | 8.5 | axe finds no WCAG A/AA problems on either version; 6 screen sizes; keyboard; touch | No screen reader or real phone used. axe cannot judge text drawn over the 3D canvas |
-| Performance | 8 | Tables below | 24.6 MB in all. No weak laptop or real phone to measure on |
+| Performance | 8 | Tables below | 17.8 MB in all. No weak laptop or real phone to measure on |
 | Reuse | 9 | README, content file, asset list, licences, a script for every picture | The sneakers need a credit line |
 
 The look and the motion reach the 9.5 that was asked for in the builder's own view; the whole does not. Real devices, a lighter download and an outside eye are the next steps.
@@ -50,7 +50,7 @@ The page this round was measured against, on the same computer, headless and mut
 
 | | Minamo House | This page |
 | --- | --- | --- |
-| Download | home 3.1 MB, walk 2.4 MB | 24.3 MB, 13.3 MB of it before the page is ready |
+| Download | home 3.1 MB, walk 2.4 MB | 17.8 MB, 10.0 MB of it before the page is ready |
 | Whole page can be scrolled | about 60 s after opening the walk | at once; 3D ready in 1.5 s on a quiet computer |
 | Frames per second | 57.6, slowest frame 117 ms | 59 to 60, slowest frame 33 ms |
 
@@ -103,7 +103,8 @@ The land, the houses and the plants are now cut into squares, so what is out of 
 | Longest freeze while loading | 0.14 s; 0.39 to 0.63 s when busy | 0.14 s; 0.29 s when busy |
 
 - Measured again with the tests chapter in, computer quiet: 60 frames per second in every chapter, down and up, slowest frame 17 ms.
-- Everything comes from a local server, so real network delay is left out. A full visit downloads 24.6 MB: models 10.6, textures 10.2, pictures 3.4, script 0.3. It was 32.5 MB in the third round. The things to pack and the chosen place load after the page is ready.
+- Everything comes from a local server, so real network delay is left out. A full visit downloads 17.8 MB (`studio/weight.mjs`): models 8.0, textures 5.3, pictures 2.5, code and fonts 1.1, page and data 1.0. The build before this diet downloads 25.9 MB in the same measurement. The whole built site is 21 MB on disk; it was 36.5.
+- The diet kept every picture's size and every triangle. Pictures became AVIF, the models are packed tighter, and only Latin fonts are shipped. Old and new were compared scene by scene: 41 to 58 dB apart, no difference seen in crops at full size. It needs a browser from about 2023 on (Safari 16.4 or newer), as the page did before. The things to pack and the chosen place load after the page is ready.
 - On a 1.6 Mbps line the words and the shop work first and the 3D takes minutes.
 - When a computer is busy the page lowers its own resolution. It fell to 64 % on desktop in the busy run.
 - The phone column is this Mac drawing a phone-sized page. It says nothing about a phone's own speed.

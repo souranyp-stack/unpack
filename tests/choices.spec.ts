@@ -5,9 +5,9 @@ const hand = (page: any, k: string) => page.evaluate((k: string) => (window as a
 test('destinations change by click, arrows and buttons, and the map follows', async ({ page }) => {
   const bad = await visit(page); await to(page, 'atlas', 0.4); const tab = (name: string) => page.getByRole('tab', { name });
   const map = () => page.evaluate(() => { const u = (window as any).__up.engine.atlas.U; return [u.tPic.value.image.src.split('/').pop(), +(window as any).__up.engine.hand.fold.toFixed(2), +(window as any).__up.engine.hand.develop.toFixed(2)]; });
-  await tab('Alpine').click(); await expect(tab('Alpine')).toHaveAttribute('aria-selected', 'true'); await expect(page.locator('[data-place-text]')).toContainText('The quiet above it all'); await expect.poll(map, { timeout: 6000 }).toEqual(['alpine-lake.webp', 0, 1]);
+  await tab('Alpine').click(); await expect(tab('Alpine')).toHaveAttribute('aria-selected', 'true'); await expect(page.locator('[data-place-text]')).toContainText('The quiet above it all'); await expect.poll(map, { timeout: 6000 }).toEqual(['alpine-lake.avif', 0, 1]);
   await page.keyboard.press('ArrowDown'); await expect(tab('Kyoto')).toBeFocused(); await page.getByRole('button', { name: 'Next destination' }).click(); await expect(tab('Mediterranean')).toHaveAttribute('aria-selected', 'true'); await page.getByRole('button', { name: 'Previous destination' }).click(); await expect(tab('Kyoto')).toHaveAttribute('aria-selected', 'true');
-  await expect.poll(map, { timeout: 6000 }).toEqual(['kyoto-valley.webp', 0, 1]); expect(bad).toEqual([]);
+  await expect.poll(map, { timeout: 6000 }).toEqual(['kyoto-valley.avif', 0, 1]); expect(bad).toEqual([]);
 });
 test('parts open one at a time and the camera moves to them', async ({ page }) => {
   const bad = await visit(page); await to(page, 'craft', 0.5); const part = (n: string) => page.getByRole('button', { name: n, exact: true });
